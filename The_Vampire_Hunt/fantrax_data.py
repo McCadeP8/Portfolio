@@ -4,9 +4,20 @@ from datetime import datetime
 import json
 from pathlib import Path
 import re
+import threading
 from typing import Any
 
 import requests
+
+_thread_sessions = threading.local()
+
+
+def http_session() -> requests.Session:
+    """One keep-alive session per thread, so repeated calls skip the TLS handshake."""
+    session = getattr(_thread_sessions, "session", None)
+    if session is None:
+        session = _thread_sessions.session = requests.Session()
+    return session
 
 
 LEAGUE_ID = "et040dehmtxkchmx"
@@ -61,7 +72,7 @@ class FantraxUnavailable(RuntimeError):
 
 
 def _get_json(path: str, **params: Any) -> Any:
-    response = requests.get(
+    response = http_session().get(
         f"{BASE_URL}/{path}",
         params=params,
         headers=HEADERS,
@@ -200,7 +211,7 @@ def _fetch_player_stats(week: int, status_filter: str, league_id: str = LEAGUE_I
         "maxResultsPerPage": "500",
         "pageNumber": "1",
     }
-    response = requests.post(
+    response = http_session().post(
         PRIVATE_API_URL,
         params={"leagueId": league_id},
         json={"msgs": [{"method": "getPlayerStats", "data": params}]},
@@ -342,7 +353,7 @@ def fetch_fantasypros_weekly_rankings(week: int) -> list[dict[str, Any]]:
     players: list[dict[str, Any]] = []
     for position, url in position_pages.items():
         try:
-            response = requests.get(
+            response = http_session().get(
                 url,
                 params={"week": int(week)},
                 headers={"User-Agent": "Mozilla/5.0 (compatible; VampireHunt/1.0)"},

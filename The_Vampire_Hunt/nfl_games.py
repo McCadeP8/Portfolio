@@ -8,6 +8,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import requests
 
+from fantrax_data import http_session
+
 
 NFL_TEAM_CODES = {"AZ": "ARI", "JAC": "JAX", "LA": "LAR", "WSH": "WAS"}
 
@@ -75,7 +77,7 @@ class _ScoreboardParser(HTMLParser):
 
 def fetch_week_games(season: int, week: int) -> list[dict]:
     """Return all regular-season games for a week, failing closed on incomplete markup."""
-    response = requests.get(
+    response = http_session().get(
         f"https://www.nfl.com/scores/{int(season)}/week-{int(week)}",
         headers={"User-Agent": "Mozilla/5.0 (compatible; VampireHunt/1.0)"},
         timeout=20,

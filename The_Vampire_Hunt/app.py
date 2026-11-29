@@ -1,13 +1,19 @@
 from base64 import b64encode
+from concurrent.futures import ThreadPoolExecutor
+import copy
 import csv
+from functools import lru_cache
 import hashlib
 import io
 from html import escape
 import os
 from pathlib import Path
 import re
+import threading
+import time
 
 import streamlit as st
+from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ctx
 
 from fantrax_data import (
     DEFENSE_TEAMS,
@@ -107,9 +113,26 @@ except ImportError:
 ASSET_DIR = Path(__file__).parent / "assets"
 
 
+# Logos are inlined into the page HTML on every rerun and shown at 250px at
+# most, so ship a 512px WebP (sharp on 2x screens) instead of the 1254px,
+# ~2.5 MB source PNG. That keeps each rerun's HTML at ~1 MB instead of ~100 MB.
+LOGO_MAX_PIXELS = 512
+
+
+@st.cache_resource(show_spinner=False)
+def _logo_data_uri(filename: str, modified_ns: int) -> str:
+    from PIL import Image
+
+    with Image.open(ASSET_DIR / filename) as image:
+        image.thumbnail((LOGO_MAX_PIXELS, LOGO_MAX_PIXELS), Image.LANCZOS)
+        buffer = io.BytesIO()
+        image.save(buffer, format="WEBP", quality=86, method=4)
+    return f"data:image/webp;base64,{b64encode(buffer.getvalue()).decode('ascii')}"
+
+
 def image_data_uri(filename: str) -> str:
-    image_bytes = (ASSET_DIR / filename).read_bytes()
-    return f"data:image/png;base64,{b64encode(image_bytes).decode('ascii')}"
+    # The file's mtime is part of the cache key, so replacing a logo shows up at once.
+    return _logo_data_uri(filename, (ASSET_DIR / filename).stat().st_mtime_ns)
 
 
 DEFAULT_LOGO = "https://pbs.twimg.com/profile_images/2050674964735700992/VCvU540g_400x400.jpg"
@@ -254,7 +277,7 @@ TIER_TWO_CREATURES = [
         "emoji": "🐕‍🦺",
         "lives": 1,
         "ability": "The Three Gates",
-        "rule": "Must be beaten three weeks in a row. After the first severed head it gains +3; after the second it gains +6. Any loss or tie restores all three heads.",
+        "rule": "Must be beaten three weeks in a row. After the first severed head it gains +3; after the second it gains +6. Any loss or tie restores all three heads. Unlike the Hydra, every win over it unlocks a tribute.",
         "accent": "#B8E34D",
         "logo": CERBERUS_LOGO,
         "roster_size": 30,
@@ -429,7 +452,8 @@ TEAM_LORE = {
     ),
     "The Cerberus": (
         "Cindermaw guards the three gates with three heads but only one life. A single victory merely severs the first head; a second consecutive victory severs another. "
-        "Each wound enrages what remains, granting three points after the first and six after the second. Lose or tie before the third straight victory and every head grows back."
+        "Each wound enrages what remains, granting three points after the first and six after the second. Lose or tie before the third straight victory and every head grows back. "
+        "Yet unlike the Hydra, Cindermaw cannot guard his kennel: every victory over him, even one that only severs a head, lets The Vampire steal a follower."
     ),
     "The Werewolf": (
         "Lucian the Werewolf hunts the scent of stolen blood across four lives. Every stolen follower in your starting nine strengthens The Turning by three points. "
@@ -486,7 +510,135 @@ def fantrax_player_directory() -> dict:
     return fetch_player_directory()
 
 
-def sheet_vampire_rows(week: int, base_rows: list[dict], players: dict, team_name: str | None = None) -> list[dict]:
+# ---------------------------------------------------------------------------
+# Week-aware caching
+#
+# A week whose NFL games are all final never changes again (apart from rare
+# stat corrections), yet the realm history replays every one of those weeks.
+# So each week's Fantrax data is cached by how settled the week is:
+#   live    - games still to play: refetched every 30-60s as before
+#   recent  - the latest finished week: refetched every 10 minutes, which
+#             picks up late scoring and stat corrections
+#   settled - older finished weeks: refetched every 12 hours
+# The "Check in on the battle" button refreshes live and recent weeks only.
+# ---------------------------------------------------------------------------
+LIVE_WEEK_SECONDS = {"roster": 30, "scores": 60, "rankings": 900}
+RECENT_WEEK_SECONDS = 600
+SETTLED_WEEK_SECONDS = 12 * 3600
+FAILURE_BACKOFF_SECONDS = 60
+NFL_SEASON = int(load_snapshot().get("season") or 2026)
+
+
+class FetchBackoff(RuntimeError):
+    """A source failed moments ago; skip it instead of waiting on another timeout."""
+
+
+@st.cache_resource(show_spinner=False)
+def _shared_fetch_state() -> dict:
+    """Process-wide (all viewers): finished NFL weeks, the refresh counter, recent failures."""
+    return {"final_games": {}, "refresh_nonce": 0, "failures": {}}
+
+
+_rerun_memo: dict = {}  # Reset on every rerun, because the script re-executes.
+
+
+def rerun_memo(key: tuple, build):
+    """Build a value once per rerun; many tabs ask for the same week's data."""
+    if key not in _rerun_memo:
+        _rerun_memo[key] = build()
+    return _rerun_memo[key]
+
+
+def guarded_fetch(kind: str, week: int, fetch):
+    """Run a fetch, but after a failure skip that source for a minute so an outage
+    does not stall every rerun on network timeouts. Failures are never cached."""
+    failures = _shared_fetch_state()["failures"]
+    key = (kind, int(week))
+    failed_at = failures.get(key)
+    if failed_at is not None and time.time() - failed_at < FAILURE_BACKOFF_SECONDS:
+        raise FetchBackoff(kind)
+    try:
+        result = fetch()
+    except Exception:
+        failures[key] = time.time()
+        raise
+    failures.pop(key, None)
+    return result
+
+
+@st.cache_data(ttl=90, show_spinner=False, max_entries=64)
+def _nfl_week_games_live(season: int, week: int, refresh_nonce: int) -> list[dict]:
+    return fetch_week_games(int(season), int(week))
+
+
+def nfl_week_games(season: int, week: int) -> list[dict]:
+    """NFL game states; once every game in a week is final it is kept for good."""
+    shared = _shared_fetch_state()
+    key = (int(season), int(week))
+    if key not in shared["final_games"]:
+        games = _nfl_week_games_live(int(season), int(week), shared["refresh_nonce"])
+        if not games_are_final(games):
+            return games
+        shared["final_games"][key] = games
+    return copy.deepcopy(shared["final_games"][key])
+
+
+def nfl_week_is_final(week: int) -> bool:
+    if not 1 <= int(week) <= 18:
+        return False
+    try:
+        return games_are_final(nfl_week_games(NFL_SEASON, int(week)))
+    except Exception:
+        return False
+
+
+def week_cache_tier(week: int) -> str:
+    if not nfl_week_is_final(week):
+        return "live"
+    if int(week) < 18 and nfl_week_is_final(int(week) + 1):
+        return "settled"
+    return "recent"
+
+
+def week_cache_token(week: int, kind: str) -> str:
+    """Cache-key part that expires on the schedule for this week's tier."""
+    tier = week_cache_tier(week)
+    seconds = {"live": LIVE_WEEK_SECONDS[kind], "recent": RECENT_WEEK_SECONDS, "settled": SETTLED_WEEK_SECONDS}[tier]
+    nonce = 0 if tier == "settled" else _shared_fetch_state()["refresh_nonce"]
+    return f"{tier}:{int(time.time() // seconds)}:{nonce}"
+
+
+def refresh_live_weeks() -> None:
+    """Refetch the live and latest finished week; settled weeks keep their cache."""
+    shared = _shared_fetch_state()
+    shared["refresh_nonce"] += 1
+    shared["failures"].clear()
+    fantrax_standings.clear()
+    fantrax_player_directory.clear()
+    _player_directory_index.clear()
+
+
+@st.cache_resource(ttl=3600, show_spinner=False)
+def _player_directory_index() -> dict[str, list[tuple[str, dict]]]:
+    """Fantrax players grouped by match key, built once instead of on every overlay."""
+    # Names are not unique in Fantrax (e.g. Justin Jefferson MIN WR vs CLE LB),
+    # so keep every candidate and resolve by slot position later.
+    index: dict[str, list[tuple[str, dict]]] = {}
+    for player_id, player in fantrax_player_directory().items():
+        name = display_player_name(player.get("name", ""))
+        if name:
+            index.setdefault(player_match_key(name), []).append((str(player_id), player))
+    return index
+
+
+def player_directory_index() -> dict[str, list[tuple[str, dict]]]:
+    try:
+        return guarded_fetch("directory", 0, _player_directory_index)
+    except Exception:
+        return {}
+
+
+def sheet_vampire_rows(week: int, base_rows: list[dict], team_name: str | None = None) -> list[dict]:
     """Overlay the selected Google Sheet column onto the Vampire roster."""
     team_name = team_name or active_vampire_name
     creature_rows = [row for row in base_rows if row.get("team") not in {"The Vampire", team_name}]
@@ -510,13 +662,7 @@ def sheet_vampire_rows(week: int, base_rows: list[dict], players: dict, team_nam
     base_vampire = [row for row in base_rows if row.get("team") == "The Vampire" or row.get("team") == team_name]
     lives = next((row.get("lives_remaining") for row in base_vampire if row.get("lives_remaining") is not None), None)
     by_name = {player_match_key(row.get("player", "")): row for row in base_vampire}
-    # Names are not unique in Fantrax (e.g. Justin Jefferson MIN WR vs CLE LB),
-    # so keep every candidate and resolve by slot position below.
-    by_directory_name = {}
-    for player_id, player in players.items():
-        name = display_player_name(player.get("name", ""))
-        if name:
-            by_directory_name.setdefault(player_match_key(name), []).append((str(player_id), player))
+    by_directory_name = player_directory_index()
     league_player_ids = {str(row.get("player_id", "")) for row in base_rows}
 
     def directory_match(name_key: str, position: str) -> tuple[str, dict] | None:
@@ -564,42 +710,69 @@ def sheet_vampire_rows(week: int, base_rows: list[dict], players: dict, team_nam
     return creature_rows + rebuilt
 
 
-def stage_two_roster_rows(week: int, players: dict) -> list[dict]:
+@st.cache_data(show_spinner=False, max_entries=256)
+def _stage_one_roster_cached(week: int, cache_token: str) -> list[dict]:
+    rows = fetch_roster_week(int(week), fantrax_player_directory())
+    if not rows:
+        raise ValueError("Fantrax returned no Stage 1 rosters.")  # never cache an empty week
+    return rows
+
+
+@st.cache_data(show_spinner=False, max_entries=256)
+def _stage_two_roster_cached(week: int, cache_token: str) -> list[dict]:
+    return fetch_roster_week(int(week), fantrax_player_directory(), STAGE_TWO_LEAGUE_ID)
+
+
+def stage_one_roster(week: int) -> tuple[list[dict], str]:
+    """Raw Stage 1 Fantrax rosters, falling back to the saved snapshot."""
+    try:
+        rows = guarded_fetch(
+            "stage_one_roster", week,
+            lambda: _stage_one_roster_cached(int(week), week_cache_token(int(week), "roster")),
+        )
+        return rows, "live"
+    except Exception:
+        return load_snapshot().get("rosters", {}).get(str(int(week)), []), "snapshot"
+
+
+def stage_two_roster_rows(week: int) -> list[dict]:
     """Siren, Cerberus and Werewolf rosters from the separate Stage 2 league."""
     try:
-        return fetch_roster_week(int(week), players, STAGE_TWO_LEAGUE_ID)
+        return guarded_fetch(
+            "stage_two_roster", week,
+            lambda: _stage_two_roster_cached(int(week), week_cache_token(int(week), "roster")),
+        )
     except Exception:
         return []
 
 
-@st.cache_data(ttl=30, show_spinner=False)
+def _copy_rows(rows: list[dict]) -> list[dict]:
+    # Rows are flat dicts, so this is a full copy: callers may edit them freely.
+    return [dict(row) for row in rows]
+
+
 def fantrax_roster_for_week(week: int) -> tuple[list[dict], str]:
-    players = {}
-    try:
-        players = fantrax_player_directory()
-        rows = fetch_roster_week(int(week), players)
-        if rows:
-            rows += stage_two_roster_rows(int(week), players) + dracula_roster_rows(int(week))
-            return sheet_vampire_rows(int(week), rows, players), "live"
-    except Exception:
-        pass
-    snapshot = load_snapshot()
-    rows = snapshot.get("rosters", {}).get(str(int(week)), []) + stage_two_roster_rows(int(week), players) + dracula_roster_rows(int(week))
-    return sheet_vampire_rows(int(week), rows, players), "snapshot"
+    """Every creature roster plus the active Vampire's sheet lineup for one week."""
+    def build() -> tuple[list[dict], str]:
+        rows, source = stage_one_roster(int(week))
+        rows = rows + stage_two_roster_rows(int(week)) + dracula_roster_rows(int(week))
+        return sheet_vampire_rows(int(week), rows), source
+
+    rows, source = rerun_memo(("roster", int(week), active_vampire_name), build)
+    return _copy_rows(rows), source
 
 
-@st.cache_data(ttl=30, show_spinner=False)
 def vampire_world_rosters(week: int) -> dict[str, list[dict]]:
     """Build one sheet-backed Vampire roster per universe from the shared Fantrax pool."""
-    players = fantrax_player_directory()
-    try:
-        raw = fetch_roster_week(int(week), players)
-    except Exception:
-        raw = load_snapshot().get("rosters", {}).get(str(int(week)), [])
-    return {
-        name: [row for row in sheet_vampire_rows(int(week), raw, players, name) if row.get("team") == name]
-        for name in vampire_sheet_teams
-    }
+    def build() -> dict[str, list[dict]]:
+        raw, _ = stage_one_roster(int(week))
+        return {
+            name: [row for row in sheet_vampire_rows(int(week), raw, name) if row.get("team") == name]
+            for name in vampire_sheet_teams
+        }
+
+    worlds = rerun_memo(("worlds", int(week)), build)
+    return {name: _copy_rows(rows) for name, rows in worlds.items()}
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -613,14 +786,23 @@ def fantrax_standings() -> tuple[list[dict], str]:
     return load_snapshot().get("standings", []), "snapshot"
 
 
-@st.cache_data(ttl=60, show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=256)
+def _player_scores_cached(week: int, cache_token: str) -> dict[str, float]:
+    scores = fetch_player_scores(int(week))
+    if not scores and not cache_token.startswith("live"):
+        raise ValueError("Fantrax returned no scores for a finished week.")  # don't keep a blank result
+    return scores
+
+
 def fantrax_player_scores(week: int) -> dict[str, float]:
-    return fetch_player_scores(int(week))
-
-
-@st.cache_data(ttl=90, show_spinner=False)
-def nfl_week_games(season: int, week: int) -> list[dict]:
-    return fetch_week_games(int(season), int(week))
+    """Official weekly FPts by player id. Treat the result as read-only."""
+    return rerun_memo(
+        ("scores", int(week)),
+        lambda: guarded_fetch(
+            "scores", week,
+            lambda: _player_scores_cached(int(week), week_cache_token(int(week), "scores")),
+        ),
+    )
 
 
 @st.cache_data(ttl=60, show_spinner=False)
@@ -628,9 +810,58 @@ def fantrax_available_players(week: int) -> list[dict]:
     return fetch_available_players(int(week))
 
 
-@st.cache_data(ttl=900, show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=128)
+def _fantasypros_rankings_cached(week: int, cache_token: str) -> list[dict]:
+    rankings = fetch_fantasypros_weekly_rankings(int(week))
+    if not rankings and not cache_token.startswith("live"):
+        raise ValueError("FantasyPros returned no rankings for a finished week.")
+    return rankings
+
+
 def fantasypros_weekly_rankings(week: int) -> list[dict]:
-    return fetch_fantasypros_weekly_rankings(int(week))
+    return guarded_fetch(
+        "rankings", week,
+        lambda: _fantasypros_rankings_cached(int(week), week_cache_token(int(week), "rankings")),
+    )
+
+
+def _run_in_parallel(work, items) -> None:
+    """Run work(item) on a small thread pool inside this rerun's script context."""
+    script_context = get_script_run_ctx()
+
+    def run(item):
+        add_script_run_ctx(threading.current_thread(), script_context)
+        try:
+            work(item)
+        except Exception:
+            pass  # The normal code path reports failures.
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(run, list(items)))
+
+
+def prefetch_nfl_weeks(first_week: int) -> None:
+    """On a cold start, load the NFL weeks in parallel instead of one by one."""
+    if not _shared_fetch_state()["final_games"]:
+        _run_in_parallel(nfl_week_is_final, range(max(1, int(first_week)), 19))
+
+
+def prefetch_weeks(weeks) -> None:
+    """Warm each week's Fantrax caches in parallel. A cold start otherwise makes
+    ~5 requests per week one after another (about 3.5s per week)."""
+    def warm_week(week: int) -> None:
+        stage_one_roster(week)
+        stage_two_roster_rows(week)
+        guarded_fetch(
+            "scores", week,
+            lambda: _player_scores_cached(int(week), week_cache_token(int(week), "scores")),
+        )
+
+    try:
+        fantrax_player_directory()  # Shared input: fetch once before the workers start.
+    except Exception:
+        pass
+    _run_in_parallel(warm_week, [int(week) for week in weeks])
 
 
 def automatic_active_week(snapshot: dict) -> tuple[int, int]:
@@ -855,14 +1086,14 @@ active_vampire_name = st.selectbox(
     label_visibility="visible",
 )
 # The selected sheet column is the Vampire identity for this multiverse.
-if st.session_state.get("_last_active_vampire") != active_vampire_name:
-    fantrax_roster_for_week.clear()
-    fantrax_standings.clear()
-    st.session_state["_last_active_vampire"] = active_vampire_name
+# Sheet overlays are rebuilt each rerun from cached Fantrax data, so changing
+# Vampires needs no cache clearing.
 VAMPIRE_TEAM["name"] = active_vampire_name
 active_vampire_label = f"{active_vampire_name} the Vampire"
 snapshot = load_snapshot()
+prefetch_nfl_weeks(int(snapshot.get("current_week", 1)))
 active_week, nfl_season = automatic_active_week(snapshot)
+prefetch_weeks(range(1, active_week + 1))
 # Local preview only (never set these on Streamlit Cloud):
 # VH_PREVIEW_WEEK=9 jumps the app to that week, and VH_PREVIEW_STAGE_TWO=1
 # treats every realm as having cleared Stage 1 the week before.
@@ -911,7 +1142,12 @@ def team_label(name: str) -> str:
 
 def player_match_key(name: str) -> str:
     """Normalize punctuation and generational suffixes for cross-source matching."""
-    value = str(name or "").lower().replace("’", "'")
+    return _player_match_key(str(name or ""))
+
+
+@lru_cache(maxsize=None)  # Called ~100k times per rerun on a few thousand names.
+def _player_match_key(name: str) -> str:
+    value = name.lower().replace("’", "'")
     # Common short-name variants used by different fantasy data providers.
     value = re.sub(r"\bcam(?=\s+skattebo\b)", "cameron", value)
     value = re.sub(r"\bkenny(?=\s+gainwell\b)", "kenneth", value)
@@ -1470,57 +1706,73 @@ def hydra_life_due_this_week(week: int, realm_name: str) -> bool:
     return hydra_life_due_after(prior_wins)
 
 
-_realm_state_memo: dict[tuple[int, str], dict] = {}
-
-
 def realm_state_entering_week(week: int, realm_name: str) -> dict:
     """Memoized per rerun; several tabs and every tier check ask for the same state."""
-    key = (int(week), realm_name)
-    if key not in _realm_state_memo:
-        _realm_state_memo[key] = _realm_state_entering_week(int(week), realm_name)
-    cached = _realm_state_memo[key]
+    cached, _ = _realm_state_progress(int(week), realm_name)
     return {**cached, "remaining": dict(cached["remaining"])}
 
 
-def _realm_state_entering_week(week: int, realm_name: str) -> dict:
-    """Carry realm-specific lives and permanent powers through finalized weeks."""
-    state = {
-        "remaining": {creature["name"]: creature["lives"] for creature in CREATURES},
-        "hydra_hit": False,
-        "hunter_bonus": 0.0,
-        "stage_one_cleared_week": None,
-    }
-    for prior_week in range(1, int(week)):
-        try:
-            if not games_are_final(nfl_week_games(nfl_season, prior_week)):
-                break
-            world_roster = vampire_world_rosters(prior_week).get(realm_name, [])
-            world_roster, world_score_source = add_fantrax_player_scores(world_roster, prior_week)
-            creature_roster, _ = fantrax_roster_for_week(prior_week)
-            creature_roster = enrich_roster_rows(creature_roster)
-            creature_roster, creature_score_source = add_fantrax_player_scores(creature_roster, prior_week)
-            creature_roster = mark_stolen_creature_followers(creature_roster, prior_week, realm_name)
-            if world_score_source != "live" or creature_score_source != "live":
-                break
-            battle = calculate_realm_battle(
-                prior_week,
-                realm_name,
-                world_roster,
-                creature_roster,
-                state["remaining"],
-                state["hydra_hit"],
-                state["hunter_bonus"],
-            )
-            if battle is None:
-                break
-            state["remaining"] = battle["remaining"]
-            state["hydra_hit"] = battle["hydra_hit"]
-            state["hunter_bonus"] = battle["hunter_bonus"]
-            if state["stage_one_cleared_week"] is None and not any(state["remaining"].values()):
-                state["stage_one_cleared_week"] = prior_week
-        except Exception:
-            break
-    return state
+def _realm_state_progress(week: int, realm_name: str) -> tuple[dict, bool]:
+    """Carry realm-specific lives and permanent powers through finalized weeks.
+
+    Built week over week: the state entering week N is the state entering
+    week N-1 plus that week's battle, so each finished week is scored once
+    per rerun instead of once for every later week that asks. The flag is
+    True once a week couldn't be verified; later weeks then stop advancing.
+    """
+    def build() -> tuple[dict, bool]:
+        if week <= 1:
+            initial = {
+                "remaining": {creature["name"]: creature["lives"] for creature in CREATURES},
+                "hydra_hit": False,
+                "hunter_bonus": 0.0,
+                "stage_one_cleared_week": None,
+            }
+            return initial, False
+        state, halted = _realm_state_progress(week - 1, realm_name)
+        if halted:
+            return state, True
+        advanced = _advance_realm_state(state, week - 1, realm_name)
+        return (state, True) if advanced is None else (advanced, False)
+
+    return rerun_memo(("realm_state", int(week), realm_name), build)
+
+
+def _advance_realm_state(state: dict, prior_week: int, realm_name: str) -> dict | None:
+    """Apply one finished week's battle, or None if that week can't be verified."""
+    try:
+        if not games_are_final(nfl_week_games(nfl_season, prior_week)):
+            return None
+        world_roster = vampire_world_rosters(prior_week).get(realm_name, [])
+        world_roster, world_score_source = add_fantrax_player_scores(world_roster, prior_week)
+        creature_roster, _ = fantrax_roster_for_week(prior_week)
+        creature_roster = enrich_roster_rows(creature_roster)
+        creature_roster, creature_score_source = add_fantrax_player_scores(creature_roster, prior_week)
+        creature_roster = mark_stolen_creature_followers(creature_roster, prior_week, realm_name)
+        if world_score_source != "live" or creature_score_source != "live":
+            return None
+        battle = calculate_realm_battle(
+            prior_week,
+            realm_name,
+            world_roster,
+            creature_roster,
+            state["remaining"],
+            state["hydra_hit"],
+            state["hunter_bonus"],
+        )
+        if battle is None:
+            return None
+        advanced = {
+            **state,
+            "remaining": battle["remaining"],
+            "hydra_hit": battle["hydra_hit"],
+            "hunter_bonus": battle["hunter_bonus"],
+        }
+        if advanced["stage_one_cleared_week"] is None and not any(advanced["remaining"].values()):
+            advanced["stage_one_cleared_week"] = prior_week
+        return advanced
+    except Exception:
+        return None
 
 
 def finalized_realm_battle(week: int, realm_name: str) -> dict | None:
@@ -1698,6 +1950,10 @@ def tier_two_start_week(realm_name: str | None = None) -> int | None:
     start week, and only when Stage 1 can't be verified (it never opens
     Stage 2 before the week after the clearing week).
     """
+    return rerun_memo(("tier_two_start", realm_name or active_vampire_name), lambda: _tier_two_start_week(realm_name))
+
+
+def _tier_two_start_week(realm_name: str | None) -> int | None:
     sheet_value = tier_sheet_value(2, realm_name)
     cleared = stage_one_cleared_week(realm_name)
     start = cleared + 1 if cleared is not None else None
@@ -1712,6 +1968,10 @@ def tier_three_start_week(realm_name: str | None = None) -> int | None:
     TRUE starts him the week after that realm's Second Wave falls; a number
     pins the start week. Either way he never starts before Stage 2 does.
     """
+    return rerun_memo(("tier_three_start", realm_name or active_vampire_name), lambda: _tier_three_start_week(realm_name))
+
+
+def _tier_three_start_week(realm_name: str | None) -> int | None:
     sheet_value = tier_sheet_value(3, realm_name)
     tier_two_start = tier_two_start_week(realm_name)
     if sheet_value.isdigit():
@@ -2950,11 +3210,7 @@ with scoreboard_tab:
             width="stretch",
             type="primary",
         ):
-            fantrax_roster_for_week.clear()
-            fantrax_standings.clear()
-            fantrax_player_directory.clear()
-            fantrax_player_scores.clear()
-            nfl_week_games.clear()
+            refresh_live_weeks()
             st.session_state["fantrax_refresh_notice"] = True
             st.rerun()
 
@@ -3119,6 +3375,12 @@ with scoreboard_tab:
     elif isinstance(juggernaut_base, (int, float)):
         bonus_notes["The Juggernaut"] = "Previously eliminated · power inactive"
 
+    # Only the third straight win over Cerberus takes its life and a tribute.
+    cerberus_final_gate = (
+        scoreboard_is_tier_two
+        and tier_two_state_entering_week(scoreboard_week, active_vampire_name)["cerberus_streak"] >= 2
+    )
+
     adjusted_scores = {
         team["name"]: (
             float(base_scores[team["name"]]) + bonus_by_team[team["name"]]
@@ -3265,14 +3527,21 @@ with scoreboard_tab:
             team["name"],
             rosters_by_team,
         )
-        lives_before = scoreboard_realm_state["remaining"].get(team["name"], team.get("lives") or 0)
+        if team["name"] in {creature["name"] for creature in TIER_TWO_CREATURES}:
+            lives_before = tier_two_state_entering_week(scoreboard_week, active_vampire_name)["remaining"].get(team["name"], team["lives"])
+        else:
+            lives_before = scoreboard_realm_state["remaining"].get(team["name"], team.get("lives") or 0)
         vampire_total = adjusted_scores.get(active_vampire_name)
         vampire_won = (
             isinstance(vampire_total, (int, float))
             and isinstance(total, (int, float))
             and float(vampire_total) > float(total)
         )
-        hydra_first_hit = team["name"] == "The Hydra" and not scoreboard_realm_state["hydra_hit"]
+        # Hydra's first win and Cerberus's first two straight wins only wound.
+        hydra_first_hit = (
+            (team["name"] == "The Hydra" and not scoreboard_realm_state["hydra_hit"])
+            or (team["name"] == "The Cerberus" and not cerberus_final_gate)
+        )
         if team["name"] == active_vampire_name:
             status_label, status_class = "", "hunter"
         elif lives_before <= 0:
@@ -3458,7 +3727,7 @@ with scoreboard_tab:
             if scoreboard_is_tier_three:
                 st.caption("Dracula is the final opponent. Defeat him to take one of his three lives.")
             elif scoreboard_is_tier_two:
-                st.caption("Choose from Tier II creatures that lost a life this week.")
+                st.caption("Choose from Tier II creatures you beat this week. Cerberus pays tribute on every win, even when it only loses a head.")
             else:
                 st.caption("Choose from creatures that lost a life this week. A first hit on Hydra does not unlock its followers; the Guardian's top two scorers are protected.")
             claim_options = {}
