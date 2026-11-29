@@ -1899,26 +1899,7 @@ def tier_two_state_entering_week(week: int, realm_name: str) -> dict:
         if prior_week >= int(week):
             break
         try:
-            if not games_are_final(nfl_week_games(nfl_season, prior_week)):
-                break
-            world_roster = vampire_world_rosters(prior_week).get(realm_name, [])
-            world_roster, _ = add_fantrax_player_scores(world_roster, prior_week)
-            world_roster = add_weekly_projections(world_roster, prior_week)
-            creature_roster, _ = fantrax_roster_for_week(prior_week)
-            creature_roster = enrich_roster_rows(creature_roster)
-            creature_roster, _ = add_fantrax_player_scores(creature_roster, prior_week)
-            creature_roster = mark_stolen_creature_followers(creature_roster, prior_week, realm_name)
-            battle = calculate_tier_two_battle(
-                prior_week,
-                world_roster,
-                {
-                    creature["name"]: [row for row in creature_roster if row.get("team") == creature["name"]]
-                    for creature in TIER_TWO_CREATURES
-                },
-                state["remaining"],
-                state["cerberus_streak"],
-                stolen_followers_before(prior_week, realm_name),
-            )
+            battle = _tier_two_week_battle(prior_week, realm_name, state)
         except Exception:
             break
         if battle is None:
@@ -1931,6 +1912,53 @@ def tier_two_state_entering_week(week: int, realm_name: str) -> dict:
         }
     _tier_two_state_memo[key] = state
     return state
+
+
+class WeekNotFinal(RuntimeError):
+    pass
+
+
+def _tier_two_week_battle(week: int, realm_name: str, state_before: dict) -> dict | None:
+    """Score one finished Second Wave week from the lives and streak entering it.
+
+    Raises WeekNotFinal (or a data error) when the week can't be scored yet.
+    """
+    if not games_are_final(nfl_week_games(nfl_season, int(week))):
+        raise WeekNotFinal(int(week))
+    world_roster = vampire_world_rosters(int(week)).get(realm_name, [])
+    world_roster, _ = add_fantrax_player_scores(world_roster, int(week))
+    world_roster = add_weekly_projections(world_roster, int(week))
+    creature_roster, _ = fantrax_roster_for_week(int(week))
+    creature_roster = enrich_roster_rows(creature_roster)
+    creature_roster, _ = add_fantrax_player_scores(creature_roster, int(week))
+    creature_roster = mark_stolen_creature_followers(creature_roster, int(week), realm_name)
+    return calculate_tier_two_battle(
+        int(week),
+        world_roster,
+        {
+            creature["name"]: [row for row in creature_roster if row.get("team") == creature["name"]]
+            for creature in TIER_TWO_CREATURES
+        },
+        state_before["remaining"],
+        state_before["cerberus_streak"],
+        stolen_followers_before(int(week), realm_name),
+    )
+
+
+def finalized_tier_two_battle(week: int, realm_name: str) -> dict | None:
+    """Rebuild one completed Second Wave week for a realm (None if not scorable)."""
+    def build() -> dict | None:
+        if int(week) not in tier_two_weeks_for(realm_name):
+            return None
+        state_before = tier_two_state_entering_week(int(week), realm_name)
+        if state_before["cleared_week"] is not None:
+            return None
+        try:
+            return _tier_two_week_battle(int(week), realm_name, state_before)
+        except Exception:
+            return None
+
+    return rerun_memo(("tier_two_battle", int(week), realm_name), build)
 
 
 def stage_one_cleared_week(realm_name: str | None = None) -> int | None:
@@ -3092,19 +3120,29 @@ with teams_tab:
         sorted(range(5, 16), key=lambda week: hashlib.sha256(f"oracle:{world_seed}:{week}".encode()).digest())[:3]
     )
     stolen_through_active_week = stolen_followers_before(active_week)
+    timeline_weeks = (active_tier_three_weeks or TIER_THREE_WEEKS) if is_tier_three else (active_tier_two_weeks or TIER_TWO_WEEKS) if is_tier_two else list(range(1, 19))
+    # A creature's followers are everyone on its roster in any week shown, so
+    # Second Wave creatures (a separate Fantrax league) are matched too, not
+    # only the Week 1 First Wave snapshot.
     original_creature_roster = enrich_roster_rows(snapshot.get("rosters", {}).get("1", []))
     creature_followers = {
         player_match_key(row.get("player", ""))
         for row in original_creature_roster
         if row.get("team") == selected_name
     }
+    for roster_week in [week for week in timeline_weeks if week <= active_week]:
+        roster_rows_for_week, _ = fantrax_roster_for_week(roster_week)
+        creature_followers.update(
+            player_match_key(row.get("player", ""))
+            for row in roster_rows_for_week
+            if row.get("team") == selected_name
+        )
     stolen_weeks = {
         claimed_week
         for follower, claimed_week in stolen_through_active_week.items()
         if follower in creature_followers and not is_vampire
     }
     timeline_bits = []
-    timeline_weeks = (active_tier_three_weeks or TIER_THREE_WEEKS) if is_tier_three else (active_tier_two_weeks or TIER_TWO_WEEKS) if is_tier_two else list(range(1, 19))
     current_live_snapshot = (
         live_realm_battle_snapshot(active_week, active_vampire_name)
         if not is_vampire and not is_tier_two and not is_tier_three
@@ -3115,11 +3153,12 @@ with teams_tab:
         if creature_eliminated:
             break
         status, status_class, symbol = "Scheduled", "scheduled", "·"
-        battle = (
-            finalized_realm_battle(week, active_vampire_name)
-            if not is_vampire and not is_tier_two and not is_tier_three and week < active_week
-            else None
-        )
+        if is_vampire or is_tier_three:
+            battle = None
+        elif is_tier_two:
+            battle = finalized_tier_two_battle(week, active_vampire_name) if week <= active_week else None
+        else:
+            battle = finalized_realm_battle(week, active_vampire_name) if week < active_week else None
         if (
             week == active_week
             and current_live_snapshot is not None
@@ -3128,15 +3167,19 @@ with teams_tab:
             battle = current_live_snapshot["battle"]
         if battle is not None:
             outcome = battle["outcomes"].get(selected_name, "pending")
+            hit_status = "A head severed; no life lost" if selected_name == "The Cerberus" else "Hydra took a hit; no life lost"
             status, status_class, symbol = {
                 "survived": ("Survived", "survived", "✓"),
                 "lost": ("Lost a life", "lost", "✕"),
-                "hit": ("Hydra took a hit; no life lost", "danger", "⚠"),
+                "hit": (hit_status, "danger", "⚠"),
                 "pending": ("Score pending", "unknown", "?"),
             }[outcome]
             if outcome == "lost" and week in stolen_weeks:
                 status, status_class, symbol = "Lost a life and follower stolen", "stolen", "☠"
-        elif week < active_week and not is_tier_two and not is_tier_three:
+            elif outcome == "hit" and week in stolen_weeks:
+                # Cerberus pays tribute on every win, even one that only severs a head.
+                status, status_class, symbol = f"{hit_status} · follower stolen", "stolen", "☠"
+        elif week < active_week and not is_tier_three:
             status, status_class, symbol = "Result unavailable", "unknown", "?"
         elif week == active_week:
             status, status_class, symbol = "Current week in progress", "unknown", "?"
