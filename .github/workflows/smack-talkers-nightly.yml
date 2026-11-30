@@ -1,0 +1,59 @@
+name: Smack Talkers nightly
+
+# Refreshes the two 2026 Smack Talkers Yahoo leagues (public read-only API, no login)
+# and commits the processed tables so the League Lab app picks them up.
+# If one league fails, the other league's data is still committed and the run is
+# then marked failed so the problem shows up in the Actions tab.
+on:
+  schedule:
+    - cron: "30 10 * * *"   # 10:30 UTC = 3:30 AM Mountain, after Monday Night Football
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: smack-talkers-nightly
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Smack_Talkers_DP
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install "pandas>=2.2,<3" "pyarrow>=15"
+
+      - name: Refresh Yahoo leagues
+        id: refresh
+        continue-on-error: true
+        run: python refresh_yahoo_2026.py
+
+      - name: Commit updated data
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Smack_Talkers_DP/data/yahoo_2026/processed
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Smack Talkers: nightly Yahoo refresh ($(date -u +%Y-%m-%d)) [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
+            echo "Push attempt $attempt failed; retrying"; sleep 10
+          done
+          exit 1
+
+      - name: Report refresh failure
+        if: steps.refresh.outcome == 'failure'
+        run: |
+          echo "::error::One or more Yahoo leagues failed to refresh. See the 'Refresh Yahoo leagues' step."
+          exit 1

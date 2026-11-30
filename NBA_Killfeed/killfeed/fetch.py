@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
@@ -238,9 +239,14 @@ def run(workers: int = 8, refresh_days: int = 3) -> None:
     RAW_GAMES_DIR.mkdir(parents=True, exist_ok=True)
     todo: list[dict[str, Any]] = []
     cutoff = (date.today() - timedelta(days=refresh_days)).isoformat()
+    # On a machine without the raw archive (the GitHub Actions nightly job), only
+    # the live season is fetched; finished seasons keep their committed outputs.
+    current_only = os.environ.get("KILLFEED_CURRENT_ONLY") == "1"
     for season, (start, end) in SEASONS.items():
         if pack_path(season).exists():
             continue  # finished and packed: nothing new can appear
+        if current_only and is_finished(season):
+            continue
         cache = RAW_DIR / f"index_{season}.json"
         if is_finished(season) and cache.exists():
             games = json.loads(cache.read_text())

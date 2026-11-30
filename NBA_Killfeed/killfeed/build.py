@@ -44,7 +44,9 @@ RECORDS_PER_ACH = 25
 def code_hash() -> str:
     here = Path(__file__).parent
     blob = b"".join((here / f).read_bytes() for f in ("possessions.py", "achievements.py", "build.py"))
-    return hashlib.md5(blob).hexdigest()
+    # Same hash on Windows (CRLF checkout) and Linux (LF), so the nightly job does
+    # not mistake a line-ending difference for a code change.
+    return hashlib.md5(blob.replace(b"\r\n", b"\n")).hexdigest()
 
 
 def season_dir(season: str) -> Path:

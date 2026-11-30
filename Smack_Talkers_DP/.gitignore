@@ -39,6 +39,14 @@ data/processed/yahoo/*
 !data/processed/yahoo/all_leagues_regular_season_scores.parquet
 !data/processed/yahoo/all_leagues_regular_season_matchups.parquet
 
+# 2026 season: league setup + processed tables (refreshed nightly by GitHub Actions).
+# Raw Yahoo downloads stay local.
+!data/yahoo_2026/
+data/yahoo_2026/*
+!data/yahoo_2026/leagues.csv
+!data/yahoo_2026/owner_map.csv
+!data/yahoo_2026/processed/
+
 # Source documents are not required at runtime
 *.pdf
 *.inspect.ndjson
