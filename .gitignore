@@ -16,3 +16,18 @@ Pearson_Press/
 
 # Game theory calculator: local only
 Game_Theory_Calculator/
+
+# Python / tooling (all apps)
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+node_modules/
+.claude/
+
+# Windows / OneDrive
+desktop.ini
+Thumbs.db
