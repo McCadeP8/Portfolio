@@ -31,3 +31,19 @@ node_modules/
 # Windows / OneDrive
 desktop.ini
 Thumbs.db
+
+# Merged from NFL_Schedule_Release (local-only files)
+.ruff_cache/
+.mypy_cache/
+.Rhistory
+NFL_Schedule_Hub/discord_bot.py
+NCFL/artifact_work/
+NCFL/outputs/
+NCFL/build_nba_rankings.py
+NCFL/nba_rankings_2026_27.json
+NHL_State_Lab/data/raw/
+NHL_State_Lab/data/processed/*.csv
+NHL_State_Lab/logs/
+Traffic_App/data/exports/
+Traffic_App/data/raw/
+Traffic_App/data/traffic_data.sqlite
