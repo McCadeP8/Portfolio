@@ -235,6 +235,28 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
 .resume-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
 
+/* featured duo: research paper + newspaper engine */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+@media(max-width:900px){.duo{grid-template-columns:1fr}}
+.duo-card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.duo-card:hover{transform:translateY(-4px);border-color:var(--c,var(--border));box-shadow:0 18px 40px -18px rgba(62,146,204,.45)}
+.duo-media{position:relative;height:230px;overflow:hidden;background:#F4F1EA;border-bottom:1px solid var(--line)}
+.duo-media img{width:100%;display:block;object-fit:cover;object-position:top}
+.duo-media::after{content:"";position:absolute;inset:auto 0 0 0;height:60px;background:linear-gradient(transparent,rgba(13,17,23,.35))}
+.duo-body{padding:26px 26px 22px;display:flex;flex-direction:column;flex:1}
+.duo-body .badge{align-self:flex-start;background:var(--c,var(--gold))}
+.duo-body h3{font-size:30px;line-height:1.05;margin:12px 0 4px;font-weight:800}
+.duo-body .tagline{color:var(--light);font-size:19px;font-weight:600;margin-bottom:12px}
+.duo-body p{color:#CBD5E1;font-size:16.5px;margin-bottom:14px}
+.duo-body ul{list-style:none;display:grid;gap:6px;margin-bottom:16px}
+.duo-body li{position:relative;padding-left:16px;color:#CBD5E1;font-size:16px}
+.duo-body li::before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:2px;background:var(--c,var(--border))}
+.duo-body .links{margin-top:auto}
+
+/* contact reasons */
+.reasons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 auto 28px}
+.reasons span{background:rgba(62,146,204,.10);border:1px solid rgba(62,146,204,.35);color:var(--lighter);font-weight:600;font-size:16px;padding:6px 14px;border-radius:999px}
+
 /* reveal */
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
@@ -262,7 +284,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <header class="hero" id="top">
   <div class="wrap">
     <div>
-      <span class="eyebrow"><span class="dot"></span>Open to data science roles</span>
+      <span class="eyebrow"><span class="dot"></span>Open to great opportunities &amp; consulting</span>
       <h1>McCade <span class="accent">Pearson</span></h1>
       <div class="role">Data Scientist · Basketball &amp; Sports Analytics</div>
       <p class="lede">Data scientist with <strong>4+ years</strong> of professional experience building production machine learning models, experiments and decision-support tools, plus an <strong>M.S. in Analytics from Georgia Tech</strong>. Outside work I've built <strong>ten live sports analytics apps</strong>, each one end to end. Most are on their <strong>fifth or sixth version</strong>: hand-coded at first, then rebuilt with more AI each time it made them better.</p>
@@ -334,6 +356,41 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
       </div>
     </article>
+
+    <div class="duo">
+      <article class="duo-card reveal" style="--c:var(--teal)">
+        <a class="duo-media" href="scouting-lab.html" target="_blank" rel="noopener" aria-label="Open the SBCFBL Scouting Lab report"><img src="scouting-lab.jpg" alt="SBCFBL Scouting Lab report"></a>
+        <div class="duo-body">
+          <span class="badge">Research paper</span>
+          <h3>📈 SBCFBL Scouting Lab</h3>
+          <div class="tagline">Putting a number on team chemistry.</div>
+          <p>A Quarto research report on my 30-team fantasy basketball league, built on a tested Python package. It models how each of 13 scoring categories turns into matchup wins, backtests those models season by season on six seasons and 6,777 league matchups, and separates every player's portable talent from their chemistry with their current team.</p>
+          <ul>
+            <li>Logistic win models for every category, plus an overall matchup-win model</li>
+            <li>Chemistry ratings: 5.00 is neutral; above or below means production gained or lost on this roster</li>
+            <li>Every player's fit scored on all 30 teams; archetypes from k-means and Ward hierarchical clustering</li>
+          </ul>
+          <div class="tags"><span class="tag">Python</span><span class="tag">Quarto</span><span class="tag">logistic regression</span><span class="tag">backtesting</span><span class="tag">clustering</span><span class="tag">pytest</span></div>
+          <div class="links"><a class="go" href="scouting-lab.html" target="_blank" rel="noopener">Read the report ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/fantasy_basketball_model" target="_blank" rel="noopener">Source</a></div>
+        </div>
+      </article>
+      <article class="duo-card reveal" style="--c:var(--light)">
+        <a class="duo-media" href="pearson-press/pearson-press-specimen.pdf" target="_blank" rel="noopener" aria-label="Open a Pearson Press specimen edition"><img src="pearson-press/front.png" alt="Pearson Press front page"></a>
+        <div class="duo-body">
+          <span class="badge">Automation &amp; AI</span>
+          <h3>🗞️ Pearson Press</h3>
+          <div class="tagline">A sports newspaper that writes and lays itself out.</div>
+          <p>Every night Pearson Press collects scores, box scores and standings from trusted sources, writes original game stories and previews with AI (with plain-data fallbacks when it can't), lays out a six-page daily or 10–12 page Sunday edition, and renders a print-ready PDF for the duplex printer. Publication profiles choose the sports, teams and sections, so anyone can clone it and run their own paper.</p>
+          <ul>
+            <li>NBA, NFL, MLB, NHL and college box scores, standings, leaders and polls</li>
+            <li>Charts drawn in code: win probability, lead trackers, shot charts, brackets</li>
+            <li>Fantasy pages for my own leagues, including SBC matchup recaps</li>
+          </ul>
+          <div class="tags"><span class="tag">Python</span><span class="tag">LLM writing</span><span class="tag">PDF layout</span><span class="tag">ESPN data</span><span class="tag">scheduling</span></div>
+          <div class="links"><a class="go" href="pearson-press/pearson-press-specimen.pdf" target="_blank" rel="noopener">See a specimen edition ↗</a><a class="src" href="https://github.com/McCadeP8/pearson-press" target="_blank" rel="noopener">Source</a></div>
+        </div>
+      </article>
+    </div>
 
     <div class="filters" role="group" aria-label="Filter projects">
       <button class="chip-btn" aria-pressed="true" data-f="all">All</button>
@@ -573,7 +630,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <h2>A data scientist at heart.</h2>
       <p>I'm McCade, and I go by <strong>McCadeP8</strong> online. By day I'm a data science engineer at Snap Finance, owning production models and running experiments. The rest of the time I'm usually thinking about basketball: player evaluation, roster construction, the salary cap and what the play-by-play really says.</p>
       <p>I came to data through math and writing. I studied mathematics at the University of Utah, spent eight years as a sports journalist, then earned an M.S. in Analytics at Georgia Tech. That mix is how I work: find the question that matters, choose a method I can defend, and explain the answer so a decision-maker can act on it. I've been building these tools long enough to have rebuilt most of them five or six times, from hand-written code to AI-assisted, and each version gets someone to a decision faster.</p>
-      <p>Since 2020 I've run the SBC, a 30-team league that works like a real front office. About ten of its members have gone on to jobs in NBA analytics and basketball operations. I'm looking for a team where that kind of basketball decision support is the day job.</p>
+      <p>Since 2020 I've run the SBC, a 30-team league that works like a real front office. About ten of its members have gone on to jobs in NBA analytics and basketball operations. I'm happy where I am, but I'm always up for a conversation about basketball decision support.</p>
     </div>
     <div class="facts reveal">
       <div class="fact"><span class="fi">💼</span><div><b>Now</b><span>Data Science Engineer at Snap Finance: production ML, experimentation, Streamlit and Shiny apps</span></div></div>
@@ -590,7 +647,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="contact reveal">
       <div class="kicker">Contact</div>
       <h2>Let's talk data.</h2>
-      <p class="sub">Hiring for a data science or basketball analytics role, or want to talk about a project? I'd love to hear from you.</p>
+      <p class="sub">I'm happy at Snap Finance, but my inbox is always open. Reach out if you have a great opportunity, if you'd like to bring me in to consult for your company, or if you just want to talk through a personal project for fun.</p>
+      <div class="reasons"><span>💼 Great opportunities</span><span>🤝 Professional consulting</span><span>🏀 Side projects, just for fun</span></div>
       <div class="cta">
         <a class="btn btn-primary" href="mailto:mccade.pearson@gmail.com">✉&nbsp; Email me</a>
         <a class="btn btn-ghost" href="https://www.linkedin.com/in/mccadep8/" target="_blank" rel="noopener">Connect on LinkedIn</a>
