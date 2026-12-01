@@ -90,7 +90,49 @@ def fetch_week_games(season: int, week: int) -> list[dict]:
     teams = [team for game in parser.games for team in game["teams"]]
     if len(set(teams)) != len(teams):
         raise NFLGamesUnavailable("The NFL scoreboard returned duplicate team games.")
+    _settle_stale_games(parser.games, season, week)
     return parser.games
+
+
+ESPN_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
+
+
+def espn_completed_matchups(season: int, week: int) -> set[frozenset[str]]:
+    """Team pairs ESPN reports as completed for a regular-season week."""
+    response = http_session().get(
+        ESPN_SCOREBOARD_URL,
+        params={"dates": int(season), "seasontype": 2, "week": int(week)},
+        headers={"User-Agent": "Mozilla/5.0 (compatible; VampireHunt/1.0)"},
+        timeout=15,
+    )
+    response.raise_for_status()
+    completed = set()
+    for event in response.json().get("events", []):
+        competition = (event.get("competitions") or [{}])[0]
+        if not competition.get("status", {}).get("type", {}).get("completed"):
+            continue
+        pair = frozenset(team_code(c.get("team", {}).get("abbreviation", "")) for c in competition.get("competitors", []))
+        if len(pair) == 2:
+            completed.add(pair)
+    return completed
+
+
+def _settle_stale_games(games: list[dict], season: int, week: int) -> None:
+    """NFL.com sometimes leaves a finished game stuck on INGAME (no score, no clock)
+    for hours. For any game it still shows as unfinished, ask ESPN; if ESPN says the
+    game is complete, mark it final. If ESPN is unreachable, keep NFL.com's state."""
+    pending = [game for game in games if not str(game.get("state", "")).startswith("FINAL")
+               and str(game.get("state", "")).upper() not in {"SCHEDULED", "PREGAME", "PRE"}]
+    if not pending:
+        return
+    try:
+        completed = espn_completed_matchups(season, week)
+    except Exception:  # noqa: BLE001 - a second opinion is optional
+        return
+    for game in pending:
+        if frozenset(game["teams"]) in completed:
+            game["state"] = "FINAL"
+            game["settled_by"] = "ESPN"
 
 
 def games_are_final(games: list[dict]) -> bool:
