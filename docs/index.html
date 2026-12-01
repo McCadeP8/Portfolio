@@ -375,7 +375,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
       </article>
       <article class="duo-card reveal" style="--c:var(--light)">
-        <a class="duo-media" href="pearson-press/pearson-press-specimen.pdf" target="_blank" rel="noopener" aria-label="Open a Pearson Press specimen edition"><img src="pearson-press/front.png" alt="Pearson Press front page"></a>
+        <a class="duo-media" href="pearson-press/latest.pdf" target="_blank" rel="noopener" aria-label="Open the latest Pearson Press edition"><img src="pearson-press/latest-front.jpg" alt="Front page of the latest Pearson Press edition"></a>
         <div class="duo-body">
           <span class="badge">Automation &amp; AI</span>
           <h3>🗞️ Pearson Press</h3>
@@ -387,7 +387,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
             <li>Fantasy pages for my own leagues, including SBC matchup recaps</li>
           </ul>
           <div class="tags"><span class="tag">Python</span><span class="tag">LLM writing</span><span class="tag">PDF layout</span><span class="tag">ESPN data</span><span class="tag">scheduling</span></div>
-          <div class="links"><a class="go" href="pearson-press/pearson-press-specimen.pdf" target="_blank" rel="noopener">See a specimen edition ↗</a><a class="src" href="https://github.com/McCadeP8/pearson-press" target="_blank" rel="noopener">Source</a></div>
+          <div class="links"><a class="go" id="pp-latest" href="pearson-press/latest.pdf" target="_blank" rel="noopener">Read the latest edition ↗</a><a class="src" href="https://github.com/McCadeP8/pearson-press" target="_blank" rel="noopener">Source</a></div>
         </div>
       </article>
     </div>
@@ -759,6 +759,13 @@ if (reduce || !('IntersectionObserver' in window)) {
   }), { threshold: .12 });
   document.querySelectorAll('.reveal').forEach(e => io.observe(e));
 }
+</script>
+<script>
+fetch("pearson-press/latest.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  const day=new Date(d.date+"T12:00:00");
+  const label=day.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  const a=document.getElementById("pp-latest"); if(a) a.textContent="Read the "+label+" edition ↗";
+}).catch(()=>{});
 </script>
 </body>
 </html>
