@@ -1,359 +1,61 @@
 ---
-title: "NBA Birthday Analysis"
+title: "The Best Birthdays in Basketball"
+pagetitle: "The Best Birthdays in Basketball | McCade Pearson"
 author: "McCade Pearson"
-date: "`r Sys.Date()`"
-output: html_document
-editor_options: 
+output:
+  html_document:
+    theme: default
+    highlight: null
+    code_folding: hide
+    css: _mccadep8/notebook.css
+    self_contained: true
+editor_options:
   chunk_output_type: console
 ---
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;400;600;700&display=swap');
+```{r setup, include = FALSE}
+source("_mccadep8/theme.R")
+knitr::opts_chunk$set(
+  warning = FALSE, message = FALSE, fig.align = "center",
+  dpi = 96, fig.retina = 2, fig.width = 12, fig.height = 7.4, fig.showtext = TRUE,
+  dev.args = list(bg = p8$panel))
 
-body {
-  background-color: #0D1117;
-  color: #F0F3F5;
-  font-family: 'Barlow Semi Condensed', sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  margin: 0;
-  padding: 20px;
-}
-
-.main-container {
-  max-width: 1000px;
-  margin: 0 auto;
-  background-color: #1C1F26;
-  padding: 40px;
-  border: 2px solid #3E92CC;
-  border-radius: 8px;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  color: #C3DDFD;
-  font-weight: 600;
-  margin-top: 30px;
-  margin-bottom: 15px;
-}
-
-h1 {
-  font-size: 2.2em;
-  text-align: center;
-  border-bottom: 3px solid #3E92CC;
-  padding-bottom: 10px;
-}
-
-h2 {
-  font-size: 1.8em;
-  color: #6FB1FC;
-}
-
-h3 {
-  font-size: 1.4em;
-  color: #326DA8;
-}
-
-pre {
-  background-color: #0D1117;
-  border: 1px solid #3E92CC;
-  border-radius: 5px;
-  padding: 15px;
-  overflow-x: auto;
-}
-
-code {
-  background-color: #1C1F26;
-  color: #C3DDFD;
-  padding: 2px 4px;
-  border-radius: 3px;
-  font-family: 'Courier New', monospace;
-}
-
-pre code {
-  background-color: transparent;
-  padding: 0;
-}
-
-a {
-  color: #6FB1FC;
-  text-decoration: none;
-}
-
-a:hover {
-  color: #C3DDFD;
-  text-decoration: underline;
-}
-
-blockquote {
-  border-left: 4px solid #3E92CC;
-  margin: 20px 0;
-  padding-left: 20px;
-  color: #C3DDFD;
-  font-style: italic;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-  margin: 20px 0;
-}
-
-th, td {
-  border: 1px solid #3E92CC;
-  padding: 12px;
-  text-align: left;
-}
-
-th {
-  background-color: #326DA8;
-  color: #F0F3F5;
-  font-weight: 600;
-}
-
-tr:nth-child(even) {
-  background-color: #1C1F26;
-}
-
-.author, .date {
-  text-align: center;
-  color: #6FB1FC;
-  font-size: 1.1em;
-}
-</style>
-
-```{r setup, include=FALSE}
 library(tidyverse)
 library(lubridate)
 library(stringr)
-library(showtext)
-library(sysfonts)
 library(gt)
 library(scales)
 library(gtExtras)
+
+# Headshots from basketball-reference, matched by player name (not by row position).
+br_headshot <- function(id) paste0("https://www.basketball-reference.com/req/202106291/images/headshots/", id, ".jpg")
+headshots <- c(
+  "Wilt Chamberlain" = "chambwi01", "Terry Catledge" = "catlete01", "Kobe Bryant" = "bryanko01",
+  "Reggie Miller" = "millere01", "Robert Horry" = "horryro01",
+  "Brian Shaw" = "shawbr01", "Jason Kidd" = "kiddja01", "T.J. Ford" = "fordtj01",
+  "Kyle Lowry" = "lowryky01", "John Stockton" = "stockjo01",
+  "Marcus Camby" = "cambyma01", "Moses Malone" = "malonmo01", "Chris Bosh" = "boshch01",
+  "Dale Davis" = "davisda01", "Wayne Embry" = "embrywa01",
+  "Michael Jordan" = "jordami01", "Andrei Kirilenko" = "kirilan01", "Nikola Jokić" = "jokicni01",
+  "Nikola Jokic" = "jokicni01", "Charles Barkley" = "barklch01", "Steve Francis" = "francst01")
+silhouette <- "https://cdn.nba.com/headshots/nba/latest/1040x760/fallback.png"
+pic_for <- function(player) {
+  id <- unname(headshots[player])
+  ifelse(is.na(id), silhouette, br_headshot(id))
+}
+fmt_range <- function(m, d) paste0(month.name[m[1]], " ", d[1], "–", if (m[1] == m[length(m)]) "" else paste0(month.name[m[length(m)]], " "), d[length(d)])
 ```
 
-```{r Theme, warning = FALSE, message = FALSE, include = FALSE}
-McCadeP8_theme_colors <- c(
-  background = '#0D1117',   # dark slate gray (background)
-  text       = '#F0F3F5',   # very light gray (text)
-  panel      = '#1C1F26',   # near-black with blue hint (panel)
-  border     = '#3E92CC',   # strong blue (border)
-  strip_text = '#0D1117',   # matches background (strip text on light facet)
-  lighter    = '#C3DDFD',   # baby blue
-  light      = '#6FB1FC',   # sky blue
-  medium     = '#326DA8',   # Jazz navy
-  dark       = '#1D3557'    # deep indigo/navy
-)
-
-McCadeP8_palette <- c(
-  '#C3DDFD', '#F94144', '#6A4C93', '#F9C74F', '#43AA8B',
-  '#577590', '#F3722C', '#277DA1', '#264653'
-)
-
-## McCade Pearson
-## theme_McCadeP8
-## Date Created: June 10, 2025
-
-# THEME COLOR PALETTE --------------------------------------
-
-#' McCadeP8 Inspired Theme Color Palette
-#'
-#' @format character vector of hex code strings
-#' @export
-#' @concept McCadeP8
-#'
-McCadeP8_theme_colors <- c(
-  background = '#0D1117',
-  text       = '#F0F3F5',
-  panel      = '#1C1F26',
-  border     = '#3E92CC',
-  strip_text = '#0D1117',
-  lighter    = '#C3DDFD',
-  light      = '#6FB1FC',
-  medium     = '#326DA8',
-  dark       = '#1D3557'
-)
-
-# DISCRETE COLOR PALETTE -----------------------------------
-
-#' McCadeP8 Inspired Color Palette
-#'
-#' @format character vector of hex code strings
-#' @export
-#' @concept McCadeP8
-#'
-McCadeP8_palette <- c(
-  '#C3DDFD', '#F94144', '#6A4C93', '#F9C74F', '#43AA8B',
-  '#577590', '#F3722C', '#277DA1', '#264653'
-)
-
-# MAIN THEME ------------------------------------------------
-
-#' McCadeP8 Inspired Theme
-#'
-#' @param McCadeP8_font should `theme_McCadeP8` use custom font? Default is `TRUE`.
-#' @param ... additional parameters to pass to `ggplot2::theme()`
-#'
-#' @return a `ggplot2` `theme` object
-#' @export
-#' @concept McCadeP8
-#'
-theme_McCadeP8 <- function(McCadeP8_font = TRUE, ...) {
-
-  # Load custom Google Font
-  font_family <- ifelse(McCadeP8_font, "Barlow Semi Condensed", "sans")
-  if (McCadeP8_font) {
-  font_add_google(name = "Barlow Semi Condensed", family = "Barlow Semi Condensed")
-  showtext_auto()
-  }
-
-  # Define the theme
-  ggplot2::theme(
-    plot.background = element_rect(fill = McCadeP8_theme_colors["background"], color = NA),
-    panel.background = element_rect(fill = McCadeP8_theme_colors["panel"], color = NA),
-    panel.border = element_rect(color = McCadeP8_theme_colors["border"], fill = NA, linewidth = 1.2),
-    panel.grid.major = element_line(color = "#2D3748", size = 0.25),
-    panel.grid.minor = element_blank(),
-    
-    text = element_text(color = McCadeP8_theme_colors["text"], family = font_family),
-    title = element_text(size = 20, face = "bold", hjust = 0.5),
-    axis.title = element_text(size = 17),
-    axis.text = element_text(size = 13, color = McCadeP8_theme_colors["text"]),
-    axis.ticks = element_line(color = McCadeP8_theme_colors["border"], linewidth = 1),
-    
-    legend.background = element_rect(fill = McCadeP8_theme_colors["panel"], color = NA),
-    legend.text = element_text(size = 12),
-    legend.title = element_text(size = 14, face = "bold"),
-    
-    strip.background = element_rect(fill = McCadeP8_theme_colors["lighter"], colour = McCadeP8_theme_colors["border"]),
-    strip.text = element_text(colour = McCadeP8_theme_colors["strip_text"], size = 10)
-  )
-}
-
-# COLOR SCALES ---------------------------------------------
-
-#' McCadeP8 Inspired Color Scales
-#'
-#' @param ... Additional arguments to pass to `ggplot2::binned_scale` for `_b`,
-#' `ggplot2::scale_[fill/color]_gradient` for `_c`, or `ggplot2::discrete_scale`
-#' for `_d`
-#'
-#' @rdname scale_McCadeP8
-#' @export
-scale_color_McCadeP8_c <- function(...) {
-  ggplot2::scale_color_gradient(..., low = McCadeP8_theme_colors["light"], high = McCadeP8_theme_colors["dark"])
-}
-
-#' @rdname scale_McCadeP8
-#' @export
-scale_fill_McCadeP8_c <- function(...) {
-  ggplot2::scale_fill_gradient(..., low = McCadeP8_theme_colors["light"], high = McCadeP8_theme_colors["dark"])
-}
-
-#' @rdname scale_McCadeP8
-#' @export
-scale_color_McCadeP8_b <- function(...) {
-  if (!requireNamespace('scales', quietly = TRUE)) {
-    stop('This function requires the `scales` R package.')
-  }
-  ramp <- scales::colour_ramp(c(McCadeP8_theme_colors["light"], McCadeP8_theme_colors["dark"]))
-  ggplot2::binned_scale('color', 'McCadeP8', palette = ramp, ...)
-}
-
-#' @rdname scale_McCadeP8
-#' @export
-scale_fill_McCadeP8_b <- function(...) {
-  if (!requireNamespace('scales', quietly = TRUE)) {
-    stop('This function requires the `scales` R package.')
-  }
-  ramp <- scales::colour_ramp(c(McCadeP8_theme_colors["light"], McCadeP8_theme_colors["dark"]))
-  ggplot2::binned_scale('fill', 'McCadeP8', palette = ramp, ...)
-}
-
-#' @rdname scale_McCadeP8
-#' @export
-scale_color_McCadeP8_d <- function(...) {
-  ggplot2::discrete_scale(aesthetics = 'color',
-                          palette = rot_pal(McCadeP8_palette), ...)
-}
-
-#' @rdname scale_McCadeP8
-#' @export
-scale_fill_McCadeP8_d <- function(...) {
-  ggplot2::discrete_scale(aesthetics = 'fill',
-                          palette = rot_pal(McCadeP8_palette), ...)
-}
-
-# Aliases
-#' @rdname scale_McCadeP8
-#' @export
-scale_colour_McCadeP8_d <- scale_color_McCadeP8_d
-#' @rdname scale_McCadeP8
-#' @export
-scale_colour_McCadeP8_c <- scale_color_McCadeP8_c
-#' @rdname scale_McCadeP8
-#' @export
-scale_colour_McCadeP8_b <- scale_color_McCadeP8_b
-```
-
-```{r}
-#months <- 1:12
-#days_in_month <- c(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-#
-#Tables <- data.frame()
-#
-#for (month in months) {
-#  for (day in 1:days_in_month[month]) {
-#    filmURL <- read_html(paste("https://www.basketball-reference.com/friv/birthdays#.fcgi?month=", month, "&day=", day, sep = ""))
-#    allTables <- filmURL %>%
-#      html_table(fill = TRUE)
-#    Results <- allTables[[1]]
-#    Results <- Results %>%
-#      row_to_names(row_number = 1) %>%
-#      clean_names()
-#    Results$month <- month
-#    Results$day <- day
-#    Results <- Results %>%
-#      filter(player != "Player") %>%
-#      filter(player != "")
-#    Tables <- rbind(Results,Tables)
-#    print(paste(month, day, Sys.time(), sep = "-"))
-#    Sys.sleep(1.5)}}
+```{r Clean, include = FALSE}
 Tables <- read.csv("AllPlayers.csv")
-```
 
-
-```{r}
 Tables2 <- Tables %>%
   mutate(
     player = str_remove(player, "\\*$"),
-    rk = as.numeric(rk),
-    yrs = as.numeric(yrs),
-    g = as.numeric(g),
-    mp = as.numeric(mp),
-    fg = as.numeric(fg),
-    fga = as.numeric(fga),
-    x3p = as.numeric(x3p),
-    x3pa = as.numeric(x3pa),
-    ft = as.numeric(ft),
-    fta = as.numeric(fta),
-    orb = as.numeric(orb),
-    trb = as.numeric(trb),
-    ast = as.numeric(ast),
-    stl = as.numeric(stl),
-    blk = as.numeric(blk),
-    tov = as.numeric(tov),
-    pf = as.numeric(pf),
-    pts = as.numeric(pts),
-    ws = as.numeric(ws),
-    fg_percent = as.numeric(fg_percent),
-    x3p_percent = as.numeric(x3p_percent),
-    ft_percent = as.numeric(ft_percent),
-    mp_2 = as.numeric(mp_2),
-    pts_2 = as.numeric(pts_2),
-    trb_2 = as.numeric(trb_2),
-    ast_2 = as.numeric(ast_2),
-    doy = yday(make_date(year = birth, month = month, day = day)))
+    across(c(rk, yrs, g, mp, fg, fga, x3p, x3pa, ft, fta, orb, trb, ast, stl, blk, tov, pf, pts, ws,
+             fg_percent, x3p_percent, ft_percent, mp_2, pts_2, trb_2, ast_2), as.numeric),
+    # Day of year on a non-leap calendar; Feb 29 birthdays count as Feb 28.
+    doy = yday(make_date(year = 2001, month = month, day = ifelse(month == 2 & day == 29, 28, day))))
 
 Tables3 <- Tables2 %>%
   filter(g >= 100) %>%
@@ -366,171 +68,202 @@ Tables3 <- Tables2 %>%
          RkWS48 = rank(-WSp48, ties.method = "random")) %>%
   select(player, born, g, pts, trb, ast, WSp48, RkPts, RkReb, RkAst, RkWS48, doy, month, day) %>%
   ungroup()
+
+# For one stat: take the best player born on each day, then find the five-day window
+# whose five best players add up to the most.
+best_window <- function(rank_col, value_col) {
+  top <- Tables3 %>% filter({{ rank_col }} == 1)
+  windows <- top %>%
+    rowwise() %>%
+    mutate(Window = list(((doy - 2):(doy + 2) - 1) %% 365 + 1)) %>%
+    unnest(Window) %>%
+    select(Window, v = {{ value_col }})
+  best <- top %>%
+    left_join(windows, by = c("doy" = "Window")) %>%
+    group_by(doy) %>%
+    summarise(total = sum(v), .groups = "drop") %>%
+    arrange(-total) %>%
+    head(1)
+  list(doy = best$doy, total = best$total,
+       rows = top %>% filter(doy >= best$doy - 2 & doy <= best$doy + 2) %>% arrange(month, day))
+}
+
+pts_win <- best_window(RkPts, pts)
+reb_win <- best_window(RkReb, trb)
+ast_win <- best_window(RkAst, ast)
+ws_win  <- best_window(RkWS48, WSp48)
 ```
 
+```{=html}
+<div class="p8-topbar">
+  <a class="p8-brand" href="index.html"><span class="p8-mark">P8</span>McCade Pearson</a>
+  <a href="index.html#notebooks">← All projects</a>
+</div>
 
-```{r}
-GetDatesPts <- Tables3 %>%
-  filter(RkPts == 1) %>%
-  rowwise() %>%
-  mutate(Window = list(((doy - 2):(doy + 2) - 1) %% 365 + 1)) %>%
-  unnest(Window) %>%
-  select(Window, pts)
-RkPts <- Tables3 %>%
-  filter(RkPts == 1) %>%
-  left_join(GetDatesPts, by = c('doy' = 'Window')) %>%
-  group_by(doy) %>%
-  mutate(pts.z = sum(pts.y)) %>%
-  ungroup() %>%
-  arrange(-pts.z) %>%
-  select(doy, pts.z) %>%
-  head(1)
-Doy <- RkPts$doy[1]
-Value <- RkPts$pts.z[1]
-PtsResults <- Tables3 %>%
-  filter(RkPts == 1) %>%
-  filter(doy >= Doy-2 & doy <= Doy+2) %>%
-  arrange(month,day) %>%
+<header class="p8-hero">
+  <span class="p8-kicker">NBA · Web scraping</span>
+  <h1 class="p8-title">The best birthdays <span class="accent">in basketball.</span></h1>
+  <p class="p8-dek">I scraped the birthday of every player in NBA and ABA history, then searched the calendar for the strongest five-day stretch in points, rebounds, assists and efficiency. Then I asked a bigger question: does the day you're born change your odds of a long career?</p>
+  <div class="p8-meta">
+    <span><b>Data</b>basketball-reference, all 366 birthday pages</span>
+    <span><b>Methods</b>web scraping, rolling windows, circular calendars</span>
+    <span><b>Tools</b>R · rvest · gt · ggplot2</span>
+    <span><b>Version</b>Rebuilt several times: hand-coded first, AI-assisted now</span>
+  </div>
+</header>
+
+<div class="p8-stats">
+  <div class="p8-stat"><b>`r format(nrow(Tables2), big.mark = ",")`</b><span>players scraped</span></div>
+  <div class="p8-stat" style="--c:#43AA8B"><b>366</b><span>birthday pages, one request each</span></div>
+  <div class="p8-stat" style="--c:#F9C74F"><b>`r format(nrow(Tables3), big.mark = ",")`</b><span>players with 100+ games, born 1935 or later</span></div>
+  <div class="p8-stat" style="--c:#F94144"><b>`r format(round(pts_win$total), big.mark = ",")`</b><span>points from the best five-day birthday run</span></div>
+</div>
+```
+
+## <span class="p8-num">01 / METHOD</span>How the search works
+
+basketball-reference has a page for every day of the year listing every player born that day with career totals. A polite scraper (one request every 1.5 seconds) walks all 366 pages once and saves the result. Click **Code** to see the scraper.
+
+```{r Scrape, eval = FALSE}
+# One-time scrape: every player born on every day of the year, from basketball-reference.
+months <- 1:12
+days_in_month <- c(31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+Tables <- data.frame()
+
+for (month in months) {
+  for (day in 1:days_in_month[month]) {
+    filmURL <- read_html(paste("https://www.basketball-reference.com/friv/birthdays#.fcgi?month=", month, "&day=", day, sep = ""))
+    allTables <- filmURL %>%
+      html_table(fill = TRUE)
+    Results <- allTables[[1]]
+    Results <- Results %>%
+      row_to_names(row_number = 1) %>%
+      clean_names()
+    Results$month <- month
+    Results$day <- day
+    Results <- Results %>%
+      filter(player != "Player") %>%
+      filter(player != "")
+    Tables <- rbind(Results, Tables)
+    print(paste(month, day, Sys.time(), sep = "-"))
+    Sys.sleep(1.5)}}
+write.csv(Tables, "AllPlayers.csv")
+```
+
+For each stat, I keep the single best player born on each day, among players with at least 100 games born in 1935 or later. Then I slide a five-day window around the whole calendar, wrapping from December back to January, and find the window whose five players add up to the most. Think of it as drafting a starting five where every player has to be born in the same week.
+
+## <span class="p8-num">02 / SCORING</span>The best five-day scoring lineup
+
+```{r Points}
+PtsResults <- pts_win$rows %>%
   mutate(date = paste0(month.abb[month], " ", day, ", ", born),
-         Pic = c("https://www.basketball-reference.com/req/202106291/images/headshots/chambwi01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/catlete01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/bryanko01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/millere01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/horryro01.jpg")) %>%
+         Pic = pic_for(player)) %>%
   select(date, Pic, player, pts)
 
-
 gt(PtsResults) %>%
-  gt_theme_espn() %>%
+  gt_theme_McCadeP8() %>%
   text_transform(locations = cells_body(columns = Pic),
-      fn = function(x) {web_image(url = PtsResults$Pic, height = as.numeric(40))}) %>%
-  cols_align(align = c('center')) %>%
-  cols_label(date = "Birthday",
-             player = "Player",
-             pts = "Points",
-             Pic = "") %>%
-  tab_header(title = md("**The Best Five-Day Run of Basketball Birthdays**"),
-             subtitle = md("104,576 Points")) %>%
-  opt_align_table_header(align = c('center')) %>%
-  tab_source_note(source_note = "@McCadeP8 | Data: basketball-reference") %>%
-  fmt_number(columns = c(pts), use_seps = T, decimals = 0)
-
+                 fn = function(x) web_image(url = PtsResults$Pic, height = 52)) %>%
+  gt_plt_bar(column = pts, keep_column = TRUE, color = p8$light, width = 45) %>%
+  cols_align(align = "left", columns = c(date, player)) %>%
+  cols_label(date = "Born", player = "Player", pts = "Career points", Pic = "", DUPE_COLUMN_PLT = "") %>%
+  tab_header(title = "The best five-day run of basketball birthdays",
+             subtitle = html(paste0(fmt_range(pts_win$rows$month, pts_win$rows$day),
+                                    " &nbsp;·&nbsp; <b style='color:#6FB1FC'>",
+                                    format(round(pts_win$total), big.mark = ","), " career points</b>"))) %>%
+  tab_source_note(source_note = p8_source_note("basketball-reference")) %>%
+  fmt_number(columns = c(pts), use_seps = TRUE, decimals = 0) %>%
+  tab_style(style = cell_text(weight = "bold", size = px(19)), locations = cells_body(columns = player))
 ```
 
-```{r}
-GetDatesReb <- Tables3 %>%
-  filter(RkReb == 1) %>%
-  rowwise() %>%
-  mutate(Window = list(((doy - 2):(doy + 2) - 1) %% 365 + 1)) %>%
-  unnest(Window) %>%
-  select(Window, trb)
-RkReb <- Tables3 %>%
-  filter(RkReb == 1) %>%
-  left_join(GetDatesReb, by = c('doy' = 'Window')) %>%
-  group_by(doy) %>%
-  mutate(trb.z = sum(trb.y)) %>%
-  ungroup() %>%
-  arrange(-trb.z) %>%
-  select(doy, trb.z) %>%
-  head(1)
-Doy <- RkReb$doy[1]
-Value <- RkReb$trb.z[1]
-RebResults <- Tables3 %>%
-  filter(RkReb == 1) %>%
-  filter(doy >= Doy-2 & doy <= Doy+2) %>%
-  arrange(month,day) %>%
-  select(player, born, trb, month, day)
+```{=html}
+<div class="p8-callout gold">
+<span class="p8-label">What it shows</span>
+Late August is the most loaded week on the calendar for scorers, anchored by Wilt Chamberlain and Kobe Bryant, two of the greatest scorers ever, born two days apart.
+</div>
+```
 
-GetDatesAst <- Tables3 %>%
-  filter(RkAst == 1) %>%
-  rowwise() %>%
-  mutate(Window = list(((doy - 2):(doy + 2) - 1) %% 365 + 1)) %>%
-  unnest(Window) %>%
-  select(Window, ast)
-RkAst <- Tables3 %>%
-  filter(RkAst == 1) %>%
-  left_join(GetDatesAst, by = c('doy' = 'Window')) %>%
-  group_by(doy) %>%
-  mutate(ast.z = sum(ast.y)) %>%
-  ungroup() %>%
-  arrange(-ast.z) %>%
-  select(doy, ast.z) %>%
-  head(1)
-Doy <- RkAst$doy[1]
-Value <- RkAst$ast.z[1]
-AstResults <- Tables3 %>%
-  filter(RkAst == 1) %>%
-  filter(doy >= Doy-2 & doy <= Doy+2) %>%
-  arrange(month,day) %>%
-  left_join(RebResults, by = c('month', 'day')) %>%
+## <span class="p8-num">03 / PASSING &amp; BOARDS</span>Same week, two different lineups
+
+```{r AstReb}
+AstResults <- ast_win$rows %>%
+  left_join(reb_win$rows %>% select(month, day, player, born, trb), by = c("month", "day")) %>%
   mutate(date = paste0(month.abb[month], " ", day),
-         Pic.x = c("https://www.basketball-reference.com/req/202106291/images/headshots/shawbr01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/kiddja01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/fordtj01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/lowryky01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/stockjo01.jpg"),
-         Pic.y = c("https://www.basketball-reference.com/req/202106291/images/headshots/cambyma01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/malonmo01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/boshch01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/davisda01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/embrywa01.jpg")) %>%
+         Pic.x = pic_for(player.x),
+         Pic.y = pic_for(player.y)) %>%
   select(date, born.x, Pic.x, player.x, ast, born.y, Pic.y, player.y, trb.y)
 
+same_week <- isTRUE(all.equal(ast_win$rows$doy, reb_win$rows$doy))
+
 gt(AstResults) %>%
-  gt_theme_espn() %>%
+  gt_theme_McCadeP8() %>%
   text_transform(locations = cells_body(columns = Pic.x),
-      fn = function(x) {web_image(url = AstResults$Pic.x, height = as.numeric(40))}) %>%
-    text_transform(locations = cells_body(columns = Pic.y),
-      fn = function(x) {web_image(url = AstResults$Pic.y, height = as.numeric(40))}) %>%
-  cols_align(align = c('center')) %>%
-  cols_label(date = "Birthday",
-             born.x = "Year",
-             born.y = "Year",
-             player.x = "Player",
-             player.y = "Player",
-             trb.y = "Rebounds",
-             ast = "Assists",
-             Pic.x = "",
-             Pic.y = "") %>%
-  tab_header(title = md("**The Best Five-Day Run of Basketball Birthdays**"),
-             subtitle = md("Remarkably, both lineups fall on March 22–26—yet share no players in common")) %>%
-  opt_align_table_header(align = c('center')) %>%
-  tab_source_note(source_note = "@McCadeP8 | Data: basketball-reference") %>%
-  fmt_number(columns = c(ast,trb.y), use_seps = T, decimals = 0) %>%
-  tab_spanner(label = "41,409 Assists", columns = c(born.x, player.x, Pic.x, ast)) %>%
-  tab_spanner(label = "51,088 Rebounds", columns = c(born.y, player.y, Pic.y, trb.y))
+                 fn = function(x) web_image(url = AstResults$Pic.x, height = 48)) %>%
+  text_transform(locations = cells_body(columns = Pic.y),
+                 fn = function(x) web_image(url = AstResults$Pic.y, height = 48)) %>%
+  cols_align(align = "center") %>%
+  cols_align(align = "left", columns = c(player.x, player.y, date)) %>%
+  cols_label(date = "Birthday", born.x = "Year", born.y = "Year", player.x = "Player", player.y = "Player",
+             trb.y = "Rebounds", ast = "Assists", Pic.x = "", Pic.y = "") %>%
+  tab_header(title = "The best five-day runs for assists and rebounds",
+             subtitle = if (same_week) "Both lineups fall in the same five days, yet they share no players." else
+               "The best assists and rebounds windows, side by side.") %>%
+  tab_source_note(source_note = p8_source_note("basketball-reference")) %>%
+  fmt_number(columns = c(ast, trb.y), use_seps = TRUE, decimals = 0) %>%
+  tab_spanner(label = paste0(format(round(ast_win$total), big.mark = ","), " assists"),
+              columns = c(born.x, player.x, Pic.x, ast)) %>%
+  tab_spanner(label = paste0(format(round(reb_win$total), big.mark = ","), " rebounds"),
+              columns = c(born.y, player.y, Pic.y, trb.y)) %>%
+  tab_style(style = cell_text(weight = "bold", color = p8$light), locations = cells_body(columns = ast)) %>%
+  tab_style(style = cell_text(weight = "bold", color = p8$gold), locations = cells_body(columns = trb.y)) %>%
+  tab_style(style = cell_borders(sides = "left", color = p8$border, weight = px(2)), locations = cells_body(columns = born.y))
 ```
 
-```{r}
-GetDatesWS <- Tables3 %>%
-  filter(RkWS48 == 1) %>%
-  rowwise() %>%
-  mutate(Window = list(((doy - 2):(doy + 2) - 1) %% 365 + 1)) %>%
-  unnest(Window) %>%
-  select(Window, WSp48)
-RkWS <- Tables3 %>%
-  filter(RkWS48 == 1) %>%
-  left_join(GetDatesWS, by = c('doy' = 'Window')) %>%
-  group_by(doy) %>%
-  mutate(WSp48.z = sum(WSp48.y)) %>%
-  ungroup() %>%
-  arrange(-WSp48.z) %>%
-  select(doy, WSp48.z) %>%
-  head(1)
-Doy <- RkWS$doy[1]
-Value <- RkWS$WSp48.z[1]
-WSResults <- Tables3 %>%
-  filter(RkWS48 == 1) %>%
-  filter(doy >= Doy-2 & doy <= Doy+2) %>%
-  arrange(month,day) %>%
+```{=html}
+<div class="p8-callout">
+<span class="p8-label">What it shows</span>
+The best week for passers and the best week for rebounders land on the same late-March dates: John Stockton and Jason Kidd, two of the top three assist men in history, next to Moses Malone, Chris Bosh and Marcus Camby on the glass.
+</div>
+```
+
+## <span class="p8-num">04 / EFFICIENCY</span>The strongest birthday lineup, per minute
+
+Totals reward long careers. Win shares per 48 minutes rewards being great while on the floor.
+
+```{r WinShares}
+WSResults <- ws_win$rows %>%
   mutate(date = paste0(month.abb[month], " ", day, ", ", born),
-         WSp48 = round(WSp48,4),
-         Pic = c("https://www.basketball-reference.com/req/202106291/images/headshots/jordami01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/kirilan01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/jokicni01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/barklch01.jpg","https://www.basketball-reference.com/req/202106291/images/headshots/francst01.jpg")) %>%
+         WSp48 = round(WSp48, 3),
+         Pic = pic_for(player)) %>%
   select(date, Pic, player, WSp48)
 
 gt(WSResults) %>%
-  gt_theme_espn() %>%
+  gt_theme_McCadeP8() %>%
   text_transform(locations = cells_body(columns = Pic),
-      fn = function(x) {web_image(url = WSResults$Pic, height = as.numeric(40))}) %>%
-  cols_align(align = c('center')) %>%
-  cols_label(date = "Birthday",
-             player = "Player",
-             WSp48 = "WS per 48min",
-             Pic = "") %>%
-  tab_header(title = md("**The Strongest Five-Day Birthday Lineup in Basketball**")) %>%
-  opt_align_table_header(align = c('center')) %>%
-  tab_source_note(source_note = "@McCadeP8 | Data: basketball-reference")
+                 fn = function(x) web_image(url = WSResults$Pic, height = 52)) %>%
+  gt_plt_bar(column = WSp48, keep_column = TRUE, color = p8$teal, width = 45) %>%
+  cols_align(align = "left", columns = c(date, player)) %>%
+  cols_label(date = "Born", player = "Player", WSp48 = "WS / 48", Pic = "", DUPE_COLUMN_PLT = "") %>%
+  fmt_number(columns = WSp48, decimals = 3) %>%
+  tab_header(title = "The strongest five-day birthday lineup in basketball",
+             subtitle = "Career win shares per 48 minutes, best player born on each day.") %>%
+  tab_source_note(source_note = p8_source_note("basketball-reference")) %>%
+  tab_style(style = cell_text(weight = "bold", size = px(19)), locations = cells_body(columns = player))
 ```
 
-```{r}
+```{=html}
+<div class="p8-callout gold">
+<span class="p8-label">What it shows</span>
+Mid-February might be the best five days in basketball birthday history: Michael Jordan, Nikola Jokić and Charles Barkley, all within four days of each other.
+</div>
+```
+
+## <span class="p8-num">05 / THE BIG PICTURE</span>Does your birthday shape your career?
+
+Zooming out: add up the career games played by everyone born on each day of the year, then smooth it with a 31-day rolling average.
+
+```{r GamesByDay, fig.height = 7.6}
 Total <- Tables2 %>%
   group_by(doy) %>%
   summarize(TotalG = sum(g, na.rm = TRUE))
@@ -542,25 +275,60 @@ Total2 <- Total %>%
   summarise(AvgG = mean(TotalG, na.rm = TRUE), .groups = "drop") %>%
   left_join(Total, by = c("Window" = "doy"))
 
+month_starts <- c(1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335, 366)
+bands <- tibble(xmin = month_starts[-13], xmax = month_starts[-1]) %>% slice(seq(1, 12, 2))
+peak  <- Total2 %>% slice_max(TotalG, n = 1)
+low   <- Total2 %>% slice_min(TotalG, n = 1)
+
+note <- function(x, y, label, hjust = 0, col = p8$text, fill = p8$card) {
+  annotate("label", x = x, y = y, label = label, hjust = hjust, family = p8_font, size = 4.4,
+           color = col, fill = fill, label.size = 0, label.r = unit(0.4, "lines"),
+           label.padding = unit(0.55, "lines"), lineheight = 1.05)
+}
+arrow_to <- function(x, y, xend, yend, col) {
+  annotate("curve", x = x, y = y, xend = xend, yend = yend, curvature = 0.2, color = col, linewidth = 0.7,
+           arrow = arrow(length = unit(0.25, "cm"), type = "closed"))
+}
+
 ggplot(Total2) +
-  geom_vline(xintercept = c(1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335, 365), color = "#1D3557", linewidth = 0.5) +
-  geom_point(aes(x = Window, y = TotalG), color = "#C3DDFD", alpha = 0.6) +
-  geom_segment(aes(x = Window, xend = Window, y = AvgG, yend = TotalG), color = "#C3DDFD", alpha = 0.6) +
-  geom_line(aes(x = Window, y = AvgG), color = "#326DA8", size = 2) +
-  geom_segment(aes(x = 90, y = 11379, xend = 58, yend = 11379), arrow = arrow(length = unit(0.5, "cm"), type = "closed"), color = "#C3DDFD", size = 1) +
-  geom_segment(aes(x = 330, y = 350, xend = 358, yend = 313), arrow = arrow(length = unit(0.5, "cm"), type = "closed"), color = "#C3DDFD", size = 1) +
-  geom_segment(aes(x = 150, y = 8750, xend = 73, yend = 4900), arrow = arrow(length = unit(0.5, "cm"), type = "closed"), color = "#326DA8", size = 1) +
-  geom_segment(aes(x = 249, y = 8750, xend = 249, yend = 4800), arrow = arrow(length = unit(0.5, "cm"), type = "closed"), color = "#326DA8", size = 1) +
-  geom_label(aes(x = 75, y = 11379, label = "11,379 games played — Dr. J & Chet Walker (HoF), Rondo, Van Arsdale twins"), hjust = 0, size = 6.3, fill = "#C3DDFD") +
-  geom_label(aes(x = 240, y = 8750, label = "Peak driven by kids born early in the calendar or school year, who had early physical advantages"), size = 6.2, fill = "#326DA8", color = "white") +
-  geom_label(aes(x = 345, y = 350, label = "Only one player born this day since 1955: Briante Weber (45 games)"), hjust = 1, size = 6.2, fill = "#C3DDFD") +
-  scale_x_continuous(limits = c(0, 366), breaks = c(16, 46, 75.5, 106, 136.5, 167, 197.5, 228.5, 259, 289.5, 320, 350), labels = c("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")) +
-  scale_y_continuous(limits = c(0, 12500), breaks = c(0, 2500, 5000, 7500, 10000, 12500), expand = c(0, 0), labels = comma) +
-  labs(x = "",
-       y = "Career Games Played",
-       title = "Most Career Games Played by Birthday",
-       caption = "@McCadeP8 | Data: basketball-reference") +
-  theme_McCadeP8() +
-  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank(), plot.title = element_text(face = "bold", size = 24, hjust = 0.5))
+  geom_rect(data = bands, aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf), fill = "white", alpha = 0.025) +
+  geom_segment(aes(x = Window, xend = Window, y = AvgG, yend = TotalG), color = p8$lighter, alpha = 0.22, linewidth = 0.5) +
+  geom_point(aes(x = Window, y = TotalG), color = p8$lighter, alpha = 0.55, size = 1.6) +
+  geom_line(aes(x = Window, y = AvgG), color = p8$light, linewidth = 4, alpha = 0.18) +
+  geom_line(aes(x = Window, y = AvgG), color = p8$light, linewidth = 1.6) +
+  geom_point(data = peak, aes(x = Window, y = TotalG), color = p8$gold, size = 3.6) +
+  geom_point(data = low, aes(x = Window, y = TotalG), color = p8$red, size = 3.6) +
+  arrow_to(95, 11379, 62, 11379, p8$gold) +
+  note(98, 11379, "11,379 games on one birthday: Dr. J and Chet Walker (both Hall of Famers),\nRajon Rondo and the Van Arsdale twins", col = p8$bg, fill = p8$gold) +
+  arrow_to(150, 8750, 75, 5200, p8$light) +
+  arrow_to(249, 8000, 249, 5000, p8$light) +
+  note(200, 8750, "The early-year bump: players born early in the calendar or school year\noften had a physical head start as kids", hjust = 0.5) +
+  arrow_to(318, 1300, 356, 380, p8$red) +
+  note(318, 1500, "Only one player born on this day since 1955:\nBriante Weber (45 games)", hjust = 1) +
+  scale_x_continuous(limits = c(0, 367), expand = c(0, 0),
+                     breaks = (month_starts[-13] + month_starts[-1]) / 2, labels = month.abb) +
+  scale_y_continuous(limits = c(0, 12500), breaks = seq(0, 12500, 2500), expand = c(0, 0), labels = comma) +
+  labs(x = NULL, y = "Career games played",
+       title = "Most career games played by birthday",
+       subtitle = paste0("Each dot is one day of the year: total career games by every player born that day. ",
+                         hl("The line", p8$light), " is a 31-day rolling average."),
+       caption = p8_caption("basketball-reference")) +
+  theme_McCadeP8(grid = "y")
 ```
 
+```{=html}
+<div class="p8-callout">
+<span class="p8-label">What it shows</span>
+The rolling average peaks twice: in early spring, near the start of the calendar year, and again in September, near the start of the school year. That's consistent with the relative age effect seen across youth sports: kids born early in a selection year are often bigger and stronger than their peers, get picked for better teams, and build on that head start. It isn't proof on its own, but it's a pattern worth testing with a proper model.
+</div>
+
+<div class="p8-callout">
+<span class="p8-label">How this was built</span>
+Like most of my projects, this notebook has been through several versions. The first was hand-coded, table by table. Each rebuild since has used more AI where it helped, and the goal hasn't changed: answer the question and, more importantly, make the next decision better, faster and smarter.
+</div>
+
+<div class="p8-footer">
+  <span>© McCade Pearson · <a href="https://x.com/McCadeP8">@McCadeP8</a></span>
+  <span><a href="index.html#notebooks">← Back to the portfolio</a> &nbsp;·&nbsp; <a href="https://github.com/McCadeP8/Portfolio/blob/main/R_Projects/NBA_Birthday_Analysis.Rmd">View source</a></span>
+</div>
+```

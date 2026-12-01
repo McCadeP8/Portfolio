@@ -1,350 +1,69 @@
 ---
-title: "Octopus Format Analysis"
+title: "What If Every Win Wasn't Worth the Same?"
+pagetitle: "The Octopus Format | McCade Pearson"
 author: "McCade Pearson"
-date: "`r Sys.Date()`"
 output:
   html_document:
-    theme: null
+    theme: default
     highlight: null
-  pdf_document: default
+    code_folding: hide
+    css: _mccadep8/notebook.css
+    self_contained: true
 ---
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;400;600;700&display=swap');
+```{r setup, include = FALSE}
+source("_mccadep8/theme.R")
+knitr::opts_chunk$set(
+  warning = FALSE, message = FALSE, fig.align = "center",
+  dpi = 96, fig.retina = 2, fig.width = 12, fig.height = 7.5, fig.showtext = TRUE,
+  dev.args = list(bg = p8$panel))
 
-body {
-  background-color: #0D1117;
-  color: #F0F3F5;
-  font-family: 'Barlow Semi Condensed', sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  margin: 0;
-  padding: 20px;
-}
-
-.main-container {
-  max-width: 1000px;
-  margin: 0 auto;
-  background-color: #1C1F26;
-  padding: 40px;
-  border: 2px solid #3E92CC;
-  border-radius: 8px;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  color: #C3DDFD;
-  font-weight: 600;
-  margin-top: 30px;
-  margin-bottom: 15px;
-}
-
-h1 {
-  font-size: 2.2em;
-  text-align: center;
-  border-bottom: 3px solid #3E92CC;
-  padding-bottom: 10px;
-}
-
-h2 {
-  font-size: 1.8em;
-  color: #6FB1FC;
-}
-
-h3 {
-  font-size: 1.4em;
-  color: #326DA8;
-}
-
-pre {
-  background-color: #0D1117;
-  border: 1px solid #3E92CC;
-  border-radius: 5px;
-  padding: 15px;
-  overflow-x: auto;
-}
-
-code {
-  background-color: #1C1F26;
-  color: #C3DDFD;
-  padding: 2px 4px;
-  border-radius: 3px;
-  font-family: 'Courier New', monospace;
-}
-
-pre code {
-  background-color: transparent;
-  padding: 0;
-}
-
-a {
-  color: #6FB1FC;
-  text-decoration: none;
-}
-
-a:hover {
-  color: #C3DDFD;
-  text-decoration: underline;
-}
-
-blockquote {
-  border-left: 4px solid #3E92CC;
-  margin: 20px 0;
-  padding-left: 20px;
-  color: #C3DDFD;
-  font-style: italic;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-  margin: 20px 0;
-}
-
-th, td {
-  border: 1px solid #3E92CC;
-  padding: 12px;
-  text-align: left;
-}
-
-th {
-  background-color: #326DA8;
-  color: #F0F3F5;
-  font-weight: 600;
-}
-
-tr:nth-child(even) {
-  background-color: #1C1F26;
-}
-
-.author, .date {
-  text-align: center;
-  color: #6FB1FC;
-  font-size: 1.1em;
-}
-</style>
-
-
-```{r setup, include=FALSE}
 library(tidyverse)
 library(gt)
 library(gtExtras)
 library(hoopR)
-library(shiny)
-library(readxl)
-library(bslib)
 library(scales)
-library(gganimate)
 library(ggrepel)
-library(bsicons)
-library(thematic)
-library(googlesheets4)
-library(ggimage)
 library(ggtext)
-library(conflicted)
-library(showtext)
-library(sysfonts)
 library(zoo)
-library(ggpath)
-library(ggdark)
-conflicts_prefer(dplyr::filter)
-Today <- Sys.Date()
+
+season_end <- as.Date("2025-04-13")
+Today <- season_end + 1   # the season is complete, so every game counts as played
 ```
 
-```{r Theme, warning = FALSE, message = FALSE, include = FALSE}
-McCadeP8_theme_colors <- c(
-  background = '#0D1117',   # dark slate gray (background)
-  text       = '#F0F3F5',   # very light gray (text)
-  panel      = '#1C1F26',   # near-black with blue hint (panel)
-  border     = '#3E92CC',   # strong blue (border)
-  strip_text = '#0D1117',   # matches background (strip text on light facet)
-  lighter    = '#C3DDFD',   # baby blue
-  light      = '#6FB1FC',   # sky blue
-  medium     = '#326DA8',   # Jazz navy
-  dark       = '#1D3557'    # deep indigo/navy
-)
-
-McCadeP8_palette <- c(
-  '#C3DDFD', '#F94144', '#6A4C93', '#F9C74F', '#43AA8B',
-  '#577590', '#F3722C', '#277DA1', '#264653'
-)
-
-## McCade Pearson
-## theme_McCadeP8
-## Date Created: June 10, 2025
-
-# THEME COLOR PALETTE --------------------------------------
-
-#' McCadeP8 Inspired Theme Color Palette
-#'
-#' @format character vector of hex code strings
-#' @export
-#' @concept McCadeP8
-#'
-McCadeP8_theme_colors <- c(
-  background = '#0D1117',
-  text       = '#F0F3F5',
-  panel      = '#1C1F26',
-  border     = '#3E92CC',
-  strip_text = '#0D1117',
-  lighter    = '#C3DDFD',
-  light      = '#6FB1FC',
-  medium     = '#326DA8',
-  dark       = '#1D3557'
-)
-
-# DISCRETE COLOR PALETTE -----------------------------------
-
-#' McCadeP8 Inspired Color Palette
-#'
-#' @format character vector of hex code strings
-#' @export
-#' @concept McCadeP8
-#'
-McCadeP8_palette <- c(
-  '#C3DDFD', '#F94144', '#6A4C93', '#F9C74F', '#43AA8B',
-  '#577590', '#F3722C', '#277DA1', '#264653'
-)
-
-# MAIN THEME ------------------------------------------------
-
-#' McCadeP8 Inspired Theme
-#'
-#' @param McCadeP8_font should `theme_McCadeP8` use custom font? Default is `TRUE`.
-#' @param ... additional parameters to pass to `ggplot2::theme()`
-#'
-#' @return a `ggplot2` `theme` object
-#' @export
-#' @concept McCadeP8
-#'
-theme_McCadeP8 <- function(McCadeP8_font = TRUE, ...) {
-
-  # Load custom Google Font
-  font_family <- ifelse(McCadeP8_font, "Barlow Semi Condensed", "sans")
-  if (McCadeP8_font) {
-  font_add_google(name = "Barlow Semi Condensed", family = "Barlow Semi Condensed")
-  showtext_auto()
-  }
-
-  # Define the theme
-  ggplot2::theme(
-    plot.background = element_rect(fill = McCadeP8_theme_colors["background"], color = NA),
-    panel.background = element_rect(fill = McCadeP8_theme_colors["panel"], color = NA),
-    panel.border = element_rect(color = McCadeP8_theme_colors["border"], fill = NA, linewidth = 1.2),
-    panel.grid.major = element_line(color = "#2D3748", size = 0.25),
-    panel.grid.minor = element_blank(),
-    
-    text = element_text(color = McCadeP8_theme_colors["text"], family = font_family),
-    title = element_text(size = 20, face = "bold", hjust = 0.5),
-    axis.title = element_text(size = 17),
-    axis.text = element_text(size = 13, color = McCadeP8_theme_colors["text"]),
-    axis.ticks = element_line(color = McCadeP8_theme_colors["border"], linewidth = 1),
-    
-    legend.background = element_rect(fill = McCadeP8_theme_colors["panel"], color = NA),
-    legend.text = element_text(size = 12),
-    legend.title = element_text(size = 14, face = "bold"),
-    
-    strip.background = element_rect(fill = McCadeP8_theme_colors["lighter"], colour = McCadeP8_theme_colors["border"]),
-    strip.text = element_text(colour = McCadeP8_theme_colors["strip_text"], size = 10)
-  )
-}
-
-# COLOR SCALES ---------------------------------------------
-
-#' McCadeP8 Inspired Color Scales
-#'
-#' @param ... Additional arguments to pass to `ggplot2::binned_scale` for `_b`,
-#' `ggplot2::scale_[fill/color]_gradient` for `_c`, or `ggplot2::discrete_scale`
-#' for `_d`
-#'
-#' @rdname scale_McCadeP8
-#' @export
-scale_color_McCadeP8_c <- function(...) {
-  ggplot2::scale_color_gradient(..., low = McCadeP8_theme_colors["light"], high = McCadeP8_theme_colors["dark"])
-}
-
-#' @rdname scale_McCadeP8
-#' @export
-scale_fill_McCadeP8_c <- function(...) {
-  ggplot2::scale_fill_gradient(..., low = McCadeP8_theme_colors["light"], high = McCadeP8_theme_colors["dark"])
-}
-
-#' @rdname scale_McCadeP8
-#' @export
-scale_color_McCadeP8_b <- function(...) {
-  if (!requireNamespace('scales', quietly = TRUE)) {
-    stop('This function requires the `scales` R package.')
-  }
-  ramp <- scales::colour_ramp(c(McCadeP8_theme_colors["light"], McCadeP8_theme_colors["dark"]))
-  ggplot2::binned_scale('color', 'McCadeP8', palette = ramp, ...)
-}
-
-#' @rdname scale_McCadeP8
-#' @export
-scale_fill_McCadeP8_b <- function(...) {
-  if (!requireNamespace('scales', quietly = TRUE)) {
-    stop('This function requires the `scales` R package.')
-  }
-  ramp <- scales::colour_ramp(c(McCadeP8_theme_colors["light"], McCadeP8_theme_colors["dark"]))
-  ggplot2::binned_scale('fill', 'McCadeP8', palette = ramp, ...)
-}
-
-#' @rdname scale_McCadeP8
-#' @export
-scale_color_McCadeP8_d <- function(...) {
-  ggplot2::discrete_scale(aesthetics = 'color',
-                          palette = rot_pal(McCadeP8_palette), ...)
-}
-
-#' @rdname scale_McCadeP8
-#' @export
-scale_fill_McCadeP8_d <- function(...) {
-  ggplot2::discrete_scale(aesthetics = 'fill',
-                          palette = rot_pal(McCadeP8_palette), ...)
-}
-
-# Aliases
-#' @rdname scale_McCadeP8
-#' @export
-scale_colour_McCadeP8_d <- scale_color_McCadeP8_d
-#' @rdname scale_McCadeP8
-#' @export
-scale_colour_McCadeP8_c <- scale_color_McCadeP8_c
-#' @rdname scale_McCadeP8
-#' @export
-scale_colour_McCadeP8_b <- scale_color_McCadeP8_b
-```
-
-```{r Part1, warning = FALSE, message = FALSE}
+```{r Part1, include = FALSE}
+# Octopus scoring: the season is split into 8 legs (seven of 10 games, one of 12).
+# Inside a leg, wins 1-2 are worth 1 point, wins 3-4 worth 2, wins 5-6 worth 3, and so on.
 legs <- sort(c(rep(seq(1, 7), 10), rep(8, 12)))
 getPoints <- function(wins) {
   case_when(wins == 0 ~ 0,
             wins == 1 ~ 1,
             wins == 2 ~ 1,
-            wins == 3 ~ 2, 
-            wins == 4 ~ 2, 
-            wins == 5 ~ 3, 
-            wins == 6 ~ 3, 
-            wins == 7 ~ 4, 
-            wins == 8 ~ 4, 
-            wins == 9 ~ 5, 
-            wins == 10 ~ 5, 
-            wins == 11 ~ 6, 
+            wins == 3 ~ 2,
+            wins == 4 ~ 2,
+            wins == 5 ~ 3,
+            wins == 6 ~ 3,
+            wins == 7 ~ 4,
+            wins == 8 ~ 4,
+            wins == 9 ~ 5,
+            wins == 10 ~ 5,
+            wins == 11 ~ 6,
             wins == 12 ~ 6)}
 getPoints2 <- function(wins) {
   case_when(wins == 0 ~ 0,
             wins == 1 ~ 1,
             wins == 2 ~ 2,
-            wins == 3 ~ 4, 
-            wins == 4 ~ 6, 
-            wins == 5 ~ 9, 
-            wins == 6 ~ 12, 
-            wins == 7 ~ 16, 
-            wins == 8 ~ 20, 
-            wins == 9 ~ 25, 
-            wins == 10 ~ 30, 
-            wins == 11 ~ 36, 
+            wins == 3 ~ 4,
+            wins == 4 ~ 6,
+            wins == 5 ~ 9,
+            wins == 6 ~ 12,
+            wins == 7 ~ 16,
+            wins == 8 ~ 20,
+            wins == 9 ~ 25,
+            wins == 10 ~ 30,
+            wins == 11 ~ 36,
             wins == 12 ~ 42)}
-all_schedule <- hoopR::load_nba_schedule()
+all_schedule <- hoopR::load_nba_schedule(seasons = 2025)
 all_schedule <- all_schedule %>%
   mutate(date = lubridate::ymd_hm(date)-28800) %>%
   filter(type_abbreviation == "STD") %>%
@@ -356,7 +75,7 @@ Teams <- all_schedule %>%
   distinct()
 ```
 
-```{r Part2, warning = FALSE, message = FALSE}
+```{r Part2, include = FALSE}
 get_schedule <- function(TeamName) {
   HomeGames <- all_schedule %>%
   filter(home_name == TeamName) %>%
@@ -399,7 +118,77 @@ for (team in Teams$home_name) {
   Schedules[[team]] <- get_schedule(team)}
 ```
 
-```{r Part3, warning = FALSE, message = FALSE}
+```{r Facts, include = FALSE}
+season_tbl <- bind_rows(Schedules) %>%
+  group_by(Team) %>%
+  summarise(W = sum(TeamWin), Pts = sum(Points), .groups = "drop") %>%
+  left_join(Teams, by = c("Team" = "home_name")) %>%
+  mutate(Conf = ifelse(home_abbreviation %in% east, "East", "West")) %>%
+  group_by(Conf) %>%
+  mutate(rank_w = rank(-W, ties.method = "first"), rank_pts = rank(-Pts, ties.method = "first")) %>%
+  ungroup()
+moved <- sum(season_tbl$rank_w != season_tbl$rank_pts)
+top6_flips <- season_tbl %>% filter((rank_w <= 6) != (rank_pts <= 6))
+leader <- season_tbl %>% slice_max(Pts, n = 1, with_ties = FALSE)
+```
+
+```{=html}
+<div class="p8-topbar">
+  <a class="p8-brand" href="index.html"><span class="p8-mark">P8</span>McCade Pearson</a>
+  <a href="index.html#notebooks">← All projects</a>
+</div>
+
+<header class="p8-hero">
+  <span class="p8-kicker">NBA · League design</span>
+  <h1 class="p8-title">What if every win <span class="accent">wasn't worth the same?</span></h1>
+  <p class="p8-dek">The Octopus format splits the NBA season into eight legs and makes each win inside a leg worth more than the last. I re-scored the entire 2024-25 season under it to see what changes: the standings, the stakes of every game, and when teams are really eliminated.</p>
+  <div class="p8-meta">
+    <span><b>Data</b>ESPN schedule and results via hoopR</span>
+    <span><b>Season</b>2024-25 regular season, all 1,230 games</span>
+    <span><b>Methods</b>scoring simulation, elimination math</span>
+    <span><b>Tools</b>R · ggplot2 · gt · gtExtras</span>
+    <span><b>Version</b>Rebuilt several times: hand-coded first, AI-assisted now</span>
+  </div>
+</header>
+
+<div class="p8-stats">
+  <div class="p8-stat"><b>8</b><span>legs per season: seven of 10 games, one of 12</span></div>
+  <div class="p8-stat" style="--c:#F9C74F"><b>30</b><span>points for a perfect 10-0 leg (vs. 10 for ten split wins)</span></div>
+  <div class="p8-stat" style="--c:#43AA8B"><b>`r moved`</b><span>of 30 teams finish in a different conference spot</span></div>
+  <div class="p8-stat" style="--c:#F94144"><b>`r leader$Pts`</b><span>Octopus points for `r leader$home_abbreviation`, the most in the NBA</span></div>
+</div>
+```
+
+## <span class="p8-num">01 / THE FORMAT</span>Eight arms, rising stakes
+
+Under Octopus, a win isn't always worth one. Each leg starts at zero, and the more you win inside a leg, the more each new win is worth: wins 1–2 earn 1 point, wins 3–4 earn 2, wins 5–6 earn 3, all the way to 6 points for wins 11 and 12 of the final leg. Streaks are rewarded, a team on a run is always playing for something, and a slow start to a leg can be repaired a few weeks later.
+
+The scoring rules and the season re-score, in code:
+
+```{r ShowPart1, ref.label = c("Part1", "Part2"), eval = FALSE}
+```
+
+```{r Explainer, fig.height = 5.6}
+explainer <- tibble(win = 1:10, pts = getPoints(1:10), cum = getPoints2(1:10))
+
+ggplot(explainer, aes(x = win)) +
+  geom_col(aes(y = pts, fill = pts), width = 0.72) +
+  geom_text(aes(y = pts, label = pts), vjust = -0.6, family = p8_font, fontface = "bold", size = 6, color = p8$text) +
+  geom_text(aes(y = -0.55, label = paste0(cum, " total")), family = p8_font, size = 4.2, color = p8$muted) +
+  scale_fill_gradient(low = p8$medium, high = p8$gold, guide = "none") +
+  scale_x_continuous(breaks = 1:10, labels = paste0("Win ", 1:10)) +
+  scale_y_continuous(limits = c(-0.9, 6), breaks = NULL) +
+  labs(x = NULL, y = NULL,
+       title = "Each win in a leg is worth more than the one before",
+       subtitle = paste0("Points for each win in a 10-game leg. A perfect leg earns ", hl("30 points", p8$gold),
+                         "; ten wins spread across ten different legs earn just 10."),
+       caption = p8_caption("league format")) +
+  theme_McCadeP8(grid = "")
+```
+
+## <span class="p8-num">02 / STANDINGS</span>The 2024-25 table, re-scored
+
+```{r Part3}
 Standings <- data.frame()
 for(team_name in Teams$home_name) {
 Standings2 <- Schedules[[team_name]] %>%
@@ -434,6 +223,29 @@ Standings2 <- Schedules[[team_name]] %>%
   select(home_logo, home_abbreviation, Pts, WL, WP, AdjWL, AdjWP, PPG, PPW, MPts, PD, Team)
   Standings <- rbind(Standings, Standings2)}
 
+standings_table <- function(df, conf_title, accent) {
+  gt(df) %>%
+    gt_theme_McCadeP8() %>%
+    cols_align(columns = everything(), align = "center") %>%
+    cols_align(columns = c(Rk), align = "right") %>%
+    text_transform(locations = cells_body(columns = home_logo),
+                   fn = function(x) web_image(url = df$home_logo, height = 34)) %>%
+    fmt_percent(columns = c(WP, AdjWP), decimals = 1) %>%
+    fmt_number(columns = c(PPG, PPW)) %>%
+    tab_style(style = cell_fill(color = p8$teal, alpha = 0.14), locations = cells_body(rows = 1:6)) %>%
+    tab_style(style = cell_fill(color = p8$gold, alpha = 0.10), locations = cells_body(rows = 7:10)) %>%
+    tab_style(style = cell_borders(sides = "bottom", color = p8$teal, weight = px(2)), locations = cells_body(rows = 6)) %>%
+    tab_style(style = cell_borders(sides = "bottom", color = p8$gold, weight = px(2)), locations = cells_body(rows = 10)) %>%
+    tab_style(style = cell_text(weight = "bold", color = p8$lighter, size = px(19)), locations = cells_body(columns = Pts)) %>%
+    tab_style(style = cell_text(color = p8$muted), locations = cells_body(columns = c(Rk, MPts, PD))) %>%
+    cols_label(home_logo = "", Pts = "Pts", WL = "W-L", WP = "Pct", AdjWL = "Adj. W-L",
+               AdjWP = "Adj. Pct", MPts = "Max Pts") %>%
+    tab_header(title = html(paste0("<span style='color:", accent, "'>●</span>&nbsp; ", conf_title)),
+               subtitle = html(paste0("<span style='color:", p8$teal, "'>■</span> Playoffs (1–6) &nbsp;&nbsp;",
+                                      "<span style='color:", p8$gold, "'>■</span> Play-in (7–10) &nbsp;&nbsp; Sorted by Octopus points"))) %>%
+    tab_source_note(source_note = p8_source_note("nba.com via hoopR")) %>%
+    cols_hide(Team)
+}
 
 EastStandings <- Standings %>%
   filter(home_abbreviation %in% east) %>%
@@ -441,30 +253,7 @@ EastStandings <- Standings %>%
   arrange(-Pts, PPW, -AdjWP) %>%
   mutate(Rk = 1:15) %>%
   select(12, 1:11)
-gt(EastStandings) %>%
-  gt_theme_espn() %>%
-  cols_align(columns = everything(), align = c('center')) %>%
-  cols_align(columns = c(Rk), align = c('right')) %>%
-  text_transform(
-    locations = cells_body(columns = home_logo),
-    fn = function(x) {
-      web_image(url = EastStandings$home_logo, height = as.numeric(40))}) %>%
-  fmt_percent(columns = c(WP, AdjWP), decimals = 2) %>%
-  fmt_number(columns = c(PPG, PPW)) %>%
-  gt_highlight_rows(rows = 1:6, fill = "#8CD47E") %>%
-  gt_highlight_rows(rows = 7:10, fill = "#F8D66D") %>%
-  gt_highlight_rows(rows = 11:15, fill = "#FF6961") %>%
-  tab_style(style = list(cell_fill(color = "black"), cell_text(color = "white", align = "center")), locations = cells_column_labels()) %>%
-  cols_label(home_logo = "", 
-             WL = "W-L",
-             WP = "Pct",
-             AdjWL = "Adj. W-L",
-             AdjWP = "Adj. Pct",
-             MPts = "Max Pts") %>%
-  cols_width(Rk ~ px(25), home_logo ~ px(67), Pts ~ px(50), WL ~ px(60), WP ~ px(60), AdjWL ~ px(75), AdjWP ~ px(75), PPG ~ px(50), PPW ~ px(50), MPts ~ px(75), PD ~ px(60)) %>%
-  tab_header(title = "EASTERN CONFERENCE STANDINGS") %>%
-  tab_style(style = list(cell_fill(color = "#17408B"), cell_text(color = "white", align = "center")), locations = cells_title()) %>%
-  cols_hide(Team)
+standings_table(EastStandings, "Eastern Conference", p8$light)
 
 WestStandings <- Standings %>%
   filter(!home_abbreviation %in% east) %>%
@@ -472,31 +261,21 @@ WestStandings <- Standings %>%
   arrange(-Pts, PPW, -AdjWP) %>%
   mutate(Rk = 1:15) %>%
   select(12, 1:11)
-gt(WestStandings) %>%
-    gt_theme_espn() %>%
-    cols_align(columns = everything(), align = c('center')) %>%
-    cols_align(columns = c(Rk), align = c('right')) %>%
-    text_transform(locations = cells_body(columns = home_logo),
-      fn = function(x) {web_image(url = WestStandings$home_logo, height = as.numeric(40))}) %>%
-    fmt_percent(columns = c(WP, AdjWP), decimals = 2) %>%
-    fmt_number(columns = c(PPG, PPW)) %>%
-    gt_highlight_rows(rows = 1:6, fill = "#8CD47E") %>%
-    gt_highlight_rows(rows = 7:10, fill = "#F8D66D") %>%
-    gt_highlight_rows(rows = 11:15, fill = "#FF6961") %>%
-    tab_style(style = list(cell_fill(color = "black"), cell_text(color = "white", align = "center")), locations = cells_column_labels()) %>%
-    cols_label(home_logo = "", 
-               WL = "W-L",
-               WP = "Pct",
-               AdjWL = "Adj. W-L",
-               AdjWP = "Adj. Pct",
-               MPts = "Max Pts") %>%
-    cols_width(Rk ~ px(25), home_logo ~ px(67), Pts ~ px(50), WL ~ px(60), WP ~ px(60), AdjWL ~ px(75), AdjWP ~ px(75), PPG ~ px(50), PPW ~ px(50), MPts ~ px(75), PD ~ px(60)) %>%
-    tab_header(title = "WESTERN CONFERENCE STANDINGS") %>%
-    tab_style(style = list(cell_fill(color = "#c9082A"), cell_text(color = "white", align = "center")), locations = cells_title()) %>%
-    cols_hide(Team)
+standings_table(WestStandings, "Western Conference", p8$red)
 ```
 
-```{r Part4, warning = FALSE, message = FALSE, fid.width = 15, fig.align = 'center'}
+```{=html}
+<div class="p8-callout">
+<span class="p8-label">How to read it</span>
+<b>Pts</b> is the Octopus total. <b>Adj. W-L</b> compares points won with points lost: every game a team plays is worth whatever its next win would have earned. <b>PPW</b> (points per win) shows how much a team's wins were clustered into streaks. <b>`r leader$home_display_name`</b> finished with the most Octopus points in the league (`r leader$Pts`), and `r moved` of 30 teams land in a different conference position than their win-loss record gives them.
+</div>
+```
+
+## <span class="p8-num">03 / STAKES</span>What every game is worth
+
+Because a win's value depends on where each team is in its leg, every matchup has a price tag for both sides. The grid counts how often each combination came up across the season.
+
+```{r Part4, fig.height = 8.6, fig.width = 10}
 TotalSchedule <- bind_rows(Schedules)
 HomeSchedule <- TotalSchedule %>%
   filter(Game == "Home") %>%
@@ -529,85 +308,29 @@ TotalSchedule <- TotalSchedule %>%
   ungroup() %>%
   mutate(PointsPlaying = APointsPlaying+HPointsPlaying)
 
-ggplot(TotalSchedule) +
-  geom_tile(aes(x = APointsPlaying, y = HPointsPlaying), fill = "#1D3557", color = "#3E92CC") +
-  geom_text(aes(x = APointsPlaying, y = HPointsPlaying, label = Total), color = "white", size = 9) +
+grid <- TotalSchedule %>% distinct(APointsPlaying, HPointsPlaying, Total)
+
+ggplot(grid) +
+  geom_tile(aes(x = APointsPlaying, y = HPointsPlaying, fill = Total), color = p8$panel, linewidth = 2) +
+  geom_text(aes(x = APointsPlaying, y = HPointsPlaying, label = Total,
+                color = Total > max(Total) * 0.45), family = p8_font, fontface = "bold", size = 6.5) +
+  scale_fill_gradientn(colors = c("#1A2433", p8$dark, p8$medium, p8$light, p8$lighter), trans = "sqrt", guide = "none") +
+  scale_color_manual(values = c(`TRUE` = p8$bg, `FALSE` = p8$text), guide = "none") +
+  scale_x_continuous(breaks = 1:6, labels = paste0(1:6, " pt")) +
+  scale_y_continuous(breaks = 1:6, labels = paste0(1:6, " pt")) +
   coord_fixed() +
-  theme_McCadeP8() +
-  labs(x = "Away Playing For",
-       y = "Home Playing For",
-       title = "Octopus Points Played For Each Game",
-       caption = "@McCadeP8 | Data: nba.com") +
-  theme(panel.background = element_blank())
+  theme_McCadeP8(grid = "") +
+  labs(x = "Away team playing for", y = "Home team playing for",
+       title = "The price tag on every game",
+       subtitle = "Number of 2024-25 games at each combination of stakes. Most nights, both teams are playing for 1 or 2 points; the high-stakes corner is rare, and that's what makes it fun.",
+       caption = p8_caption("nba.com via hoopR"))
 ```
 
-```{r Part5, warning = FALSE, message = FALSE, fig.height = 15, fig.align = 'center'}
-TotalSchedule <- bind_rows(Schedules)
-TotalSchedule <- TotalSchedule %>%
-  left_join(Teams, by = c('Team' = 'home_name')) %>%
-  mutate(date = substr(date, 1, 10),
-         date = as.Date(date),
-         Conf = ifelse(home_abbreviation %in% east, "Eastern Conference", "Western Conference"),
-         home_color = paste0("#",home_color))
-BaseTable <- 
-  expand.grid(Team = unique(all_schedule$home_name), 
-              Date = seq(as.Date("2024-10-22"), as.Date("2025-04-13"), by = "day"),
-              Frame = seq(as.Date("2024-11-19"), as.Date("2025-04-13"), by = "day")) %>%
-  mutate(Team = as.character(Team),
-         DaysDiff = Frame-Date) %>%
-  filter(DaysDiff >= 0 & DaysDiff <= 28) %>%
-  select(-DaysDiff) %>%
-  mutate(Frame = Frame-as.Date("2024-11-18"),
-         Frame = as.numeric(Frame)) %>%
-  left_join(TotalSchedule, by = c('Team', 'Date' = 'date')) %>%
-  mutate(PlayedToday = ifelse(is.na(TeamScore == T), F, T)) %>%
-  select(Team, Date, RunningPts, PlayedToday, Frame) %>%
-  arrange(Team, Frame, Date)
-StandingsByDay <- BaseTable %>%
-  select(Team, Date, RunningPts) %>%
-  arrange(Team, Date) %>%
-  group_by(Team) %>%
-  fill(RunningPts, .direction = "down") %>%
-  ungroup() %>%
-  mutate(RunningPts = ifelse(is.na(RunningPts) == T, 0, RunningPts)) %>%
-  left_join(Teams, by = c('Team' = 'home_name')) %>%
-  mutate(home_color = paste0("#",home_color),
-         home_alternate_color = paste0("#",home_alternate_color),
-         Conf = ifelse(home_abbreviation %in% east, "EASTERN CONFERENCE", "WESTERN CONFERENCE")) %>%
-  distinct()
-BaseTable <- BaseTable %>%
-  select(-RunningPts) %>%
-  left_join(StandingsByDay, by = c('Team', 'Date'))
-LabelData <- BaseTable %>%
-  group_by(Team, Frame) %>%
-  mutate(Rk = n():1) %>%
-  filter(Rk == 1) %>%
-  select(-Rk)
-Games <- BaseTable %>%
-  filter(PlayedToday == T)
+## <span class="p8-num">04 / URGENCY</span>Eight waves of urgency
 
-ggplot() +
-    geom_line(data = BaseTable, aes(x = Date, y = RunningPts, group = Team, color = home_color), size = 1) +
-    geom_point(data = Games, aes(x = Date+0.5, y = RunningPts, color = home_color), size = 4) +
-    geom_label(data = LabelData, aes(x = Date, y = RunningPts, label = Team, fill = home_color, color = home_alternate_color), hjust = 0) +    
-    scale_color_identity() +
-    scale_fill_identity() +
-    scale_x_date(date_labels = "%b %e", date_breaks = "2 days") +
-    scale_y_continuous(position = "right", breaks = seq(0,180, by = 20), labels = function(x) paste0(x, "Pts")) +
-    theme_McCadeP8() +
-    theme(axis.text = element_text(size = 12), strip.text = element_text(size = 14, face = "bold")) +
-    labs(title = "NBA Standings: Octopus Point Format", 
-         x = "", 
-         y = "") +
-    facet_wrap(~Conf, ncol = 1)
-    #transition_states(Frame) +
-    #ease_aes('linear') +
-    #view_follow(fixed_x = FALSE)
+Add the two teams' stakes together and every game gets a combined incentive score. Plotted across the season, the eight legs show up as eight waves.
 
-#animate(p, width = 1600, height = 1200, fps = 4, duration = 36, renderer = gifski_renderer("nba_standings_animation.gif"))
-```
-
-```{r Part6, warning = FALSE, message = FALSE, align = 'center'}
+```{r Part6, fig.height = 6.6}
 TotalSchedule <- bind_rows(Schedules)
 HomeSchedule <- TotalSchedule %>%
   filter(Game == "Home") %>%
@@ -646,157 +369,70 @@ DailyAvg <- TotalSchedule %>%
   arrange(date) %>%
   mutate(RollAvg = rollmean(DailyPts, k = 4, fill = NA, align = "right")) %>%
   select(date, RollAvg)
-TotalSchedule <- TotalSchedule %>%
+Urgency <- TotalSchedule %>%
   left_join(DailyAvg, by = "date") %>%
-  select(date, PointsPlaying, RollAvg) %>%
-  mutate(Day = as.numeric(date)-20017)
-TotalSchedule$PointsPlaying <- TotalSchedule$PointsPlaying + 
-  runif(nrow(TotalSchedule), min = -0.33, max = 0.33)
-Total <- map(1:174, ~ mutate(TotalSchedule, Frame = .x))
-TotalSchedule <- bind_rows(Total)
-TotalSchedule <- TotalSchedule %>%
-  mutate(Test = Day-Frame,
-         RollAvg = ifelse(Test > 0, NA, RollAvg)) %>%
-  select(date, PointsPlaying, RollAvg, Frame, Day, Test) %>%
-  mutate(Frame = Frame-3) %>%
-  filter(Frame >= 1) %>%
-  arrange(Frame, date)
+  select(date, PointsPlaying, RollAvg)
+set.seed(8)
+Urgency$Jittered <- Urgency$PointsPlaying + runif(nrow(Urgency), min = -0.33, max = 0.33)
 
-ggplot(TotalSchedule) +
-  geom_point(aes(x = date, y = PointsPlaying), color = "#CCCCCC", alpha = 0.6) +
-  scale_y_continuous(breaks = 2:12, labels = 2:12, limits = c(1,12)) +
-  labs(title = "Eight Arms of Urgency: Unveiling the OCTOPUS Point System for NBA Games",
-       y = "Combined Incentive Score",
-       x = NULL,
-       caption = "@McCadeP8 | Data: nba.com") +
-  theme_McCadeP8() +
-  theme(axis.text.x = element_text(angle = 0, hjust = 0.5)) +
-  geom_line(aes(x = date, y = RollAvg), color = "#CC0000", size = 1.2)
-  #transition_states(Frame,
-                   #transition_length = 1,
-                   #state_length = 1)
-
-#animate(p, duration = 8, fps = 10, width = 1000, height = 616, start_pause = 5, end_pause = 10, renderer = gifski_renderer("game_value.gif"))
+ggplot(Urgency) +
+  geom_point(aes(x = date, y = Jittered), color = p8$lighter, alpha = 0.28, size = 1.4) +
+  geom_line(aes(x = date, y = RollAvg), color = p8$gold, linewidth = 4, alpha = 0.16) +
+  geom_line(aes(x = date, y = RollAvg), color = p8$gold, linewidth = 1.3) +
+  scale_y_continuous(breaks = 2:12, limits = c(1.4, 12)) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  labs(title = "Eight arms of urgency",
+       subtitle = paste0("Each dot is one game: the points both teams were playing for, combined. ",
+                         hl("The line", p8$gold), " is a 4-day rolling average."),
+       y = "Combined stakes", x = NULL,
+       caption = p8_caption("nba.com via hoopR")) +
+  theme_McCadeP8(grid = "y")
 ```
 
-```{r Part7, warning = FALSE, message = FALSE}
-team_dfs <- list()
+## <span class="p8-num">05 / THE RACE</span>How the standings moved
 
-for (team_name in names(Schedules)) {
-  
-  df <- Schedules[[team_name]]
-  
-  leg_summary <- df %>%
-    group_by(Team, Leg) %>%
-    summarise(
-      TeamWins = list(TeamWin),
-      TotalWins = sum(TeamWin),
-      TotalPoints = sum(Points),
-      .groups = "drop"
-    )
-  
-  leg_summary_wide <- leg_summary %>%
-    mutate(Leg = paste0("Leg", Leg)) %>%
-    pivot_wider(
-      names_from = Leg,
-      values_from = c(TeamWins, TotalWins, TotalPoints),
-      names_glue = "{.value}_{Leg}"
-    )
-  
-  leg_cols_ordered <- c("Team", unlist(map(1:8, function(i) {
-    paste0(c("TeamWins_Leg", "TotalWins_Leg", "TotalPoints_Leg"), i)
-  })))
-  
-  team_df <- leg_summary_wide %>%
-    select(all_of(leg_cols_ordered)) %>%
-    mutate(
-      TotalWins = TotalWins_Leg1 + TotalWins_Leg2 + TotalWins_Leg3 + TotalWins_Leg4 +
-                  TotalWins_Leg5 + TotalWins_Leg6 + TotalWins_Leg7 + TotalWins_Leg8,
-      TotalPoints = TotalPoints_Leg1 + TotalPoints_Leg2 + TotalPoints_Leg3 + TotalPoints_Leg4 +
-                    TotalPoints_Leg5 + TotalPoints_Leg6 + TotalPoints_Leg7 + TotalPoints_Leg8,
-      TotalWins_Leg1 = paste0(TotalWins_Leg1, "-", 10 - TotalWins_Leg1),
-      TotalPoints_Leg1 = paste0(TotalPoints_Leg1, "pts"),
-      TotalWins_Leg2 = paste0(TotalWins_Leg2, "-", 10 - TotalWins_Leg2),
-      TotalPoints_Leg2 = paste0(TotalPoints_Leg2, "pts"),
-      TotalWins_Leg3 = paste0(TotalWins_Leg3, "-", 10 - TotalWins_Leg3),
-      TotalPoints_Leg3 = paste0(TotalPoints_Leg3, "pts"),
-      TotalWins_Leg4 = paste0(TotalWins_Leg4, "-", 10 - TotalWins_Leg4),
-      TotalPoints_Leg4 = paste0(TotalPoints_Leg4, "pts"),
-      TotalWins_Leg5 = paste0(TotalWins_Leg5, "-", 10 - TotalWins_Leg5),
-      TotalPoints_Leg5 = paste0(TotalPoints_Leg5, "pts"),
-      TotalWins_Leg6 = paste0(TotalWins_Leg6, "-", 10 - TotalWins_Leg6),
-      TotalPoints_Leg6 = paste0(TotalPoints_Leg6, "pts"),
-      TotalWins_Leg7 = paste0(TotalWins_Leg7, "-", 10 - TotalWins_Leg7),
-      TotalPoints_Leg7 = paste0(TotalPoints_Leg7, "pts"),
-      TotalWins_Leg8 = paste0(TotalWins_Leg8, "-", 12 - TotalWins_Leg8),
-      TotalPoints_Leg8 = paste0(TotalPoints_Leg8, "pts"),
-      TotalWins = paste0(TotalWins, "-", 82 - TotalWins))
-  team_dfs[[team_name]] <- team_df}
+Octopus points for every team across the season. Steep climbs are winning streaks inside a leg, which is exactly what the format rewards.
 
-FinalDF <- bind_rows(team_dfs)
-
-FinalDF <- FinalDF %>%
-  arrange(-TotalPoints) %>%
-  mutate(TotalPoints = paste0(TotalPoints,"pts")) %>%
+```{r Part5, fig.height = 13}
+TotalSchedule <- bind_rows(Schedules)
+Race <- TotalSchedule %>%
   left_join(Teams, by = c('Team' = 'home_name')) %>%
-  select(-Team, -home_alternate_color, -home_display_name, -home_color, -home_abbreviation) %>%
-  select(27, 1:26)
+  mutate(date = as.Date(substr(date, 1, 10)),
+         Conf = ifelse(home_abbreviation %in% east, "EASTERN CONFERENCE", "WESTERN CONFERENCE"),
+         home_color = paste0("#", home_color),
+         home_color = ifelse(home_abbreviation == "UTAH", "#753BBD", home_color))
+# Very dark team colors disappear on a dark background; lift them.
+lift <- function(hex) {
+  rgb <- col2rgb(hex) / 255
+  lum <- 0.2126 * rgb[1, ] + 0.7152 * rgb[2, ] + 0.0722 * rgb[3, ]
+  ifelse(lum < 0.18, colorRampPalette(c(hex, "#FFFFFF"))(5)[3], hex)
+}
+Race <- Race %>% mutate(line_color = lift(home_color))
+Ends <- Race %>% group_by(Team) %>% slice_max(date, n = 1, with_ties = FALSE) %>% ungroup()
 
-gt(FinalDF) %>%
-  gt_theme_espn() %>%
-  text_transform(locations = cells_body(columns = home_logo),
-    fn = function(x) {web_image(url = FinalDF$home_logo, height = as.numeric(40))}) %>%
-  gt_plt_winloss(TeamWins_Leg1, type = "pill", max_wins = 10, palette = c("#8CD47E", "#FF6961", "gray")) %>%
-  gt_merge_stack(col1 = TotalWins_Leg1, col2 = TotalPoints_Leg1) %>%
-  gt_plt_winloss(TeamWins_Leg2, type = "pill", max_wins = 10, palette = c("#8CD47E", "#FF6961", "gray")) %>%
-  gt_merge_stack(col1 = TotalWins_Leg2, col2 = TotalPoints_Leg2) %>%
-  gt_plt_winloss(TeamWins_Leg3, type = "pill", max_wins = 10, palette = c("#8CD47E", "#FF6961", "gray")) %>%
-  gt_merge_stack(col1 = TotalWins_Leg3, col2 = TotalPoints_Leg3) %>%
-  gt_plt_winloss(TeamWins_Leg4, type = "pill", max_wins = 10, palette = c("#8CD47E", "#FF6961", "gray")) %>%
-  gt_merge_stack(col1 = TotalWins_Leg4, col2 = TotalPoints_Leg4) %>%
-  gt_plt_winloss(TeamWins_Leg5, type = "pill", max_wins = 10, palette = c("#8CD47E", "#FF6961", "gray")) %>%
-  gt_merge_stack(col1 = TotalWins_Leg5, col2 = TotalPoints_Leg5) %>%
-  gt_plt_winloss(TeamWins_Leg6, type = "pill", max_wins = 10, palette = c("#8CD47E", "#FF6961", "gray")) %>%
-  gt_merge_stack(col1 = TotalWins_Leg6, col2 = TotalPoints_Leg6) %>%
-  gt_plt_winloss(TeamWins_Leg7, type = "pill", max_wins = 10, palette = c("#8CD47E", "#FF6961", "gray")) %>%
-  gt_merge_stack(col1 = TotalWins_Leg7, col2 = TotalPoints_Leg7) %>%
-  gt_plt_winloss(TeamWins_Leg8, type = "pill", max_wins = 12, palette = c("#8CD47E", "#FF6961", "gray")) %>%
-  gt_merge_stack(col1 = TotalWins_Leg8, col2 = TotalPoints_Leg8) %>%
-  cols_label(TeamWins_Leg1 = "Game Log", 
-             TotalWins_Leg1 = "Record",
-             TeamWins_Leg2 = "Game Log", 
-             TotalWins_Leg2 = "Record",
-             TeamWins_Leg3 = "Game Log", 
-             TotalWins_Leg3 = "Record",
-             TeamWins_Leg4 = "Game Log", 
-             TotalWins_Leg4 = "Record",
-             TeamWins_Leg5 = "Game Log", 
-             TotalWins_Leg5 = "Record",
-             TeamWins_Leg6 = "Game Log", 
-             TotalWins_Leg6 = "Record",
-             TeamWins_Leg7 = "Game Log", 
-             TotalWins_Leg7 = "Record",
-             TeamWins_Leg8 = "Game Log", 
-             TotalWins_Leg8 = "Record",
-             TotalWins = "Record", 
-             TotalPoints = "Points",
-             home_logo = "") %>%
-  tab_spanner(label = "Leg 1", columns = c(TeamWins_Leg1, TotalWins_Leg1)) %>%
-  tab_spanner(label = "Leg 2", columns = c(TeamWins_Leg2, TotalWins_Leg2)) %>%
-  tab_spanner(label = "Leg 3", columns = c(TeamWins_Leg3, TotalWins_Leg3)) %>%
-  tab_spanner(label = "Leg 4", columns = c(TeamWins_Leg4, TotalWins_Leg4)) %>%
-  tab_spanner(label = "Leg 5", columns = c(TeamWins_Leg5, TotalWins_Leg5)) %>%
-  tab_spanner(label = "Leg 6", columns = c(TeamWins_Leg6, TotalWins_Leg6)) %>%
-  tab_spanner(label = "Leg 7", columns = c(TeamWins_Leg7, TotalWins_Leg7)) %>%
-  tab_spanner(label = "Leg 8", columns = c(TeamWins_Leg8, TotalWins_Leg8)) %>%
-  tab_spanner(label = "Total", columns = c(TotalWins, TotalPoints)) %>%
-  cols_align(columns = everything(), align = c('center')) %>%
-  tab_source_note(source_note = "@McCadeP8 | Data: nba.com") %>%
-  tab_header(title = md("**Big Picture View of Octopus Format in 2024-25 Season**")) %>%
-  opt_align_table_header(align = c('center'))
+ggplot(Race, aes(x = date, y = RunningPts, group = Team)) +
+  geom_step(aes(color = line_color), linewidth = 0.9, alpha = 0.9) +
+  geom_point(data = Ends, aes(color = line_color), size = 2.6) +
+  geom_text_repel(data = Ends, aes(label = paste0(home_abbreviation, "  ", RunningPts), color = line_color),
+                  family = p8_font, fontface = "bold", size = 4.3, hjust = 0, direction = "y",
+                  nudge_x = 4, segment.color = p8$grid, xlim = c(season_end + 2, NA), seed = 8) +
+  scale_color_identity() +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b", expand = expansion(mult = c(0.01, 0.12))) +
+  scale_y_continuous(breaks = seq(0, 180, 20)) +
+  coord_cartesian(clip = "off") +
+  facet_wrap(~Conf, ncol = 1) +
+  labs(title = "The Octopus standings race, 2024-25",
+       subtitle = "Running Octopus points for every team. Labels show the final total.",
+       x = NULL, y = "Octopus points",
+       caption = p8_caption("nba.com via hoopR")) +
+  theme_McCadeP8(grid = "y")
 ```
 
-```{r Part8, warning = FALSE, message = FALSE, fig.width = 15, fig.align = 'center'}
+## <span class="p8-num">06 / CONSISTENCY</span>Who was good all season?
+
+Each team's eight legs as a radar of wins. A full, round shape means a team won steadily all year; a lopsided one means the season came in bursts.
+
+```{r Part8, fig.width = 14, fig.height = 13}
 TotalSchedule <- bind_rows(Schedules)
 TotalResults <- TotalSchedule %>%
   mutate(Leg2 = paste("Leg", Leg)) %>%
@@ -805,35 +441,40 @@ TotalResults <- TotalSchedule %>%
             Total2 = sum(TeamWin)) %>%
   left_join(Teams, by = c('Team' = 'home_name')) %>%
   mutate(home_color = paste0("#",home_color),
+         home_color = ifelse(home_abbreviation == "UTAH", "#753BBD", home_color),
          home_alternate_color = paste0("#",home_alternate_color)) %>%
+  ungroup() %>%
+  mutate(fill_color = lift(home_color)) %>%
   arrange(home_display_name)
 
 ggplot(TotalResults) +
-  geom_col(aes(x = as.character(Leg), y = Total2), width = 1, fill = TotalResults$home_color, color = TotalResults$home_alternate_color) +
+  geom_col(aes(x = factor(Leg), y = Total2, fill = fill_color), width = 1, color = p8$panel, linewidth = 0.4) +
   coord_polar() +
-  scale_y_continuous(breaks = 0:12, labels = c(0, "", 2, "", 6, "", 12, "", 20, "", 30, "", 42), limits = c(0, 12)) +
-  scale_x_discrete(breaks = 1:8, labels = 1:8) +
-  theme_McCadeP8() +
+  scale_fill_identity() +
+  scale_y_continuous(limits = c(0, 12), breaks = c(5, 10)) +
   facet_wrap(~home_display_name, ncol = 6) +
-  theme_McCadeP8() +
-  theme(axis.text.x = element_text(face = "bold", size = 18),
-        axis.text.y = element_text(face = "bold", size = 11),
-        strip.text = element_text(face = "bold", color = "white", size = 18),
-        strip.background = element_rect(fill = "#326DA8"),
-        plot.title = element_text(face = "bold", size = 36, hjust = 0.5),
-        plot.caption = element_text(size = 24)) +
-  labs(x = NULL,
-       y = "Octopus Points",
-       title = "Who Has Success Throughout the Season by Leg (Octopus Format)",
-       caption = "@McCadeP8 | Data: nba.com")
+  theme_McCadeP8(base_size = 13, grid = "xy") +
+  theme(axis.text.y = element_blank(),
+        axis.text.x = element_text(size = 9, color = p8$faint),
+        strip.text = element_text(hjust = 0.5, size = 12),
+        strip.background = element_blank(),
+        panel.spacing = unit(0.6, "lines")) +
+  labs(x = NULL, y = NULL,
+       title = "Wins in each of the eight legs",
+       subtitle = "One wedge per leg (1–8, clockwise). Rings mark 5 and 10 wins.",
+       caption = p8_caption("nba.com via hoopR"))
 ```
 
-```{r Part9, warning = FALSE, message = FALSE, fig.width = 15, fig.align = 'center'}
+## <span class="p8-num">07 / ELIMINATION</span>Alive for longer
+
+One goal of a format like this is to keep more teams playing for something deeper into the season. For every team that missed out, the chart compares the date it was mathematically eliminated under the real standings with the date it would have been eliminated under Octopus.
+
+```{r Part9, fig.width = 13, fig.height = 12}
 TotalSchedule <- bind_rows(Schedules)
 TotalSchedule <- TotalSchedule %>%
   mutate(date = as.Date(date))
 
-ListOfDates <- seq(as.Date("2024-10-22"), as.Date("2025-04-13"), by = "day")
+ListOfDates <- seq(as.Date("2024-10-22"), season_end, by = "day")
 ResultsByDate <- vector("list", length(ListOfDates))
 for (i in seq_along(ListOfDates)) {
   CurrentDay <- ListOfDates[i]
@@ -899,38 +540,22 @@ FinalResultsV2 <- FinalResults %>%
   mutate(Alive6Win = ifelse(MaxWins >= Place6Wins, "Yes", "No"),
          Alive10Win = ifelse(MaxWins >= Place10Wins, "Yes", "No"),
          Alive6Pts = ifelse(MaxPoints >= Place6Pts, "Yes", "No"),
-         Alive6Pts = ifelse(Team == "Warriors" & CurrentDate == as.Date('2025-04-13'), "No", Alive6Pts),
+         Alive6Pts = ifelse(Team == "Warriors" & CurrentDate == season_end, "No", Alive6Pts),
          Alive10Pts = ifelse(MaxPoints >= Place10Pts, "Yes", "No")) %>%
   arrange(CurrentDate)
-Wins6Eligible <- FinalResultsV2 %>%
-  group_by(Team, Alive6Win) %>%
-  mutate(LastDay = 1:n()) %>%
-  filter(Alive6Win == "No" & LastDay == 1) %>%
-  mutate(Type = "EligibleWins_Playoff Elimination") %>%
-  ungroup() %>%
-  select(Team, CurrentDate, home_color, home_alternate_color, home_logo, Conf, Type)
-Wins10Eligible <- FinalResultsV2 %>%
-  group_by(Team, Alive10Win) %>%
-  mutate(LastDay = 1:n()) %>%
-  filter(Alive10Win == "No" & LastDay == 1) %>%
-  mutate(Type = "EligibleWins_Play-In Elimination") %>%
-  ungroup() %>%
-  select(Team, CurrentDate, home_color, home_alternate_color, home_logo, Conf, Type)
-Pts6Eligible <- FinalResultsV2 %>%
-  group_by(Team, Alive6Pts) %>%
-  mutate(LastDay = 1:n()) %>%
-  filter(Alive6Pts == "No" & LastDay == 1) %>%
-  mutate(Type = "EligiblePts_Playoff Elimination") %>%
-  ungroup() %>%
-  select(Team, CurrentDate, home_color, home_alternate_color, home_logo, Conf, Type)
-Pts10Eligible <- FinalResultsV2 %>%
-  group_by(Team, Alive10Pts) %>%
-  mutate(LastDay = 1:n()) %>%
-  filter(Alive10Pts == "No" & LastDay == 1) %>%
-  mutate(Type = "EligiblePts_Play-In Elimination") %>%
-  ungroup() %>%
-  select(Team, CurrentDate, home_color, home_alternate_color, home_logo, Conf, Type)
-TotalResults3 <- rbind(Wins6Eligible, Wins10Eligible, Pts6Eligible, Pts10Eligible)
+first_out <- function(df, alive_col, type) {
+  df %>%
+    group_by(Team, {{ alive_col }}) %>%
+    mutate(LastDay = 1:n()) %>%
+    filter({{ alive_col }} == "No" & LastDay == 1) %>%
+    mutate(Type = type) %>%
+    ungroup() %>%
+    select(Team, CurrentDate, home_color, home_alternate_color, home_logo, Conf, Type)
+}
+TotalResults3 <- rbind(first_out(FinalResultsV2, Alive6Win, "EligibleWins_Playoff Elimination"),
+                       first_out(FinalResultsV2, Alive10Win, "EligibleWins_Play-In Elimination"),
+                       first_out(FinalResultsV2, Alive6Pts, "EligiblePts_Playoff Elimination"),
+                       first_out(FinalResultsV2, Alive10Pts, "EligiblePts_Play-In Elimination"))
 TotalResults3 <- TotalResults3 %>%
   separate(Type, into = c("Type", "Size"), sep = "_") %>%
   pivot_wider(names_from = Type, values_from = CurrentDate) %>%
@@ -940,27 +565,114 @@ TotalResults3 <- TotalResults3 %>%
   ungroup()
 
 ggplot(TotalResults3) +
-  geom_segment(aes(x = EligiblePts, xend = EligibleWins, y = Team, yend = Team), color = "white", size = 1) +
-  geom_point(aes(x = EligiblePts, y = Team), color = "#C3DDFD", size = 7) +
-  geom_point(aes(x = EligibleWins, y = Team), color = "#1D3557", size = 5) +
+  geom_segment(aes(x = EligibleWins, xend = EligiblePts, y = Team, yend = Team), color = p8$grid, linewidth = 2.2) +
+  geom_point(aes(x = EligibleWins, y = Team), color = p8$red, size = 4.2) +
+  geom_point(aes(x = EligiblePts, y = Team), color = p8$light, size = 4.2) +
   facet_wrap(~Size, ncol = 1, scales = "free_y") +
-  scale_x_date(breaks = as.Date(c("2025-03-02", "2025-03-09", "2025-03-16", "2025-03-23", "2025-03-30", "2025-04-06", "2025-04-13")), minor_breaks = seq(as.Date("2025-03-01"), as.Date("2025-04-18"), by = "1 day"), labels = date_format("%b %d"), expand = expansion(mult = c(0.05, 0.08))) +
-  theme_McCadeP8() +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 24),
-        axis.text.y = element_text(size = 18),
-        panel.grid.minor.x = element_line(color = "#333333", linewidth = 0.15),
-        panel.grid.major.x = element_line(color = "#666666", linewidth = 0.3),
-        strip.text = element_text(face = "bold", color = "white", size = 18),
-        strip.background = element_rect(fill = "#326DA8"),
-        plot.title = element_markdown(face = "bold", size = 48, hjust = 0.5),
-        plot.caption = element_text(size = 18)) +
-  labs(x = "", 
-       y = "", 
-       caption = "@McCadeP8 | Data: nba.com",
-       title = "Team Elimination Dates: <span style='color:#1D3557'>Actual</span> vs <span style='color:#C3DDFD'>Octopus</span> Format")
+  scale_x_date(date_breaks = "1 week", date_labels = "%b %d", expand = expansion(mult = c(0.03, 0.05))) +
+  theme_McCadeP8(grid = "x") +
+  theme(axis.text.y = element_text(size = rel(0.95), color = p8$text)) +
+  labs(x = NULL, y = NULL,
+       title = paste0("Elimination dates: ", hl("actual standings", p8$red), " vs. ", hl("Octopus", p8$light)),
+       subtitle = "The date each team was mathematically eliminated from a top-6 playoff spot and from the play-in.",
+       caption = p8_caption("nba.com via hoopR"))
+
+elim <- TotalResults3 %>% filter(!is.na(EligibleWins), !is.na(EligiblePts))
+po <- elim %>% filter(Size == "Playoff Elimination")
+po_later <- sum(po$EligiblePts > po$EligibleWins)
+po_days <- median(as.numeric(po$EligiblePts - po$EligibleWins))
 ```
 
-```{r Part10, warning = FALSE, message = FALSE}
+```{=html}
+<div class="p8-callout">
+<span class="p8-label">What it shows</span>
+In the race for a top-6 seed, `r po_later` of the `r nrow(po)` teams that were eliminated both ways stayed alive longer under Octopus, by a median of `r po_days` days. The biggest gains go to the teams that were out of it earliest, like Washington and Charlotte, which is exactly who a format like this is meant to help. It isn't free, though: a handful of teams near the cut line are eliminated a little sooner.
+</div>
+```
+
+## <span class="p8-num">08 / THE WHOLE SEASON</span>Every leg, every team
+
+The full season at a glance: each team's game log by leg (green for a win, red for a loss), its record and the Octopus points it earned in each leg.
+
+```{r Part7}
+team_dfs <- list()
+
+for (team_name in names(Schedules)) {
+
+  df <- Schedules[[team_name]]
+
+  leg_summary <- df %>%
+    group_by(Team, Leg) %>%
+    summarise(
+      TeamWins = list(TeamWin),
+      TotalWins = sum(TeamWin),
+      TotalPoints = sum(Points),
+      .groups = "drop"
+    )
+
+  leg_summary_wide <- leg_summary %>%
+    mutate(Leg = paste0("Leg", Leg)) %>%
+    pivot_wider(
+      names_from = Leg,
+      values_from = c(TeamWins, TotalWins, TotalPoints),
+      names_glue = "{.value}_{Leg}"
+    )
+
+  leg_cols_ordered <- c("Team", unlist(map(1:8, function(i) {
+    paste0(c("TeamWins_Leg", "TotalWins_Leg", "TotalPoints_Leg"), i)
+  })))
+
+  team_df <- leg_summary_wide %>%
+    select(all_of(leg_cols_ordered)) %>%
+    mutate(
+      TotalWins = TotalWins_Leg1 + TotalWins_Leg2 + TotalWins_Leg3 + TotalWins_Leg4 +
+                  TotalWins_Leg5 + TotalWins_Leg6 + TotalWins_Leg7 + TotalWins_Leg8,
+      TotalPoints = TotalPoints_Leg1 + TotalPoints_Leg2 + TotalPoints_Leg3 + TotalPoints_Leg4 +
+                    TotalPoints_Leg5 + TotalPoints_Leg6 + TotalPoints_Leg7 + TotalPoints_Leg8,
+      across(paste0("TotalWins_Leg", 1:7), ~ paste0(.x, "-", 10 - .x)),
+      TotalWins_Leg8 = paste0(TotalWins_Leg8, "-", 12 - TotalWins_Leg8),
+      across(paste0("TotalPoints_Leg", 1:8), ~ paste0(.x, " pts")),
+      TotalWins = paste0(TotalWins, "-", 82 - TotalWins))
+  team_dfs[[team_name]] <- team_df}
+
+FinalDF <- bind_rows(team_dfs)
+
+FinalDF <- FinalDF %>%
+  arrange(-TotalPoints) %>%
+  mutate(TotalPoints = paste0(TotalPoints, " pts")) %>%
+  left_join(Teams, by = c('Team' = 'home_name')) %>%
+  select(-Team, -home_alternate_color, -home_display_name, -home_color, -home_abbreviation) %>%
+  select(27, 1:26)
+
+pill <- c(p8$teal, p8$red, "gray")
+big <- gt(FinalDF) %>%
+  gt_theme_McCadeP8() %>%
+  text_transform(locations = cells_body(columns = home_logo),
+    fn = function(x) web_image(url = FinalDF$home_logo, height = 32))
+for (i in 1:8) {
+  big <- big %>%
+    gt_plt_winloss(!!sym(paste0("TeamWins_Leg", i)), type = "pill", max_wins = ifelse(i == 8, 12, 10), palette = pill) %>%
+    gt_merge_stack(col1 = !!sym(paste0("TotalWins_Leg", i)), col2 = !!sym(paste0("TotalPoints_Leg", i)),
+                   palette = c(p8$text, p8$light)) %>%
+    tab_spanner(label = paste("Leg", i), columns = c(paste0("TeamWins_Leg", i), paste0("TotalWins_Leg", i))) %>%
+    cols_label(!!paste0("TeamWins_Leg", i) := "Game log", !!paste0("TotalWins_Leg", i) := "Record")
+}
+big %>%
+  cols_label(TotalWins = "Record", TotalPoints = "Points", home_logo = "") %>%
+  tab_spanner(label = "Season", columns = c(TotalWins, TotalPoints)) %>%
+  cols_align(columns = everything(), align = "center") %>%
+  tab_style(style = cell_text(weight = "bold", color = p8$lighter), locations = cells_body(columns = TotalPoints)) %>%
+  tab_source_note(source_note = p8_source_note("nba.com via hoopR")) %>%
+  tab_header(title = "The 2024-25 season under Octopus, leg by leg",
+             subtitle = "Sorted by total Octopus points.") %>%
+  tab_options(table.font.size = px(13), data_row.padding = px(4))
+```
+
+## <span class="p8-num">09 / MUST-WATCH</span>The biggest games of the season
+
+The games where **both** teams were playing for 4 points or more: two teams on a heater, deep in a leg, meeting head to head.
+
+```{r Part10}
 TotalSchedule <- bind_rows(Schedules)
 HomeSchedule <- TotalSchedule %>%
   filter(Game == "Home") %>%
@@ -1000,8 +712,8 @@ TotalSchedule <- TotalSchedule %>%
          ARunWins = ifelse(AwayWin == 1, ARunWins-1, ARunWins),
          ARecord = paste0(ARunWins,"-",AGameLeg-1-ARunWins),
          HRecord = paste0(HRunWins,"-",HGameLeg-1-HRunWins),
-         APointsPlaying = paste0(APointsPlaying,"pts"),
-         HPointsPlaying = paste0(HPointsPlaying,"pts"),
+         APointsPlaying = paste0("playing for ", APointsPlaying, " pts"),
+         HPointsPlaying = paste0("playing for ", HPointsPlaying, " pts"),
          date = format(date, "%b %e")) %>%
   left_join(Teams, by = c('Away' = 'home_name')) %>%
   left_join(Teams, by = c('Home' = 'home_name')) %>%
@@ -1009,28 +721,47 @@ TotalSchedule <- TotalSchedule %>%
   mutate(win_away = ifelse(AScore > HScore, T,F))
 
 gt(TotalSchedule) %>%
-  gt_theme_espn() %>%
+  gt_theme_McCadeP8() %>%
   text_transform(locations = cells_body(columns = home_logo.x),
-      fn = function(x) {web_image(url = TotalSchedule$home_logo.x, height = as.numeric(40))}) %>%
-    text_transform(locations = cells_body(columns = home_logo.y),
-      fn = function(x) {web_image(url = TotalSchedule$home_logo.y, height = as.numeric(40))}) %>%
-  gt_merge_stack(col1 = ARecord, col2 = APointsPlaying) %>%
-  gt_merge_stack(col1 = HRecord, col2 = HPointsPlaying) %>%
-  cols_align(align = c('center')) %>%
-  cols_label(HLeg = "Leg",
+      fn = function(x) web_image(url = TotalSchedule$home_logo.x, height = 40)) %>%
+  text_transform(locations = cells_body(columns = home_logo.y),
+      fn = function(x) web_image(url = TotalSchedule$home_logo.y, height = 40)) %>%
+  gt_merge_stack(col1 = ARecord, col2 = APointsPlaying, palette = c(p8$text, p8$muted)) %>%
+  gt_merge_stack(col1 = HRecord, col2 = HPointsPlaying, palette = c(p8$text, p8$muted)) %>%
+  cols_align(align = "center") %>%
+  cols_label(HLeg = "Leg", date = "Date",
              home_logo.x = "Away",
-             ARecord = "Leg Record",
+             ARecord = "Leg record",
              AScore = "Score",
              HScore = "Score",
-             HRecord = "Leg Record",
+             HRecord = "Leg record",
              home_logo.y = "Home") %>%
-  tab_header(title = md("**Top Games of the 2024-25 Season**")) %>%
-  opt_align_table_header(align = c('center')) %>%
-  tab_style(style = cell_fill(color = "#8CD47E"), locations = cells_body(columns = AScore, rows = AScore > HScore)) %>%
-  tab_style(style = cell_fill(color = "#8CD47E"), locations = cells_body(columns = HScore, rows = HScore > AScore)) %>%
-  tab_style(style = cell_fill(color = "#FF6961"), locations = cells_body(columns = AScore, rows = HScore > AScore)) %>%
-  tab_style(style = cell_fill(color = "#FF6961"), locations = cells_body(columns = HScore, rows = AScore > HScore)) %>%
+  tab_header(title = "Must-watch games of the 2024-25 season",
+             subtitle = "Both teams playing for 4+ Octopus points. Winning scores highlighted.") %>%
+  tab_style(style = list(cell_fill(color = p8$teal, alpha = 0.25), cell_text(weight = "bold")),
+            locations = cells_body(columns = AScore, rows = AScore > HScore)) %>%
+  tab_style(style = list(cell_fill(color = p8$teal, alpha = 0.25), cell_text(weight = "bold")),
+            locations = cells_body(columns = HScore, rows = HScore > AScore)) %>%
+  tab_style(style = cell_text(color = p8$muted), locations = cells_body(columns = AScore, rows = HScore > AScore)) %>%
+  tab_style(style = cell_text(color = p8$muted), locations = cells_body(columns = HScore, rows = AScore > HScore)) %>%
+  tab_style(style = cell_text(size = px(22)), locations = cells_body(columns = c(AScore, HScore))) %>%
   cols_hide(win_away) %>%
-  tab_source_note(source_note = "@McCadeP8 | Data: nba.com")
+  tab_source_note(source_note = p8_source_note("nba.com via hoopR"))
 ```
 
+```{=html}
+<div class="p8-callout gold">
+<span class="p8-label">The verdict</span>
+Octopus keeps the familiar 82-game season but changes what each night means. Streaks become events, a bad week stops being fatal, and most of the teams that miss out stay alive deeper into the spring. Whether a league would adopt it is a different question. The point of this notebook is that a rule change like this can be tested on real results before anyone has to bet a season on it.
+</div>
+
+<div class="p8-callout">
+<span class="p8-label">How this was built</span>
+Like most of my projects, this notebook has been through several versions. The first was hand-coded, table by table. Each rebuild since has used more AI where it helped, and the goal hasn't changed: answer the question and, more importantly, make the next decision better, faster and smarter.
+</div>
+
+<div class="p8-footer">
+  <span>© McCade Pearson · <a href="https://x.com/McCadeP8">@McCadeP8</a></span>
+  <span><a href="index.html#notebooks">← Back to the portfolio</a> &nbsp;·&nbsp; <a href="https://github.com/McCadeP8/Portfolio/blob/main/R_Projects/Octopus.Rmd">View source</a></span>
+</div>
+```
