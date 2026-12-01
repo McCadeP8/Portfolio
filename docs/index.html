@@ -187,6 +187,40 @@ blockquote{border-left:4px solid var(--border);padding:6px 0 6px 20px;color:var(
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:15px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
+/* nav resume button */
+.nav-cta{font-weight:700;font-size:15px;color:#06101c!important;background:var(--border);padding:6px 14px;border-radius:8px}
+.nav-cta:hover{background:var(--light)}
+
+/* experience timeline */
+.timeline{position:relative;display:grid;gap:18px;margin-left:8px;padding-left:30px;border-left:2px solid var(--line)}
+.job{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}
+.job::before{content:"";position:absolute;left:-39px;top:28px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--c,var(--border))}
+.job-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.job h3{font-size:24px;font-weight:800;line-height:1.15}
+.job .when{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted)}
+.job .org{color:var(--light);font-weight:600;font-size:17px;margin-bottom:10px}
+.job ul{list-style:none;display:grid;gap:6px}
+.job li{position:relative;padding-left:16px;color:#CBD5E1;font-size:16.5px}
+.job li::before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:2px;background:var(--c,var(--border))}
+.job .now{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#06101c;background:var(--teal);padding:1px 8px;border-radius:5px;vertical-align:middle}
+.edu{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+@media(max-width:900px){.edu{grid-template-columns:1fr}}
+.edu div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.edu b{display:block;font-size:19px}
+.edu span{color:var(--muted);font-size:15.5px}
+.edu em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--light)}
+.sbc-proof{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.sbc-proof span{background:rgba(249,199,79,.10);border:1px solid rgba(249,199,79,.35);color:#FBE3A3;font-weight:600;font-size:15px;padding:4px 12px;border-radius:8px}
+
+/* writing */
+.writing{display:grid;grid-template-columns:.9fr 1.1fr;gap:32px;align-items:center}
+@media(max-width:900px){.writing{grid-template-columns:1fr}}
+.pieces{display:grid;gap:12px}
+.piece{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px;color:var(--text);transition:border-color .2s,transform .2s}
+.piece:hover{border-color:var(--border);transform:translateY(-2px);color:var(--text)}
+.piece em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--light)}
+.piece b{display:block;font-size:19px;line-height:1.25;margin-top:2px}
+
 /* reveal */
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
@@ -201,10 +235,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <a href="#top" class="brand"><span class="brand-mark">P8</span>McCade Pearson</a>
     <div class="nav-links">
       <a href="#work">Work</a>
-      <a href="#approach">Approach</a>
+      <a href="#experience">Experience</a>
       <a href="#skills">Skills</a>
-      <a href="#about">About</a>
+      <a href="#writing">Writing</a>
       <a href="#contact">Contact</a>
+      <a class="nav-cta" href="McCade_Pearson_Resume.pdf" target="_blank" rel="noopener">Resume</a>
     </div>
   </div>
 </nav>
@@ -214,12 +249,14 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div>
       <span class="eyebrow"><span class="dot"></span>Open to data science roles</span>
       <h1>McCade <span class="accent">Pearson</span></h1>
-      <div class="role">Data Scientist · Sports Analytics</div>
-      <p class="lede">I turn messy public data into products people actually use. <strong>Ten live analytics apps</strong> across the NBA, NHL, NFL and college sports, each built end to end: data collection, modeling, validation and a polished dashboard, <strong>refreshed every night by automated pipelines</strong>.</p>
+      <div class="role">Data Scientist · Basketball &amp; Sports Analytics</div>
+      <p class="lede">Data scientist with <strong>4+ years</strong> of professional experience building production machine learning models, experiments and decision-support tools, plus an <strong>M.S. in Analytics from Georgia Tech</strong>. Outside work I've built <strong>ten live sports analytics apps</strong>, each one end to end: data collection, modeling, validation and a polished dashboard, refreshed every night by automated pipelines.</p>
       <div class="cta">
         <a class="btn btn-primary" href="#work">See the work
           <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 14.5 4.5 9l1.4-1.4 3.1 3.1V3h2v7.7l3.1-3.1L15.5 9z"/></svg></a>
-        <a class="btn btn-ghost" href="https://www.linkedin.com/in/mccade-pearson" target="_blank" rel="noopener">
+        <a class="btn btn-ghost" href="McCade_Pearson_Resume.pdf" target="_blank" rel="noopener">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 2h7l4 4v12H5zm6.5 1.5V7H15zM7.5 10h6v1.4h-6zm0 3h6v1.4h-6z"/></svg>Resume</a>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/in/mccadep8/" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a>
         <a class="btn btn-ghost" href="https://github.com/McCadeP8" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3"/></svg>GitHub</a>
@@ -263,7 +300,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         <span class="badge">Flagship</span>
         <h3>🏀 SBC Cap Sheets</h3>
         <div class="tagline">A front office in a browser for a fantasy basketball league.</div>
-        <p>The SBC league plays with real NBA rules: salary caps, luxury tax, trade exceptions, protected draft picks and free-agent bidding. This app runs the whole league. Managers check cap sheets, build trades that are validated against the league's rules, follow live matchups and look up decades of history.</p>
+        <p>I founded the SBC in 2020 and still run it as commissioner: a 30-team league that plays by real NBA rules, including salary caps, Bird rights, exceptions, apron restrictions, protected picks and free-agent bidding. This app is its front office. Managers check cap sheets, build trades that are validated against CBA-style rules, follow live matchups and dig through years of history.</p>
+        <div class="sbc-proof"><span>30 team managers</span><span>Since 2020</span><span>47 automated tests</span><span>~10 alumni now in NBA analytics &amp; basketball ops</span></div>
         <div class="cta" style="margin-top:26px">
           <a class="btn btn-primary" href="https://sbc-cap-sheets.streamlit.app/" target="_blank" rel="noopener">Launch app ↗</a>
           <a class="btn btn-ghost" href="https://github.com/McCadeP8/Portfolio/tree/main/SBC_Streamlit" target="_blank" rel="noopener">View source</a>
@@ -368,9 +406,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       </article>
 
       <article class="card reveal" data-tags="football ncaa fantasy pipeline" style="--c:var(--gold)">
-        <div class="card-top"><span class="icon">🏈</span><span class="sport">NCAA + NFL</span></div>
+        <div class="card-top"><span class="icon">🏈</span><span class="sport">Fantasy Football</span></div>
         <h3>NCAA/NFL Crossover <span class="live"><span class="dot"></span>nightly</span></h3>
-        <div class="pitch">A fantasy league where college and pro collide.</div>
+        <div class="pitch">A fantasy football league where college and pro collide.</div>
         <p class="desc">League headquarters for a multi-division fantasy football league that rosters both NFL and college players: standings, schedules, rosters, drafts, weekly projections and league history.</p>
         <ul>
           <li>Rosters and projections pulled from the Sleeper API</li>
@@ -382,7 +420,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       </article>
 
       <article class="card reveal" data-tags="football fantasy modeling pipeline" style="--c:var(--red)">
-        <div class="card-top"><span class="icon">📣</span><span class="sport">Fantasy NFL</span></div>
+        <div class="card-top"><span class="icon">📣</span><span class="sport">Fantasy Football</span></div>
         <h3>Smack Talkers League Lab <span class="live"><span class="dot"></span>nightly</span></h3>
         <div class="pitch">Settle every league argument with data.</div>
         <p class="desc">League history and draft analytics built from Yahoo lineups, six seasons of draft exports and ESPN rankings. It shows who drafted well, who left points on the bench, and who got lucky.</p>
@@ -396,7 +434,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       </article>
 
       <article class="card reveal" data-tags="football fantasy" style="--c:var(--purple)">
-        <div class="card-top"><span class="icon">🧛</span><span class="sport">Fantasy NFL</span></div>
+        <div class="card-top"><span class="icon">🧛</span><span class="sport">Fantasy Football</span></div>
         <h3>The Vampire Hunt</h3>
         <div class="pitch">A themed home for a fantasy football league.</div>
         <p class="desc">An atmospheric league site with live Fantrax data: rosters, team totals and official weekly player scores. Scores refresh every minute during games, with no login needed.</p>
@@ -428,6 +466,60 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   </div>
 </section>
 
+<section id="experience" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Experience</div>
+      <h2>Where I've done the work.</h2>
+      <p class="sub">Production models, experiments and dashboards for decision-makers, with eight years of sports journalism before that.</p>
+    </div>
+    <div class="timeline">
+      <div class="job reveal" style="--c:var(--teal)">
+        <div class="job-head"><h3>Data Science Engineer <span class="now">Now</span></h3><span class="when">2025 – present</span></div>
+        <div class="org">Snap Finance · Salt Lake City, UT</div>
+        <ul>
+          <li>Own and improve production machine learning models across customer accounts that forecast expected revenue and financial performance</li>
+          <li>Design and analyze experiments end to end, from hypothesis and metric definition to recommendations for decision-makers</li>
+          <li>Build Streamlit and R Shiny apps that let stakeholders explore model outputs, experiment results and KPIs</li>
+          <li>Write reusable SQL transformations and features behind models, dashboards and ad hoc analysis</li>
+        </ul>
+      </div>
+      <div class="job reveal" style="--c:var(--light)">
+        <div class="job-head"><h3>Data Science Intern</h3><span class="when">2025</span></div>
+        <div class="org">Elysium Financial · South Jordan, UT</div>
+        <ul>
+          <li>Built lasso, linear regression and random forest models in R to prioritize customers and improve conversion strategy</li>
+          <li>Automated a data workflow, cutting processing time by more than 95%</li>
+          <li>Created an R Shiny app for monitoring customer contacts and spotting recurring support issues</li>
+        </ul>
+      </div>
+      <div class="job reveal" style="--c:var(--red)">
+        <div class="job-head"><h3>Data Analyst</h3><span class="when">2022 – 2025</span></div>
+        <div class="org">Maverik · Salt Lake City, UT</div>
+        <ul>
+          <li>Grew loyalty program penetration from 23% to over 30% by leading the behavioral analysis behind new engagement strategies</li>
+          <li>Built a customer segmentation pipeline with PCA and k-means clustering in R and SQL</li>
+          <li>Applied sentiment analysis and topic modeling to 25K+ monthly customer responses for executives</li>
+          <li>Supported a multi-billion-dollar acquisition with statistical research and geographic growth analysis for senior leadership</li>
+        </ul>
+      </div>
+      <div class="job reveal" style="--c:var(--gold)">
+        <div class="job-head"><h3>Sports Journalist &amp; Data Entry Specialist</h3><span class="when">2014 – 2022 · freelance since</span></div>
+        <div class="org">Deseret News · Salt Lake City, UT</div>
+        <ul>
+          <li>Wrote 200+ sports articles: season previews, game coverage, analytical features and statistical modeling pieces</li>
+          <li>Built an automated writing workflow that cut structured-article production time by about 80%</li>
+        </ul>
+      </div>
+    </div>
+    <div class="edu">
+      <div class="reveal"><em>2025</em><b>Georgia Institute of Technology</b><span>M.S. Analytics, Computational Data track</span></div>
+      <div class="reveal"><em>2021</em><b>University of Utah</b><span>B.S. Mathematics, Statistics emphasis · Minor in Writing</span></div>
+      <div class="reveal"><em>2020</em><b>Sports Business Classroom</b><span>Business of Basketball Certificate</span></div>
+    </div>
+  </div>
+</section>
+
 <section id="approach" style="background:var(--panel2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
   <div class="wrap">
     <div class="section-head reveal">
@@ -455,10 +547,10 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <div class="skill-box reveal">
         <h4>📊 Data science</h4>
         <div class="s-sub">Questions → methods → answers</div>
-        <div class="bar"><div class="bar-top"><span>Python · pandas · NumPy</span><span>daily driver</span></div><div class="bar-track"><div class="bar-fill" style="width:95%"></div></div></div>
-        <div class="bar"><div class="bar-top"><span>Simulation &amp; probability</span><span>Monte Carlo, lotteries</span></div><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div></div>
-        <div class="bar"><div class="bar-top"><span>Statistical modeling</span><span>regression, xG, leverage</span></div><div class="bar-track"><div class="bar-fill" style="width:84%"></div></div></div>
-        <div class="bar"><div class="bar-top"><span>R · tidyverse · ggplot2</span><span>analysis &amp; reports</span></div><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div></div>
+        <div class="bar"><div class="bar-top"><span>R · Python · SQL</span><span>daily drivers</span></div><div class="bar-track"><div class="bar-fill" style="width:95%"></div></div></div>
+        <div class="bar"><div class="bar-top"><span>Machine learning</span><span>production models</span></div><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div></div>
+        <div class="bar"><div class="bar-top"><span>Experimentation &amp; inference</span><span>A/B tests, CIs</span></div><div class="bar-track"><div class="bar-fill" style="width:86%"></div></div></div>
+        <div class="bar"><div class="bar-top"><span>Simulation &amp; clustering</span><span>Monte Carlo, k-means</span></div><div class="bar-track"><div class="bar-fill" style="width:86%"></div></div></div>
       </div>
       <div class="skill-box reveal">
         <h4>🔧 Data engineering</h4>
@@ -471,25 +563,39 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <div class="skill-box reveal">
         <h4>🎨 Communication</h4>
         <div class="s-sub">Making numbers land</div>
-        <div class="bar"><div class="bar-top"><span>Streamlit app development</span><span>10 live apps</span></div><div class="bar-track"><div class="bar-fill" style="width:96%"></div></div></div>
-        <div class="bar"><div class="bar-top"><span>Data visualization</span><span>Altair, pydeck, Folium</span></div><div class="bar-track"><div class="bar-fill" style="width:90%"></div></div></div>
+        <div class="bar"><div class="bar-top"><span>Streamlit &amp; R Shiny apps</span><span>10 live apps</span></div><div class="bar-track"><div class="bar-fill" style="width:96%"></div></div></div>
+        <div class="bar"><div class="bar-top"><span>Data visualization</span><span>ggplot2, Altair, Looker</span></div><div class="bar-track"><div class="bar-fill" style="width:90%"></div></div></div>
         <div class="bar"><div class="bar-top"><span>UI / UX &amp; branding</span><span>HTML · CSS</span></div><div class="bar-track"><div class="bar-fill" style="width:84%"></div></div></div>
-        <div class="bar"><div class="bar-top"><span>Product thinking</span><span>built for real users</span></div><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div></div>
+        <div class="bar"><div class="bar-top"><span>Executive communication</span><span>writer by training</span></div><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div></div>
       </div>
     </div>
 
-    <div class="section-head reveal" style="margin:72px 0 24px">
+    <div class="section-head reveal" id="notebooks" style="margin:72px 0 24px">
       <div class="kicker">Notebooks</div>
       <h2 style="font-size:34px">R analyses &amp; visual essays</h2>
-      <p class="sub">Shorter analyses written in R Markdown, including computational geometry, area-accurate Venn diagrams and data storytelling.</p>
+      <p class="sub">Shorter analyses written in R Markdown: computational geometry, web scraping, custom visualization and data storytelling.</p>
     </div>
     <div class="nb-grid">
       <a class="nb reveal" href="Voronoi_Example.html"><em>R · geometry</em><b>NBA Shot Plots with Voronoi Diagrams</b><span>Court control mapped with Voronoi partitions and k-means clustering</span></a>
       <a class="nb reveal" href="NBA_Birthday_Analysis.html"><em>R · web scraping</em><b>NBA Birthday Analysis</b><span>Scrapes every player's birthday to find the strongest stretch of days on the calendar</span></a>
       <a class="nb reveal" href="Venn_Diagrams.html"><em>R · visualization</em><b>Area-Accurate Venn Diagrams</b><span>Venn diagrams where the overlap areas match the real proportions</span></a>
       <a class="nb reveal" href="Octopus.html"><em>R · analysis</em><b>Octopus Format Analysis</b><span>Re-scores the 2024-25 NBA standings under a new eight-point game format</span></a>
-      <a class="nb reveal" href="SBC_Rule_Changes.html"><em>R · gt tables</em><b>SBC League Rule Changes</b><span>Rule proposals presented as clean, branded tables</span></a>
-      <a class="nb reveal" href="NCFL_Rosters.html"><em>R · reporting</em><b>NCFL Rosters</b><span>Roster report that came before the live Crossover app</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="writing">
+  <div class="wrap writing">
+    <div class="reveal">
+      <div class="kicker">Writing</div>
+      <h2>200+ articles in print.</h2>
+      <p class="sub" style="margin-bottom:24px">I wrote sports for the Deseret News from 2014 to 2022 and still freelance. Some of those stories were built on my own models, like power rankings to predict the state playoffs. Explaining numbers to a general reader is the same skill as explaining a model to an executive.</p>
+      <a class="btn btn-primary" href="https://muckrack.com/mccade-pearson/articles" target="_blank" rel="noopener">Read my articles on Muck Rack ↗</a>
+    </div>
+    <div class="pieces">
+      <a class="piece reveal" href="https://www.deseret.com/2022/5/12/23068108/deseret-news-writer-mccade-pearson-creates-power-rankings-to-predict-6a-5a-boys-soccer-playoffs/" target="_blank" rel="noopener"><em>Deseret News · 2022 · data story</em><b>Creating power rankings to predict the 6A and 5A boys soccer playoffs</b></a>
+      <a class="piece reveal" href="https://www.deseret.com/sports/2024/05/11/high-school-baseball-kanab-rallies-from-5-down-in-final-inning-to-win-second-straight-2a-title/" target="_blank" rel="noopener"><em>Deseret News · 2024 · game coverage</em><b>Kanab rallies from 5 down in the final inning to win a second straight 2A title</b></a>
+      <a class="piece reveal" href="https://muckrack.com/mccade-pearson/articles" target="_blank" rel="noopener"><em>Muck Rack</em><b>Full list of published articles →</b></a>
     </div>
   </div>
 </section>
@@ -499,16 +605,15 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="reveal">
       <div class="kicker">About</div>
       <h2>A data scientist at heart.</h2>
-      <blockquote>"Engineering scares me, so I make sure it works before I go to bed."</blockquote>
-      <p>I'm McCade, and I go by <strong>McCadeP8</strong> online. I'm a data scientist who can't watch a game without wondering what the numbers say about it. What started as spreadsheets for my fantasy leagues grew into a portfolio of apps that thousands of games of data flow through every night.</p>
-      <p>I like the whole arc: finding an interesting question, wrestling a messy data source into shape, choosing a method I can defend, and then designing something clear enough that someone who has never heard of a regression can use it on their phone.</p>
-      <p>I'm looking for a team that values that mix of rigor and communication, in sports or anywhere else data needs to reach a decision-maker.</p>
+      <p>I'm McCade, and I go by <strong>McCadeP8</strong> online. By day I'm a data science engineer at Snap Finance, owning production models and running experiments. The rest of the time I'm usually thinking about basketball: player evaluation, roster construction, the salary cap and what the play-by-play really says.</p>
+      <p>I came to data through math and writing. I studied mathematics at the University of Utah, spent eight years as a sports journalist, then earned an M.S. in Analytics at Georgia Tech. That mix is how I work: find the question that matters, choose a method I can defend, and explain the answer so a decision-maker can act on it.</p>
+      <p>Since 2020 I've run the SBC, a 30-team league that works like a real front office. About ten of its members have gone on to jobs in NBA analytics and basketball operations. I'm looking for a team where that kind of basketball decision support is the day job.</p>
     </div>
     <div class="facts reveal">
-      <div class="fact"><span class="fi">🎯</span><div><b>Focus</b><span>Sports analytics, predictive modeling, simulation and decision-support tools</span></div></div>
-      <div class="fact"><span class="fi">🧰</span><div><b>Core stack</b><span>Python, pandas, R, SQL, Streamlit, Parquet, GitHub Actions</span></div></div>
-      <div class="fact"><span class="fi">🏟️</span><div><b>Leagues covered</b><span>NBA, NHL, NFL, NCAA football and basketball, plus four fantasy leagues</span></div></div>
-      <div class="fact"><span class="fi">🌙</span><div><b>Always on</b><span>Six pipelines refresh data every night with no manual steps</span></div></div>
+      <div class="fact"><span class="fi">💼</span><div><b>Now</b><span>Data Science Engineer at Snap Finance: production ML, experimentation, Streamlit and Shiny apps</span></div></div>
+      <div class="fact"><span class="fi">🎓</span><div><b>Education</b><span>M.S. Analytics, Georgia Tech (2025) · B.S. Mathematics, University of Utah (2021)</span></div></div>
+      <div class="fact"><span class="fi">🏀</span><div><b>Basketball</b><span>Player evaluation, roster construction, salary cap, lineups, shot and play-by-play data</span></div></div>
+      <div class="fact"><span class="fi">🧰</span><div><b>Core stack</b><span>R, Python, SQL, dbt, Streamlit, R Shiny, ggplot2, Looker, Git, GitHub Actions</span></div></div>
       <div class="fact"><span class="fi">🔓</span><div><b>Open source</b><span>Every line is public at <a href="https://github.com/McCadeP8/Portfolio" target="_blank" rel="noopener">github.com/McCadeP8/Portfolio</a></span></div></div>
     </div>
   </div>
@@ -519,10 +624,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="contact reveal">
       <div class="kicker">Contact</div>
       <h2>Let's talk data.</h2>
-      <p class="sub">Hiring for a data science or analytics role, or want to talk about a project? I'd love to hear from you.</p>
+      <p class="sub">Hiring for a data science or basketball analytics role, or want to talk about a project? I'd love to hear from you.</p>
       <div class="cta">
-        <a class="btn btn-primary" href="https://www.linkedin.com/in/mccade-pearson" target="_blank" rel="noopener">Connect on LinkedIn</a>
+        <a class="btn btn-primary" href="mailto:mccade.pearson@gmail.com">✉&nbsp; Email me</a>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/in/mccadep8/" target="_blank" rel="noopener">Connect on LinkedIn</a>
         <a class="btn btn-ghost" href="https://x.com/McCadeP8" target="_blank" rel="noopener">Follow on X</a>
+        <a class="btn btn-ghost" href="McCade_Pearson_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+        <a class="btn btn-ghost" href="https://muckrack.com/mccade-pearson/articles" target="_blank" rel="noopener">Articles</a>
         <a class="btn btn-ghost" href="https://github.com/McCadeP8" target="_blank" rel="noopener">GitHub</a>
         <a class="btn btn-ghost" href="https://share.streamlit.io/user/mccadep8" target="_blank" rel="noopener">Streamlit profile</a>
       </div>
