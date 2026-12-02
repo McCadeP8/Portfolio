@@ -161,9 +161,14 @@ h2{font-size:clamp(34px,4.5vw,46px);font-weight:800;line-height:1.1;margin:8px 0
 .bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--medium),var(--light))}
 
 /* notebooks */
-.nb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.nb{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;color:var(--text);transition:border-color .2s,transform .2s}
-.nb:hover{border-color:var(--border);transform:translateY(-2px);color:var(--text)}
+.nb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:1100px){.nb-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.nb-grid{grid-template-columns:1fr}}
+.nb{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;color:var(--text);transition:border-color .2s,transform .2s,box-shadow .2s}
+.nb img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#151924;border-bottom:1px solid var(--line);transition:transform .5s ease}
+.nb:hover img{transform:scale(1.03)}
+.nb-text{padding:14px 18px 16px;position:relative;background:var(--panel)}
+.nb:hover{border-color:var(--border);transform:translateY(-4px);color:var(--text);box-shadow:0 18px 40px -20px rgba(62,146,204,.45)}
 .nb b{display:block;font-size:19px}
 .nb span{color:var(--muted);font-size:15px}
 .nb em{font-style:normal;color:var(--light);font-size:13px;font-family:'JetBrains Mono',monospace}
@@ -643,10 +648,10 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
     <h3 class="sub-h reveal" id="notebooks">R notebooks &amp; visual essays</h3>
     <div class="nb-grid">
-      <a class="nb reveal" href="Voronoi_Example.html"><em>NBA · k-means · Voronoi</em><b>Who Owns Every Inch of the Floor?</b><span>219,527 shots clustered into zones, then mapped by efficiency, top scorers, teams and points above expected</span></a>
-      <a class="nb reveal" href="Octopus.html"><em>NBA · league design · simulation</em><b>What If Every Win Wasn't Worth the Same?</b><span>The whole 2024-25 season re-scored under the eight-leg Octopus format: standings, stakes and elimination dates</span></a>
-      <a class="nb reveal" href="NBA_Birthday_Analysis.html"><em>NBA · web scraping</em><b>The Best Birthdays in Basketball</b><span>Every player's birthday scraped to find the strongest five-day lineups, and a look at the relative age effect</span></a>
-      <a class="nb reveal" href="Venn_Diagrams.html"><em>Visualization · geometry</em><b>Venn Diagrams That Don't Lie</b><span>Area-accurate Venn diagrams solved numerically, applied to Utah hockey, the Jazz frontcourt and Tiger vs. Phil</span></a>
+      <a class="nb reveal" href="Voronoi_Example.html"><img src="shots/nb_voronoi.jpg" alt="" loading="lazy"><div class="nb-text"><em>NBA · k-means · Voronoi</em><b>Who Owns Every Inch of the Floor?</b><span>219,527 shots clustered into zones, then mapped by efficiency, top scorers, teams and points above expected</span></div></a>
+      <a class="nb reveal" href="Octopus.html"><img src="shots/nb_octopus.jpg" alt="" loading="lazy"><div class="nb-text"><em>NBA · league design · simulation</em><b>What If Every Win Wasn't Worth the Same?</b><span>The whole 2024-25 season re-scored under the eight-leg Octopus format: standings, stakes and elimination dates</span></div></a>
+      <a class="nb reveal" href="NBA_Birthday_Analysis.html"><img src="shots/nb_birthday.jpg" alt="" loading="lazy"><div class="nb-text"><em>NBA · web scraping</em><b>The Best Birthdays in Basketball</b><span>Every player's birthday scraped to find the strongest five-day lineups, and a look at the relative age effect</span></div></a>
+      <a class="nb reveal" href="Venn_Diagrams.html"><img src="shots/nb_venn.jpg" alt="" loading="lazy"><div class="nb-text"><em>Visualization · geometry</em><b>Venn Diagrams That Don't Lie</b><span>Area-accurate Venn diagrams solved numerically, applied to Utah hockey, the Jazz frontcourt and Tiger vs. Phil</span></div></a>
     </div>
   </div>
 </section>
