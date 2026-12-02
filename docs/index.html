@@ -266,6 +266,77 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .clip-body p{color:#B8C4D2;font-size:16.5px;margin-bottom:14px}
 .clip-body .when{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--muted);margin-bottom:12px}
 
+/* spotlight carousel */
+.spot{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
+.spot-stage{position:relative}
+.spot-slide{display:grid;grid-template-columns:1.25fr 1fr;min-height:540px}
+.spot-slide[hidden]{display:none}
+.spot-slide.on{animation:spotIn .5s ease}
+@keyframes spotIn{from{opacity:0}to{opacity:1}}
+@media(max-width:960px){.spot-slide{grid-template-columns:1fr;min-height:0}}
+.spot-media{position:relative;display:block;overflow:hidden;background:#0A0D12;border-right:1px solid var(--line)}
+.spot-media.light{background:#F4F1EA}
+.spot-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .6s ease}
+.spot-media.light img{object-position:top center}
+.spot-media:hover img{transform:scale(1.025)}
+.spot-media::after{content:"";position:absolute;inset:0;box-shadow:inset 0 -80px 60px -40px rgba(13,17,23,.55);pointer-events:none}
+@media(max-width:960px){.spot-media{aspect-ratio:16/10;border-right:0;border-bottom:1px solid var(--line)}}
+.spot-body{padding:34px 34px 28px;display:flex;flex-direction:column;border-top:3px solid var(--c,var(--border))}
+@media(max-width:960px){.spot-body{border-top:0}}
+.spot-body .badge{align-self:flex-start;background:var(--c,var(--gold))}
+.spot-body h3{font-size:34px;line-height:1.05;margin:12px 0 4px;font-weight:800}
+.spot-body .tagline{color:var(--light);font-size:19px;font-weight:600;margin-bottom:12px}
+.spot-body p{color:#CBD5E1;font-size:16.5px;margin-bottom:14px}
+.spot-body .checks{margin-bottom:16px}
+.spot-body .checks li{font-size:16px}
+.spot-body .sbc-proof{margin:2px 0 16px}
+.spot-body .links{margin-top:auto}
+.spot-arrow{position:absolute;bottom:16px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(13,17,23,.72);color:var(--text);font-size:26px;line-height:1;cursor:pointer;display:grid;place-items:center;padding-bottom:3px;backdrop-filter:blur(6px);transition:background .15s,border-color .15s;z-index:2}
+.spot-arrow:hover{background:var(--border);border-color:var(--border);color:#06101c}
+.spot-arrow.prev{left:16px}
+.spot-arrow.next{left:66px}
+@media(max-width:960px){.spot-arrow{bottom:auto;top:calc((100vw - 48px) * .625 - 58px)}}
+.spot-tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--panel2)}
+@media(max-width:960px){.spot-tabs{display:flex;overflow-x:auto;scrollbar-width:none}.spot-tabs button{flex:0 0 190px}}
+.spot-tabs button{position:relative;font:inherit;text-align:left;background:none;border:0;border-right:1px solid var(--line);color:var(--muted);padding:14px 18px 16px;cursor:pointer;transition:background .15s,color .15s}
+.spot-tabs button:last-child{border-right:0}
+.spot-tabs button:hover{background:rgba(62,146,204,.07);color:var(--text)}
+.spot-tabs em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--c,var(--border))}
+.spot-tabs b{display:block;font-size:18px;line-height:1.2;color:inherit}
+.spot-tabs span{font-size:14px}
+.spot-tabs [aria-selected="true"]{background:var(--panel);color:var(--text)}
+.spot-tabs .bar{position:absolute;left:0;right:0;top:0;height:3px;background:transparent}
+.spot-tabs .bar i{display:block;height:100%;width:0;background:var(--c,var(--border))}
+.spot-tabs [aria-selected="true"] .bar i{width:100%}
+.spot.auto .spot-tabs [aria-selected="true"] .bar i{width:0;animation:fill 8s linear forwards}
+.spot.paused .spot-tabs .bar i{animation-play-state:paused!important}
+@keyframes fill{to{width:100%}}
+
+/* project shelf */
+.shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:1100px){.shelf{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.shelf{grid-template-columns:1fr}}
+.mini{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.mini:hover{transform:translateY(-4px);border-color:var(--c,var(--border));box-shadow:0 18px 40px -20px rgba(62,146,204,.45)}
+.mini-shot{display:block;aspect-ratio:16/10;overflow:hidden;background:#0A0D12;border-bottom:3px solid var(--c,var(--border))}
+.mini-shot img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.mini-body{padding:16px 18px 16px;display:flex;flex-direction:column;flex:1}
+.mini-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mini-top .sport{font-size:12px;padding:1px 8px}
+.mini-top .live{margin-left:0}
+.mini h3{font-size:21px;font-weight:800;line-height:1.15;margin-bottom:6px}
+.mini p{color:#B8C4D2;font-size:15.5px;line-height:1.45;margin-bottom:14px}
+.mini-links{display:flex;gap:16px;margin-top:auto;font-weight:700;font-size:15.5px}
+.mini-links a:last-child{color:var(--muted)}
+.mini-links a:last-child:hover{color:var(--text)}
+.mini-more{justify-content:center;padding:26px 24px;border-style:dashed;color:var(--text);background:transparent}
+.mini-more:hover{color:var(--text)}
+.mini-more .mm-icon{font-size:30px;color:var(--border);line-height:1;margin-bottom:10px}
+.mini-more b{font-size:22px;font-weight:800;margin-bottom:6px}
+.mini-more span{color:var(--muted);font-size:15.5px;margin-bottom:14px}
+.mini-more em{font-style:normal;font-weight:700;color:var(--light)}
+.sub-h{font-size:26px;font-weight:800;margin:56px 0 18px}
+
 /* contact reasons */
 .reasons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 auto 28px}
 .reasons span{background:rgba(62,146,204,.10);border:1px solid rgba(62,146,204,.35);color:var(--lighter);font-weight:600;font-size:16px;padding:6px 14px;border-radius:999px}
@@ -284,6 +355,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <a href="#top" class="brand"><span class="brand-mark">P8</span>McCade Pearson</a>
     <div class="nav-links">
       <a href="#work">Work</a>
+      <a href="#more">Projects</a>
       <a href="#adhoc">Ad-hoc</a>
       <a href="#approach">Approach</a>
       <a href="#skills">Skills</a>
@@ -339,223 +411,206 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   <div class="wrap">
     <div class="section-head reveal">
       <div class="kicker">Selected work</div>
-      <h2>Ten apps. All live. All open source.</h2>
-      <p class="sub">Every project is a real product with real users: league-mates, friends and sports fans. None of them is a first draft. Each one links to the live app and to its source code.</p>
+      <h2>Start with these five.</h2>
+      <p class="sub">The projects I'd show first: a league front office, a research paper, a self-writing newspaper and two nightly NBA pipelines. Let it play or click through. Everything else is further down.</p>
     </div>
 
-    <!-- Flagship -->
-    <article class="feature reveal" style="--c:var(--gold)">
-      <div class="feature-body">
-        <span class="badge">Flagship</span>
-        <h3>🏀 SBC Cap Sheets</h3>
-        <div class="tagline">A front office in a browser for a fantasy basketball league.</div>
-        <p>I founded the SBC in 2020 and still run it as commissioner: a 30-team league that plays by real NBA rules, including salary caps, Bird rights, exceptions, apron restrictions, protected picks and free-agent bidding. This app is its front office. Managers check cap sheets, build trades that are validated against CBA-style rules, follow live matchups and dig through years of history.</p>
-        <div class="sbc-proof"><span>30 team managers</span><span>Since 2020</span><span>47 automated tests</span><span>~10 alumni now in NBA analytics &amp; basketball ops</span></div>
-        <div class="cta" style="margin-top:26px">
-          <a class="btn btn-primary" href="https://sbc-cap-sheets.streamlit.app/" target="_blank" rel="noopener">Launch app ↗</a>
-          <a class="btn btn-ghost" href="https://github.com/McCadeP8/Portfolio/tree/main/SBC_Streamlit" target="_blank" rel="noopener">View source</a>
-        </div>
+    <div class="spot reveal" id="spot" aria-roledescription="carousel" aria-label="Featured projects">
+      <div class="spot-stage">
+
+        <article class="spot-slide on" id="s1" role="tabpanel" aria-labelledby="t1" style="--c:var(--gold)">
+          <a class="spot-media" href="https://sbc-cap-sheets.streamlit.app/" target="_blank" rel="noopener" aria-label="Open SBC Cap Sheets"><img src="shots/sbc.jpg" alt="SBC League Office app home page with matchup scores and standings"></a>
+          <div class="spot-body">
+            <span class="badge">Flagship</span>
+            <h3>🏀 SBC Cap Sheets</h3>
+            <div class="tagline">A front office in a browser for a fantasy basketball league.</div>
+            <p>I founded the SBC in 2020 and still run it: a 30-team league that plays by real NBA rules, including salary caps, Bird rights, exceptions, aprons and protected picks. Managers check cap sheets, build trades validated against CBA-style rules, follow live matchups and dig through years of history.</p>
+            <div class="sbc-proof"><span>30 team managers</span><span>Since 2020</span><span>47 automated tests</span><span>~10 alumni now in NBA analytics &amp; basketball ops</span></div>
+            <div class="tags"><span class="tag">Python</span><span class="tag">Streamlit</span><span class="tag">Parquet</span><span class="tag">REST APIs</span><span class="tag">GitHub Actions</span></div>
+            <div class="links"><a class="go" href="https://sbc-cap-sheets.streamlit.app/" target="_blank" rel="noopener">Launch app ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/SBC_Streamlit" target="_blank" rel="noopener">Source</a></div>
+          </div>
+        </article>
+
+        <article class="spot-slide" id="s2" role="tabpanel" aria-labelledby="t2" style="--c:var(--teal)" hidden>
+          <a class="spot-media light" href="scouting-lab.html" target="_blank" rel="noopener" aria-label="Open the SBCFBL Scouting Lab report"><img src="scouting-lab.jpg" alt="SBCFBL Scouting Lab report cover"></a>
+          <div class="spot-body">
+            <span class="badge">Research paper</span>
+            <h3>📈 SBCFBL Scouting Lab</h3>
+            <div class="tagline">Putting a number on team chemistry.</div>
+            <p>A Quarto research report on my 30-team fantasy basketball league, built on a tested Python package. It models how each of 13 scoring categories turns into matchup wins, backtests those models on six seasons and 6,777 matchups, and separates every player's portable talent from their chemistry with their current team.</p>
+            <ul class="checks">
+              <li>Logistic win models for every category, plus an overall matchup-win model</li>
+              <li>Every player's fit scored on all 30 teams</li>
+              <li>Archetypes from k-means and Ward hierarchical clustering</li>
+            </ul>
+            <div class="tags"><span class="tag">Python</span><span class="tag">Quarto</span><span class="tag">logistic regression</span><span class="tag">backtesting</span><span class="tag">clustering</span></div>
+            <div class="links"><a class="go" href="scouting-lab.html" target="_blank" rel="noopener">Read the report ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/fantasy_basketball_model" target="_blank" rel="noopener">Source</a></div>
+          </div>
+        </article>
+
+        <article class="spot-slide" id="s3" role="tabpanel" aria-labelledby="t3" style="--c:var(--light)" hidden>
+          <a class="spot-media light" href="pearson-press/latest.pdf" target="_blank" rel="noopener" aria-label="Open the latest Pearson Press edition"><img src="pearson-press/latest-front.jpg" alt="Front page of the latest Pearson Press edition"></a>
+          <div class="spot-body">
+            <span class="badge">Automation &amp; AI</span>
+            <h3>🗞️ Pearson Press</h3>
+            <div class="tagline">A sports newspaper that writes and lays itself out.</div>
+            <p>Every night it collects scores, box scores and standings, writes original game stories and previews with AI (with plain-data fallbacks), lays out a six-page daily or 10–12 page Sunday edition, and renders a print-ready PDF. Publication profiles choose the sports, teams and sections, so anyone can run their own paper.</p>
+            <ul class="checks">
+              <li>NBA, NFL, MLB, NHL and college box scores, standings and polls</li>
+              <li>Charts drawn in code: win probability, lead trackers, shot charts</li>
+              <li>Fantasy pages for my own leagues, including SBC recaps</li>
+            </ul>
+            <div class="tags"><span class="tag">Python</span><span class="tag">LLM writing</span><span class="tag">PDF layout</span><span class="tag">scheduling</span></div>
+            <div class="links"><a class="go" id="pp-latest" href="pearson-press/latest.pdf" target="_blank" rel="noopener">Read the latest edition ↗</a><a class="src" href="https://github.com/McCadeP8/pearson-press" target="_blank" rel="noopener">Source</a></div>
+          </div>
+        </article>
+
+        <article class="spot-slide" id="s4" role="tabpanel" aria-labelledby="t4" style="--c:var(--red)" hidden>
+          <a class="spot-media" href="https://nba-achievements.streamlit.app/" target="_blank" rel="noopener" aria-label="Open NBA Kill Feed"><img src="shots/killfeed.jpg" alt="NBA Kill Feed app with the latest night's achievements and XP leaders"></a>
+          <div class="spot-body">
+            <span class="badge">NBA · nightly</span>
+            <h3>🎮 NBA Kill Feed</h3>
+            <div class="tagline">Every NBA game since 2017, scored like a video game.</div>
+            <p>Replays 11,800 games possession by possession and awards 33 achievements, such as Kill Streak, Headshot and Flawless Victory, each with Bronze to Platinum tiers and the win rates behind them.</p>
+            <ul class="checks">
+              <li>Custom possession parser checked against the final score of every game</li>
+              <li>Ten seasons of ESPN play-by-play as partitioned, compressed Parquet</li>
+              <li>All-time record book and per-player and per-team medal counts</li>
+            </ul>
+            <div class="tags"><span class="tag">event parsing</span><span class="tag">data validation</span><span class="tag">Parquet</span><span class="tag">ESPN API</span></div>
+            <div class="links"><a class="go" href="https://nba-achievements.streamlit.app/" target="_blank" rel="noopener">Launch app ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NBA_Killfeed" target="_blank" rel="noopener">Source</a></div>
+          </div>
+        </article>
+
+        <article class="spot-slide" id="s5" role="tabpanel" aria-labelledby="t5" style="--c:var(--purple)" hidden>
+          <a class="spot-media" href="https://nba-metrics.streamlit.app/" target="_blank" rel="noopener" aria-label="Open NBA State Lab"><img src="shots/statelab.jpg" alt="NBA State Lab app showing a team's rotation chaos index"></a>
+          <div class="spot-body">
+            <span class="badge">NBA · nightly</span>
+            <h3>🧪 NBA State Lab</h3>
+            <div class="tagline">How chaotic is your coach's rotation?</div>
+            <p>Rebuilds who was on the floor for every regulation minute, then scores each coach's rotation consistency against the team's previous 10 games. 100 is league average.</p>
+            <ul class="checks">
+              <li>Weighted by win-probability leverage so garbage time barely counts</li>
+              <li>Injuries, foul trouble and roster moves excused; a league-wide regression removes the rest</li>
+              <li>Infers lineups ESPN leaves out and reports how closely rebuilt minutes match the box score</li>
+            </ul>
+            <div class="tags"><span class="tag">regression</span><span class="tag">feature engineering</span><span class="tag">pandas</span><span class="tag">GitHub Actions</span></div>
+            <div class="links"><a class="go" href="https://nba-metrics.streamlit.app/" target="_blank" rel="noopener">Launch app ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NBA_State_Lab" target="_blank" rel="noopener">Source</a></div>
+          </div>
+        </article>
+
+        <button class="spot-arrow prev" type="button" aria-label="Previous project">‹</button>
+        <button class="spot-arrow next" type="button" aria-label="Next project">›</button>
       </div>
-      <div class="feature-side">
-        <div class="side-title">What's inside</div>
-        <ul class="checks">
-          <li>Trade machine that checks salary matching, hard cap, Stepien rule and exceptions before a deal goes through</li>
-          <li>Cap and tax sheets, contracts, dead money and draft-pick ownership, including swaps and splits</li>
-          <li>Live scoreboard and matchup stats from Fantrax and ESPN, with shot charts and play-by-play</li>
-          <li>Free agency bidding, awards, all-time standings and a team travel map</li>
-          <li>Backend with atomic writes, data-contract validation, unit tests and Discord alerts on a nightly job</li>
-        </ul>
-        <div class="tags" style="margin-top:20px">
-          <span class="tag">Python</span><span class="tag">Streamlit</span><span class="tag">pandas</span><span class="tag">Parquet</span><span class="tag">Altair</span><span class="tag">Folium</span><span class="tag">REST APIs</span><span class="tag">GitHub Actions</span>
-        </div>
+
+      <div class="spot-tabs" role="tablist" aria-label="Choose a featured project">
+        <button role="tab" id="t1" aria-controls="s1" aria-selected="true" style="--c:var(--gold)"><em>01</em><b>SBC Cap Sheets</b><span>League front office</span><i class="bar"><i></i></i></button>
+        <button role="tab" id="t2" aria-controls="s2" aria-selected="false" style="--c:var(--teal)"><em>02</em><b>Scouting Lab</b><span>Research paper</span><i class="bar"><i></i></i></button>
+        <button role="tab" id="t3" aria-controls="s3" aria-selected="false" style="--c:var(--light)"><em>03</em><b>Pearson Press</b><span>Self-writing newspaper</span><i class="bar"><i></i></i></button>
+        <button role="tab" id="t4" aria-controls="s4" aria-selected="false" style="--c:var(--red)"><em>04</em><b>NBA Kill Feed</b><span>Play-by-play pipeline</span><i class="bar"><i></i></i></button>
+        <button role="tab" id="t5" aria-controls="s5" aria-selected="false" style="--c:var(--purple)"><em>05</em><b>NBA State Lab</b><span>Rotation modeling</span><i class="bar"><i></i></i></button>
       </div>
-    </article>
+    </div>
+  </div>
+</section>
 
-    <div class="duo">
-      <article class="duo-card reveal" style="--c:var(--teal)">
-        <a class="duo-media" href="scouting-lab.html" target="_blank" rel="noopener" aria-label="Open the SBCFBL Scouting Lab report"><img src="scouting-lab.jpg" alt="SBCFBL Scouting Lab report"></a>
-        <div class="duo-body">
-          <span class="badge">Research paper</span>
-          <h3>📈 SBCFBL Scouting Lab</h3>
-          <div class="tagline">Putting a number on team chemistry.</div>
-          <p>A Quarto research report on my 30-team fantasy basketball league, built on a tested Python package. It models how each of 13 scoring categories turns into matchup wins, backtests those models season by season on six seasons and 6,777 league matchups, and separates every player's portable talent from their chemistry with their current team.</p>
-          <ul>
-            <li>Logistic win models for every category, plus an overall matchup-win model</li>
-            <li>Chemistry ratings: 5.00 is neutral; above or below means production gained or lost on this roster</li>
-            <li>Every player's fit scored on all 30 teams; archetypes from k-means and Ward hierarchical clustering</li>
-          </ul>
-          <div class="tags"><span class="tag">Python</span><span class="tag">Quarto</span><span class="tag">logistic regression</span><span class="tag">backtesting</span><span class="tag">clustering</span><span class="tag">pytest</span></div>
-          <div class="links"><a class="go" href="scouting-lab.html" target="_blank" rel="noopener">Read the report ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/fantasy_basketball_model" target="_blank" rel="noopener">Source</a></div>
+<section id="more" style="background:var(--panel2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">More projects</div>
+      <h2>The rest of the shelf.</h2>
+      <p class="sub">Seven more live apps, each built for a real league or a real question, plus a way into everything else in the repo.</p>
+    </div>
+    <div class="shelf">
+
+      <article class="mini reveal" style="--c:var(--teal)">
+        <a class="mini-shot" href="https://nhl-metrics.streamlit.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="shots/nhl.jpg" alt="" loading="lazy"></a>
+        <div class="mini-body">
+          <div class="mini-top"><span class="sport">NHL</span><span class="live"><span class="dot"></span>nightly</span></div>
+          <h3>NHL State Lab</h3>
+          <p>Goals and expected goals by game state, rebuilt second by second from official shift charts.</p>
+          <div class="mini-links"><a href="https://nhl-metrics.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/NHL_State_Lab" target="_blank" rel="noopener">Source</a></div>
         </div>
       </article>
-      <article class="duo-card reveal" style="--c:var(--light)">
-        <a class="duo-media" href="pearson-press/latest.pdf" target="_blank" rel="noopener" aria-label="Open the latest Pearson Press edition"><img src="pearson-press/latest-front.jpg" alt="Front page of the latest Pearson Press edition"></a>
-        <div class="duo-body">
-          <span class="badge">Automation &amp; AI</span>
-          <h3>🗞️ Pearson Press</h3>
-          <div class="tagline">A sports newspaper that writes and lays itself out.</div>
-          <p>Every night Pearson Press collects scores, box scores and standings from trusted sources, writes original game stories and previews with AI (with plain-data fallbacks when it can't), lays out a six-page daily or 10–12 page Sunday edition, and renders a print-ready PDF for the duplex printer. Publication profiles choose the sports, teams and sections, so anyone can clone it and run their own paper.</p>
-          <ul>
-            <li>NBA, NFL, MLB, NHL and college box scores, standings, leaders and polls</li>
-            <li>Charts drawn in code: win probability, lead trackers, shot charts, brackets</li>
-            <li>Fantasy pages for my own leagues, including SBC matchup recaps</li>
-          </ul>
-          <div class="tags"><span class="tag">Python</span><span class="tag">LLM writing</span><span class="tag">PDF layout</span><span class="tag">ESPN data</span><span class="tag">scheduling</span></div>
-          <div class="links"><a class="go" id="pp-latest" href="pearson-press/latest.pdf" target="_blank" rel="noopener">Read the latest edition ↗</a><a class="src" href="https://github.com/McCadeP8/pearson-press" target="_blank" rel="noopener">Source</a></div>
+
+      <article class="mini reveal" style="--c:var(--purple)">
+        <a class="mini-shot" href="https://nba-lottery-simulator.streamlit.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="shots/lottery.jpg" alt="" loading="lazy"></a>
+        <div class="mini-body">
+          <div class="mini-top"><span class="sport">NBA</span></div>
+          <h3>Draft Lottery Simulator</h3>
+          <p>Pull the ping-pong balls yourself, with live standings, pick protections and swap rights.</p>
+          <div class="mini-links"><a href="https://nba-lottery-simulator.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/NBA_Draft_Lottery" target="_blank" rel="noopener">Source</a></div>
         </div>
       </article>
-    </div>
 
-    <div class="filters" role="group" aria-label="Filter projects">
-      <button class="chip-btn" aria-pressed="true" data-f="all">All</button>
-      <button class="chip-btn" aria-pressed="false" data-f="nba">NBA</button>
-      <button class="chip-btn" aria-pressed="false" data-f="nhl">NHL</button>
-      <button class="chip-btn" aria-pressed="false" data-f="football">Football</button>
-      <button class="chip-btn" aria-pressed="false" data-f="ncaa">College</button>
-      <button class="chip-btn" aria-pressed="false" data-f="fantasy">Fantasy leagues</button>
-      <button class="chip-btn" aria-pressed="false" data-f="modeling">Modeling &amp; simulation</button>
-      <button class="chip-btn" aria-pressed="false" data-f="pipeline">Nightly pipelines</button>
-    </div>
-
-    <div class="grid" id="grid">
-
-      <article class="card reveal" data-tags="nba modeling pipeline" style="--c:var(--red)">
-        <div class="card-top"><span class="icon">🎮</span><span class="sport">NBA</span></div>
-        <h3>NBA Kill Feed <span class="live"><span class="dot"></span>nightly</span></h3>
-        <div class="pitch">Every NBA game since 2017, scored like a video game.</div>
-        <p class="desc">Replays 11,800 games possession by possession and awards 33 achievements, such as Kill Streak, Headshot and Flawless Victory, each with Bronze to Platinum tiers and the win rates behind them.</p>
-        <ul>
-          <li>Custom possession parser checked against the final score of every game</li>
-          <li>Ten seasons of ESPN play-by-play stored as partitioned, compressed Parquet</li>
-          <li>All-time record book and per-player and per-team medal counts</li>
-        </ul>
-        <div class="tags"><span class="tag">event parsing</span><span class="tag">data validation</span><span class="tag">Parquet</span><span class="tag">ESPN API</span></div>
-        <div class="links"><a class="go" href="https://nba-achievements.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NBA_Killfeed" target="_blank" rel="noopener">Source</a></div>
+      <article class="mini reveal" style="--c:var(--orange)">
+        <a class="mini-shot" href="https://nfl-schedule.streamlit.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="shots/nfl.jpg" alt="" loading="lazy"></a>
+        <div class="mini-body">
+          <div class="mini-top"><span class="sport">NFL</span></div>
+          <h3>NFL Schedule Hub</h3>
+          <p>The whole season mapped and measured: travel miles, rest, strength of schedule, animated maps.</p>
+          <div class="mini-links"><a href="https://nfl-schedule.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/NFL_Schedule_Hub" target="_blank" rel="noopener">Source</a></div>
+        </div>
       </article>
 
-      <article class="card reveal" data-tags="nba modeling pipeline" style="--c:var(--light)">
-        <div class="card-top"><span class="icon">🧪</span><span class="sport">NBA</span></div>
-        <h3>NBA State Lab <span class="live"><span class="dot"></span>nightly</span></h3>
-        <div class="pitch">How chaotic is your coach's rotation?</div>
-        <p class="desc">Rebuilds who was on the floor for every regulation minute, then scores each coach's rotation consistency against the team's previous 10 games. 100 is league average.</p>
-        <ul>
-          <li>Weighted by win-probability leverage so garbage time barely counts</li>
-          <li>Injuries, foul trouble and roster moves excused; a league-wide regression removes the rest</li>
-          <li>Infers lineups ESPN leaves out and reports how closely rebuilt minutes match the box score</li>
-        </ul>
-        <div class="tags"><span class="tag">regression</span><span class="tag">feature engineering</span><span class="tag">pandas</span><span class="tag">GitHub Actions</span></div>
-        <div class="links"><a class="go" href="https://nba-metrics.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NBA_State_Lab" target="_blank" rel="noopener">Source</a></div>
+      <article class="mini reveal" style="--c:var(--gold)">
+        <a class="mini-shot" href="https://ncaa-nfl-cross.streamlit.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="shots/ncfl.jpg" alt="" loading="lazy"></a>
+        <div class="mini-body">
+          <div class="mini-top"><span class="sport">Fantasy</span><span class="live"><span class="dot"></span>nightly</span></div>
+          <h3>NCAA/NFL Crossover</h3>
+          <p>League headquarters for a fantasy league that rosters both college and NFL players.</p>
+          <div class="mini-links"><a href="https://ncaa-nfl-cross.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/NCFL" target="_blank" rel="noopener">Source</a></div>
+        </div>
       </article>
 
-      <article class="card reveal" data-tags="nhl modeling pipeline" style="--c:var(--teal)">
-        <div class="card-top"><span class="icon">🏒</span><span class="sport">NHL</span></div>
-        <h3>NHL State Lab <span class="live"><span class="dot"></span>nightly</span></h3>
-        <div class="pitch">Goals and expected goals by game state, second by second.</div>
-        <p class="desc">Rebuilds who was on the ice for every second of every game from official shift charts, labels each event with the score before it happened, and breaks down performance by manpower and score.</p>
-        <ul>
-          <li>One-second on-ice states from NHL shift and play-by-play APIs</li>
-          <li>MoneyPuck shot-level xG joined in; configurable goal attribution</li>
-          <li>Score-flow transition view; incremental, resumable ingestion</li>
-        </ul>
-        <div class="tags"><span class="tag">xG</span><span class="tag">time-series</span><span class="tag">NHL API</span><span class="tag">ETL</span></div>
-        <div class="links"><a class="go" href="https://nhl-metrics.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NHL_State_Lab" target="_blank" rel="noopener">Source</a></div>
+      <article class="mini reveal" style="--c:var(--red)">
+        <a class="mini-shot" href="https://smack-talkers.streamlit.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="shots/smack.jpg" alt="" loading="lazy"></a>
+        <div class="mini-body">
+          <div class="mini-top"><span class="sport">Fantasy</span><span class="live"><span class="dot"></span>nightly</span></div>
+          <h3>Smack Talkers League Lab</h3>
+          <p>Who drafted well, who left points on the bench, and who just got lucky with the schedule.</p>
+          <div class="mini-links"><a href="https://smack-talkers.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/Smack_Talkers_DP" target="_blank" rel="noopener">Source</a></div>
+        </div>
       </article>
 
-      <article class="card reveal" data-tags="nba modeling" style="--c:var(--purple)">
-        <div class="card-top"><span class="icon">🎰</span><span class="sport">NBA</span></div>
-        <h3>NBA Draft Lottery Simulator</h3>
-        <div class="pitch">Pull the ping-pong balls yourself.</div>
-        <p class="desc">An interactive lottery draw built from live ESPN standings. Pull one ball at a time or auto-draw, and watch pick protections and swap rights settle the final order of all 30 picks.</p>
-        <ul>
-          <li>Standings pulled live, with lottery odds weighted by seed</li>
-          <li>Models real pick protections and multi-team swap chains</li>
-          <li>Custom, game-show style interface built on Streamlit</li>
-        </ul>
-        <div class="tags"><span class="tag">probability</span><span class="tag">simulation</span><span class="tag">state management</span><span class="tag">UI design</span></div>
-        <div class="links"><a class="go" href="https://nba-lottery-simulator.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NBA_Draft_Lottery" target="_blank" rel="noopener">Source</a></div>
+      <article class="mini reveal" style="--c:var(--purple)">
+        <a class="mini-shot" href="https://vampire-league.streamlit.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="shots/vampire.jpg" alt="" loading="lazy"></a>
+        <div class="mini-body">
+          <div class="mini-top"><span class="sport">Fantasy</span></div>
+          <h3>The Vampire Hunt</h3>
+          <p>A themed league site with live Fantrax scoring that refreshes every minute on Sundays.</p>
+          <div class="mini-links"><a href="https://vampire-league.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/The_Vampire_Hunt" target="_blank" rel="noopener">Source</a></div>
+        </div>
       </article>
 
-      <article class="card reveal" data-tags="football" style="--c:var(--orange)">
-        <div class="card-top"><span class="icon">🗓️</span><span class="sport">NFL</span></div>
-        <h3>NFL Schedule Hub</h3>
-        <div class="pitch">The whole NFL season, mapped and measured.</div>
-        <p class="desc">A preseason companion for the 2025 and 2026 schedules: league grids, primetime slates, team deep dives, strength of schedule and animated travel maps that include the international games.</p>
-        <ul>
-          <li>Haversine travel miles and time-zone shifts for every team</li>
-          <li>Strength, continuity and fantasy heatmaps per team</li>
-          <li>Animated arc maps in pydeck with per-team branding</li>
-        </ul>
-        <div class="tags"><span class="tag">geospatial</span><span class="tag">pydeck</span><span class="tag">data viz</span><span class="tag">pandas</span></div>
-        <div class="links"><a class="go" href="https://nfl-schedule.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NFL_Schedule_Hub" target="_blank" rel="noopener">Source</a></div>
+      <article class="mini reveal" style="--c:var(--orange)">
+        <a class="mini-shot" href="https://kirk-march-madness.streamlit.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="shots/mm.jpg" alt="" loading="lazy"></a>
+        <div class="mini-body">
+          <div class="mini-top"><span class="sport">NCAA</span></div>
+          <h3>March Madness Pool Analyzer</h3>
+          <p>Monte Carlo simulation of every bracket in a pool: who's still alive and who to root for.</p>
+          <div class="mini-links"><a href="https://kirk-march-madness.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/Kirk_March_Madness" target="_blank" rel="noopener">Source</a></div>
+        </div>
       </article>
 
-      <article class="card reveal" data-tags="football ncaa fantasy pipeline" style="--c:var(--gold)">
-        <div class="card-top"><span class="icon">🏈</span><span class="sport">Fantasy Football</span></div>
-        <h3>NCAA/NFL Crossover <span class="live"><span class="dot"></span>nightly</span></h3>
-        <div class="pitch">A fantasy football league where college and pro collide.</div>
-        <p class="desc">League headquarters for a multi-division fantasy football league that rosters both NFL and college players: standings, schedules, rosters, drafts, weekly projections and league history.</p>
-        <ul>
-          <li>Rosters and projections pulled from the Sleeper API</li>
-          <li>Scores updated nightly by a scheduled GitHub Action</li>
-          <li>Team pages with schedule, roster and history views</li>
-        </ul>
-        <div class="tags"><span class="tag">Sleeper API</span><span class="tag">Altair</span><span class="tag">automation</span><span class="tag">product design</span></div>
-        <div class="links"><a class="go" href="https://ncaa-nfl-cross.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NCFL" target="_blank" rel="noopener">Source</a></div>
-      </article>
-
-      <article class="card reveal" data-tags="football fantasy modeling pipeline" style="--c:var(--red)">
-        <div class="card-top"><span class="icon">📣</span><span class="sport">Fantasy Football</span></div>
-        <h3>Smack Talkers League Lab <span class="live"><span class="dot"></span>nightly</span></h3>
-        <div class="pitch">Settle every league argument with data.</div>
-        <p class="desc">League history and draft analytics built from Yahoo lineups, six seasons of draft exports and ESPN rankings. It shows who drafted well, who left points on the bench, and who got lucky.</p>
-        <ul>
-          <li>Optimal-lineup and all-play records strip out schedule luck</li>
-          <li>Draft value against the ESPN market and draft-retention metrics</li>
-          <li>Rankings extracted from PDFs; owners matched across years of team renames</li>
-        </ul>
-        <div class="tags"><span class="tag">optimization</span><span class="tag">entity resolution</span><span class="tag">PDF extraction</span><span class="tag">Yahoo API</span></div>
-        <div class="links"><a class="go" href="https://smack-talkers.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/Smack_Talkers_DP" target="_blank" rel="noopener">Source</a></div>
-      </article>
-
-      <article class="card reveal" data-tags="football fantasy" style="--c:var(--purple)">
-        <div class="card-top"><span class="icon">🧛</span><span class="sport">Fantasy Football</span></div>
-        <h3>The Vampire Hunt</h3>
-        <div class="pitch">A themed home for a fantasy football league.</div>
-        <p class="desc">An atmospheric league site with live Fantrax data: rosters, team totals and official weekly player scores. Scores refresh every minute during games, with no login needed.</p>
-        <ul>
-          <li>Live scoreboard pulled from Fantrax's public endpoints</li>
-          <li>Custom theme and storytelling layered on top of the stats</li>
-          <li>Built to be read on a phone on Sunday afternoon</li>
-        </ul>
-        <div class="tags"><span class="tag">live data</span><span class="tag">Fantrax</span><span class="tag">caching</span><span class="tag">UX</span></div>
-        <div class="links"><a class="go" href="https://vampire-league.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/The_Vampire_Hunt" target="_blank" rel="noopener">Source</a></div>
-      </article>
-
-      <article class="card reveal" data-tags="ncaa modeling" style="--c:var(--orange)">
-        <div class="card-top"><span class="icon">🏆</span><span class="sport">NCAA</span></div>
-        <h3>March Madness Pool Analyzer</h3>
-        <div class="pitch">Who's still alive in the bracket pool?</div>
-        <p class="desc">Monte Carlo simulation of the rest of the tournament for every bracket in a pool. It shows each entry's chance to win, which games matter most, and who to cheer for tonight.</p>
-        <ul>
-          <li>1,000 tournament simulations from team projections</li>
-          <li>Risk score for each bracket and a per-game rooting guide</li>
-          <li>Finish-position distributions that update as results come in</li>
-        </ul>
-        <div class="tags"><span class="tag">Monte Carlo</span><span class="tag">expected value</span><span class="tag">simulation</span><span class="tag">pandas</span></div>
-        <div class="links"><a class="go" href="https://kirk-march-madness.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/Kirk_March_Madness" target="_blank" rel="noopener">Source</a></div>
-      </article>
+      <a class="mini mini-more reveal" href="https://github.com/McCadeP8/Portfolio" target="_blank" rel="noopener">
+        <span class="mm-icon">⌥</span>
+        <b>Everything else</b>
+        <span>R projects, early models, experiments and the rough drafts behind all of the above, in one repo.</span>
+        <em>Browse the repo ↗</em>
+      </a>
 
     </div>
     <p class="note">💤 Apps on Streamlit Community Cloud go to sleep when nobody is using them. If one shows a "wake up" button, click it and give it about 30 seconds.</p>
   </div>
 </section>
 
-<section id="adhoc" style="border-top:1px solid var(--line)">
+<section id="adhoc">
   <div class="wrap">
     <div class="section-head reveal">
       <div class="kicker">Ad-hoc analysis</div>
       <h2>Quick answers to the question of the night.</h2>
-      <p class="sub">One-off pieces built in an evening for social media: a question comes up during a game or a playoff race, and the answer goes out as an animated chart. Each one is a snapshot of a moment, so these stay frozen as they were published.</p>
+      <p class="sub">One-off pieces built in an evening: a question comes up during a game or a playoff race, and the answer goes out as an animated chart or a short notebook. Each is a snapshot of its moment.</p>
     </div>
     <div class="adhoc">
       <article class="clip reveal" style="--c:#4E008E">
@@ -584,6 +639,14 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
           <div class="tags"><span class="tag">Python</span><span class="tag">matplotlib animation</span><span class="tag">live standings</span><span class="tag">tiebreakers</span></div>
         </div>
       </article>
+    </div>
+
+    <h3 class="sub-h reveal" id="notebooks">R notebooks &amp; visual essays</h3>
+    <div class="nb-grid">
+      <a class="nb reveal" href="Voronoi_Example.html"><em>NBA · k-means · Voronoi</em><b>Who Owns Every Inch of the Floor?</b><span>219,527 shots clustered into zones, then mapped by efficiency, top scorers, teams and points above expected</span></a>
+      <a class="nb reveal" href="Octopus.html"><em>NBA · league design · simulation</em><b>What If Every Win Wasn't Worth the Same?</b><span>The whole 2024-25 season re-scored under the eight-leg Octopus format: standings, stakes and elimination dates</span></a>
+      <a class="nb reveal" href="NBA_Birthday_Analysis.html"><em>NBA · web scraping</em><b>The Best Birthdays in Basketball</b><span>Every player's birthday scraped to find the strongest five-day lineups, and a look at the relative age effect</span></a>
+      <a class="nb reveal" href="Venn_Diagrams.html"><em>Visualization · geometry</em><b>Venn Diagrams That Don't Lie</b><span>Area-accurate Venn diagrams solved numerically, applied to Utah hockey, the Jazz frontcourt and Tiger vs. Phil</span></a>
     </div>
   </div>
 </section>
@@ -645,17 +708,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       </div>
     </div>
 
-    <div class="section-head reveal" id="notebooks" style="margin:72px 0 24px">
-      <div class="kicker">Notebooks</div>
-      <h2 style="font-size:34px">R notebooks &amp; visual essays</h2>
-      <p class="sub">Shorter analyses in R Markdown, each a self-contained story: a question, a method, the charts, and what it means for a decision.</p>
-    </div>
-    <div class="nb-grid">
-      <a class="nb reveal" href="Voronoi_Example.html"><em>NBA · k-means · Voronoi</em><b>Who Owns Every Inch of the Floor?</b><span>219,527 shots clustered into zones, then mapped by efficiency, top scorers, teams and points above expected</span></a>
-      <a class="nb reveal" href="Octopus.html"><em>NBA · league design · simulation</em><b>What If Every Win Wasn't Worth the Same?</b><span>The whole 2024-25 season re-scored under the eight-leg Octopus format: standings, stakes and elimination dates</span></a>
-      <a class="nb reveal" href="NBA_Birthday_Analysis.html"><em>NBA · web scraping</em><b>The Best Birthdays in Basketball</b><span>Every player's birthday scraped to find the strongest five-day lineups, and a look at the relative age effect</span></a>
-      <a class="nb reveal" href="Venn_Diagrams.html"><em>Visualization · geometry</em><b>Venn Diagrams That Don't Lie</b><span>Area-accurate Venn diagrams solved numerically, applied to Utah hockey, the Jazz frontcourt and Tiger vs. Phil</span></a>
-    </div>
   </div>
 </section>
 
@@ -782,17 +834,46 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <script>
 document.getElementById('yr').textContent = new Date().getFullYear();
 
-// Project filters
-const btns = document.querySelectorAll('.chip-btn');
-const cards = document.querySelectorAll('#grid .card');
-btns.forEach(b => b.addEventListener('click', () => {
-  btns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-  const f = b.dataset.f;
-  cards.forEach(c => c.classList.toggle('hide', f !== 'all' && !c.dataset.tags.split(' ').includes(f)));
-}));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Spotlight carousel: auto-advances every 8s (the tab's progress bar drives it),
+// pauses on hover/focus or when scrolled away, and stops for good once someone clicks.
+(() => {
+  const spot = document.getElementById('spot'); if (!spot) return;
+  const slides = [...spot.querySelectorAll('.spot-slide')];
+  const tabs = [...spot.querySelectorAll('[role="tab"]')];
+  let i = 0;
+  const go = (n, user) => {
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s, k) => { s.hidden = k !== i; s.classList.toggle('on', k === i); });
+    tabs.forEach((t, k) => t.setAttribute('aria-selected', k === i ? 'true' : 'false'));
+    if (user) spot.classList.remove('auto');
+    elapsed = 0;
+  };
+  let elapsed = 0;
+  tabs.forEach((t, k) => t.addEventListener('click', () => go(k, true)));
+  spot.querySelector('.prev').addEventListener('click', () => go(i - 1, true));
+  spot.querySelector('.next').addEventListener('click', () => go(i + 1, true));
+  spot.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { go(i + 1, true); tabs[i].focus(); }
+    if (e.key === 'ArrowLeft') { go(i - 1, true); tabs[i].focus(); }
+  });
+  if (reduce || matchMedia('(max-width: 960px)').matches) return;
+  spot.classList.add('auto');
+  const timer = setInterval(() => {
+    if (!spot.classList.contains('auto')) return clearInterval(timer);
+    if (spot.classList.contains('paused') || document.hidden) return;
+    if ((elapsed += 100) >= 8000) go(i + 1);
+  }, 100);
+  const pause = on => spot.classList.toggle('paused', on);
+  let hover = false, seen = true;
+  spot.addEventListener('mouseenter', () => { hover = true; pause(true); });
+  spot.addEventListener('mouseleave', () => { hover = false; pause(!seen); });
+  if ('IntersectionObserver' in window)
+    new IntersectionObserver(([en]) => { seen = en.isIntersecting; pause(hover || !seen); }, { threshold: .35 }).observe(spot);
+})();
 
 // Reveal on scroll + count-up
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = (n, k) => k ? (n / 1000).toFixed(1) + 'k' : Math.round(n).toLocaleString();
 const countUp = el => {
   const target = +el.dataset.count, k = el.dataset.fmt === 'k', t0 = performance.now(), dur = 1200;
