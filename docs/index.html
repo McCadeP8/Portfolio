@@ -253,6 +253,19 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .duo-body li::before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:2px;background:var(--c,var(--border))}
 .duo-body .links{margin-top:auto}
 
+/* ad-hoc analysis */
+.adhoc{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.adhoc{grid-template-columns:1fr}}
+.clip{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.clip::before{content:"";height:3px;background:var(--c,var(--border))}
+.clip video{width:100%;aspect-ratio:16/9;display:block;background:#000;border-bottom:1px solid var(--line)}
+.clip-body{padding:22px 24px 22px;display:flex;flex-direction:column;flex:1}
+.clip-body .card-top{margin-bottom:6px}
+.clip-body h3{font-size:26px;font-weight:800;line-height:1.1;margin-bottom:4px}
+.clip-body .pitch{color:var(--light);font-weight:600;margin-bottom:10px;font-size:17px}
+.clip-body p{color:#B8C4D2;font-size:16.5px;margin-bottom:14px}
+.clip-body .when{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+
 /* contact reasons */
 .reasons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 auto 28px}
 .reasons span{background:rgba(62,146,204,.10);border:1px solid rgba(62,146,204,.35);color:var(--lighter);font-weight:600;font-size:16px;padding:6px 14px;border-radius:999px}
@@ -271,6 +284,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <a href="#top" class="brand"><span class="brand-mark">P8</span>McCade Pearson</a>
     <div class="nav-links">
       <a href="#work">Work</a>
+      <a href="#adhoc">Ad-hoc</a>
       <a href="#approach">Approach</a>
       <a href="#skills">Skills</a>
       <a href="#writing">Writing</a>
@@ -533,6 +547,44 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
     </div>
     <p class="note">💤 Apps on Streamlit Community Cloud go to sleep when nobody is using them. If one shows a "wake up" button, click it and give it about 30 seconds.</p>
+  </div>
+</section>
+
+<section id="adhoc" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Ad-hoc analysis</div>
+      <h2>Quick answers to the question of the night.</h2>
+      <p class="sub">One-off pieces built in an evening for social media: a question comes up during a game or a playoff race, and the answer goes out as an animated chart. Each one is a snapshot of a moment, so these stay frozen as they were published.</p>
+    </div>
+    <div class="adhoc">
+      <article class="clip reveal" style="--c:#4E008E">
+        <video controls muted playsinline preload="metadata" poster="adhoc/jazz_rolling_3p.png">
+          <source src="adhoc/jazz_rolling_3p.mp4" type="video/mp4">
+        </video>
+        <div class="clip-body">
+          <div class="card-top"><span class="sport" style="color:#9F7FD1">NBA · Jazz</span></div>
+          <h3>Jazz 3-Point Shooting, Live</h3>
+          <div class="pitch">Hot streak or cold streak? Every Jazz three, replayed.</div>
+          <p>Replays every Jazz three of the season shot by shot. Each line is a rolling 3P% over the last 100 attempts: the Jazz, their opponents, and the other 29 teams (each team's own last 100, not the last 2,900 league-wide). A side table shows who took the 100 threes in the window, and the gap is converted into points per 100 attempts.</p>
+          <div class="when">2026-27 · 21 games · 807 Jazz 3PA · through Nov 29</div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">matplotlib animation</span><span class="tag">rolling windows</span><span class="tag">ESPN play-by-play</span></div>
+        </div>
+      </article>
+      <article class="clip reveal" style="--c:#B30838">
+        <video controls muted playsinline preload="metadata" poster="adhoc/rsl_west_race.png">
+          <source src="adhoc/rsl_west_race.mp4" type="video/mp4">
+        </video>
+        <div class="clip-body">
+          <div class="card-top"><span class="sport" style="color:#F0607E">MLS · Real Salt Lake</span></div>
+          <h3>RSL's Path to the Playoffs</h3>
+          <div class="pitch">Decision Day, minute by minute.</div>
+          <p>The Western Conference race told in two parts: the full season in points per match, then all seven West-vs-West Decision Day kickoffs stacked on a single clock. Every goal reshuffles the live table, with season goal difference as the tiebreaker, until RSL finishes ninth and takes the last play-in spot.</p>
+          <div class="when">2026 MLS regular season · Decision Day</div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">matplotlib animation</span><span class="tag">live standings</span><span class="tag">tiebreakers</span></div>
+        </div>
+      </article>
+    </div>
   </div>
 </section>
 
