@@ -266,19 +266,22 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .duo-body .links{margin-top:auto}
 
 /* ad-hoc analysis */
-.adhoc{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:900px){.adhoc{grid-template-columns:1fr}}
-.clip{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.adhoc{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:1100px){.adhoc{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.adhoc{grid-template-columns:1fr}}
+.clip{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.clip:hover{border-color:var(--c,var(--border));box-shadow:0 18px 40px -20px rgba(62,146,204,.45)}
 .clip::before{content:"";height:3px;background:var(--c,var(--border))}
 .clip video,.clip .still img{width:100%;aspect-ratio:16/9;display:block;background:#000;border-bottom:1px solid var(--line)}
 .clip .still img{object-fit:cover;transition:opacity .2s}
 .clip .still:hover img{opacity:.88}
-.clip-body{padding:22px 24px 22px;display:flex;flex-direction:column;flex:1}
-.clip-body .card-top{margin-bottom:6px}
-.clip-body h3{font-size:26px;font-weight:800;line-height:1.1;margin-bottom:4px}
-.clip-body .pitch{color:var(--light);font-weight:600;margin-bottom:10px;font-size:17px}
-.clip-body p{color:#B8C4D2;font-size:16.5px;margin-bottom:14px}
-.clip-body .when{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.clip-body{padding:14px 18px 16px;display:flex;flex-direction:column;flex:1}
+.clip-body .card-top{margin-bottom:8px}
+.clip-body .sport{font-size:12px;padding:1px 8px;white-space:normal}
+.clip-body h3{font-size:20px;font-weight:800;line-height:1.15;margin-bottom:4px}
+.clip-body .pitch{color:var(--light);font-weight:600;margin-bottom:6px;font-size:15.5px;line-height:1.35}
+.clip-body p{color:#B8C4D2;font-size:15px;line-height:1.45;margin-bottom:10px}
+.clip-body .when{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:auto}
 
 /* spotlight carousel */
 .spot{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
@@ -426,17 +429,17 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="section-head reveal">
       <div class="kicker">Selected work</div>
       <h2>Start with these five.</h2>
-      <p class="sub">The projects I'd show first: a league front office, a research paper, a self-writing newspaper and two nightly NBA pipelines. Let it play or click through. Everything else is further down.</p>
+      <p class="sub">The projects I'd show first: a league front office, a research paper, a self-writing newspaper, a second-by-second NHL model and the whole NFL season on a map. Let it play or click through. Everything else is further down.</p>
     </div>
 
     <div class="spot reveal" id="spot" aria-roledescription="carousel" aria-label="Featured projects">
       <div class="spot-stage">
 
         <article class="spot-slide on" id="s1" role="tabpanel" aria-labelledby="t1" style="--c:var(--gold)">
-          <a class="spot-media" href="https://sbc-cap-sheets.streamlit.app/" target="_blank" rel="noopener" aria-label="Open SBC Cap Sheets"><img src="shots/sbc.jpg" alt="SBC League Office app home page with matchup scores and standings"></a>
+          <a class="spot-media" href="https://sbc-cap-sheets.streamlit.app/" target="_blank" rel="noopener" aria-label="Open SBCFBL Cap Sheets"><img src="shots/sbc.jpg" alt="SBC League Office app home page with matchup scores and standings"></a>
           <div class="spot-body">
             <span class="badge">Flagship</span>
-            <h3>🏀 SBC Cap Sheets</h3>
+            <h3>🏀 SBCFBL Cap Sheets</h3>
             <div class="tagline">A front office in a browser for a fantasy basketball league.</div>
             <p>I founded the SBC in 2020 and still run it: a 30-team league that plays by real NBA rules, including salary caps, Bird rights, exceptions, aprons and protected picks. Managers check cap sheets, build trades validated against CBA-style rules, follow live matchups and dig through years of history.</p>
             <div class="sbc-proof"><span>30 team managers</span><span>Since 2020</span><span>47 automated tests</span><span>~10 alumni now in NBA analytics &amp; basketball ops</span></div>
@@ -480,36 +483,36 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </article>
 
         <article class="spot-slide" id="s4" role="tabpanel" aria-labelledby="t4" style="--c:var(--red)" hidden>
-          <a class="spot-media" href="https://nba-achievements.streamlit.app/" target="_blank" rel="noopener" aria-label="Open NBA Kill Feed"><img src="shots/killfeed.jpg" alt="NBA Kill Feed app with the latest night's achievements and XP leaders"></a>
+          <a class="spot-media" href="https://nhl-metrics.streamlit.app/" target="_blank" rel="noopener" aria-label="Open NHL State Lab"><img src="shots/nhl.jpg" alt="NHL State Lab app showing lineup balance and expected goals by game state"></a>
           <div class="spot-body">
-            <span class="badge">NBA · nightly</span>
-            <h3>🎮 NBA Kill Feed</h3>
-            <div class="tagline">Every NBA game since 2017, scored like a video game.</div>
-            <p>Replays 11,800 games possession by possession and awards 33 achievements, such as Kill Streak, Headshot and Flawless Victory, each with Bronze to Platinum tiers and the win rates behind them.</p>
+            <span class="badge">NHL · nightly</span>
+            <h3>🏒 NHL State Lab</h3>
+            <div class="tagline">Goals and expected goals by game state, second by second.</div>
+            <p>Rebuilds who was on the ice for every second of every game from official shift charts, labels each event with the score before it happened, and breaks down performance by manpower and score.</p>
             <ul class="checks">
-              <li>Custom possession parser checked against the final score of every game</li>
-              <li>Ten seasons of ESPN play-by-play as partitioned, compressed Parquet</li>
-              <li>All-time record book and per-player and per-team medal counts</li>
+              <li>One-second on-ice states from NHL shift and play-by-play APIs</li>
+              <li>MoneyPuck shot-level xG joined in; configurable goal attribution</li>
+              <li>Score-flow transition view; incremental, resumable ingestion</li>
             </ul>
-            <div class="tags"><span class="tag">event parsing</span><span class="tag">data validation</span><span class="tag">Parquet</span><span class="tag">ESPN API</span></div>
-            <div class="links"><a class="go" href="https://nba-achievements.streamlit.app/" target="_blank" rel="noopener">Launch app ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NBA_Killfeed" target="_blank" rel="noopener">Source</a></div>
+            <div class="tags"><span class="tag">xG</span><span class="tag">time-series</span><span class="tag">NHL API</span><span class="tag">ETL</span></div>
+            <div class="links"><a class="go" href="https://nhl-metrics.streamlit.app/" target="_blank" rel="noopener">Launch app ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NHL_State_Lab" target="_blank" rel="noopener">Source</a></div>
           </div>
         </article>
 
-        <article class="spot-slide" id="s5" role="tabpanel" aria-labelledby="t5" style="--c:var(--purple)" hidden>
-          <a class="spot-media" href="https://nba-metrics.streamlit.app/" target="_blank" rel="noopener" aria-label="Open NBA State Lab"><img src="shots/statelab.jpg" alt="NBA State Lab app showing a team's rotation chaos index"></a>
+        <article class="spot-slide" id="s5" role="tabpanel" aria-labelledby="t5" style="--c:var(--orange)" hidden>
+          <a class="spot-media" href="https://nfl-schedule.streamlit.app/" target="_blank" rel="noopener" aria-label="Open NFL Schedule Hub"><img src="shots/nfl.jpg" alt="NFL Schedule Hub app showing the 2026 league schedule grid"></a>
           <div class="spot-body">
-            <span class="badge">NBA · nightly</span>
-            <h3>🧪 NBA State Lab</h3>
-            <div class="tagline">How chaotic is your coach's rotation?</div>
-            <p>Rebuilds who was on the floor for every regulation minute, then scores each coach's rotation consistency against the team's previous 10 games. 100 is league average.</p>
+            <span class="badge">NFL</span>
+            <h3>🗓️ NFL Schedule Hub</h3>
+            <div class="tagline">The whole NFL season, mapped and measured.</div>
+            <p>A preseason companion for the 2025 and 2026 schedules: league grids, primetime slates, team deep dives, strength of schedule and animated travel maps that include the international games.</p>
             <ul class="checks">
-              <li>Weighted by win-probability leverage so garbage time barely counts</li>
-              <li>Injuries, foul trouble and roster moves excused; a league-wide regression removes the rest</li>
-              <li>Infers lineups ESPN leaves out and reports how closely rebuilt minutes match the box score</li>
+              <li>Haversine travel miles and time-zone shifts for every team</li>
+              <li>Strength, continuity and fantasy heatmaps per team</li>
+              <li>Animated arc maps in pydeck with per-team branding</li>
             </ul>
-            <div class="tags"><span class="tag">regression</span><span class="tag">feature engineering</span><span class="tag">pandas</span><span class="tag">GitHub Actions</span></div>
-            <div class="links"><a class="go" href="https://nba-metrics.streamlit.app/" target="_blank" rel="noopener">Launch app ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NBA_State_Lab" target="_blank" rel="noopener">Source</a></div>
+            <div class="tags"><span class="tag">geospatial</span><span class="tag">pydeck</span><span class="tag">data viz</span><span class="tag">pandas</span></div>
+            <div class="links"><a class="go" href="https://nfl-schedule.streamlit.app/" target="_blank" rel="noopener">Launch app ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NFL_Schedule_Hub" target="_blank" rel="noopener">Source</a></div>
           </div>
         </article>
 
@@ -518,11 +521,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       </div>
 
       <div class="spot-tabs" role="tablist" aria-label="Choose a featured project">
-        <button role="tab" id="t1" aria-controls="s1" aria-selected="true" style="--c:var(--gold)"><em>01</em><b>SBC Cap Sheets</b><span>League front office</span><i class="bar"><i></i></i></button>
+        <button role="tab" id="t1" aria-controls="s1" aria-selected="true" style="--c:var(--gold)"><em>01</em><b>SBCFBL Cap Sheets</b><span>League front office</span><i class="bar"><i></i></i></button>
         <button role="tab" id="t2" aria-controls="s2" aria-selected="false" style="--c:var(--teal)"><em>02</em><b>Scouting Lab</b><span>Research paper</span><i class="bar"><i></i></i></button>
         <button role="tab" id="t3" aria-controls="s3" aria-selected="false" style="--c:var(--light)"><em>03</em><b>Pearson Press</b><span>Self-writing newspaper</span><i class="bar"><i></i></i></button>
-        <button role="tab" id="t4" aria-controls="s4" aria-selected="false" style="--c:var(--red)"><em>04</em><b>NBA Kill Feed</b><span>Play-by-play pipeline</span><i class="bar"><i></i></i></button>
-        <button role="tab" id="t5" aria-controls="s5" aria-selected="false" style="--c:var(--purple)"><em>05</em><b>NBA State Lab</b><span>Rotation modeling</span><i class="bar"><i></i></i></button>
+        <button role="tab" id="t4" aria-controls="s4" aria-selected="false" style="--c:var(--red)"><em>04</em><b>NHL State Lab</b><span>Second-by-second game states</span><i class="bar"><i></i></i></button>
+        <button role="tab" id="t5" aria-controls="s5" aria-selected="false" style="--c:var(--orange)"><em>05</em><b>NFL Schedule Hub</b><span>Season travel &amp; schedule maps</span><i class="bar"><i></i></i></button>
       </div>
     </div>
   </div>
@@ -537,13 +540,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     </div>
     <div class="shelf">
 
-      <article class="mini reveal" style="--c:var(--teal)">
-        <a class="mini-shot" href="https://nhl-metrics.streamlit.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="shots/nhl.jpg" alt="" loading="lazy"></a>
+      <article class="mini reveal" style="--c:var(--red)">
+        <a class="mini-shot" href="https://nba-achievements.streamlit.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="shots/killfeed.jpg" alt="" loading="lazy"></a>
         <div class="mini-body">
-          <div class="mini-top"><span class="sport">NHL</span><span class="live"><span class="dot"></span>nightly</span></div>
-          <h3>NHL State Lab</h3>
-          <p>Goals and expected goals by game state, rebuilt second by second from official shift charts.</p>
-          <div class="mini-links"><a href="https://nhl-metrics.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/NHL_State_Lab" target="_blank" rel="noopener">Source</a></div>
+          <div class="mini-top"><span class="sport">NBA</span><span class="live"><span class="dot"></span>nightly</span></div>
+          <h3>NBA Kill Feed</h3>
+          <p>Every NBA game since 2017 replayed possession by possession and scored like a video game.</p>
+          <div class="mini-links"><a href="https://nba-achievements.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/NBA_Killfeed" target="_blank" rel="noopener">Source</a></div>
         </div>
       </article>
 
@@ -557,13 +560,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
       </article>
 
-      <article class="mini reveal" style="--c:var(--orange)">
-        <a class="mini-shot" href="https://nfl-schedule.streamlit.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="shots/nfl.jpg" alt="" loading="lazy"></a>
+      <article class="mini reveal" style="--c:var(--light)">
+        <a class="mini-shot" href="https://nba-metrics.streamlit.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="shots/statelab.jpg" alt="" loading="lazy"></a>
         <div class="mini-body">
-          <div class="mini-top"><span class="sport">NFL</span></div>
-          <h3>NFL Schedule Hub</h3>
-          <p>The whole season mapped and measured: travel miles, rest, strength of schedule, animated maps.</p>
-          <div class="mini-links"><a href="https://nfl-schedule.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/NFL_Schedule_Hub" target="_blank" rel="noopener">Source</a></div>
+          <div class="mini-top"><span class="sport">NBA</span><span class="live"><span class="dot"></span>nightly</span></div>
+          <h3>NBA State Lab</h3>
+          <p>Scores how consistent each coach's rotation is against the team's last 10 games. 100 is average.</p>
+          <div class="mini-links"><a href="https://nba-metrics.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/NBA_State_Lab" target="_blank" rel="noopener">Source</a></div>
         </div>
       </article>
 
@@ -635,9 +638,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
           <div class="card-top"><span class="sport" style="color:#6FB1FC">College Football · BYU &amp; Michigan</span></div>
           <h3>The Jay Hill Effect</h3>
           <div class="pitch">BYU went from 99th to 14th in scoring defense in two years.</div>
-          <p>Points allowed per game against record for every FBS team over its first 12 regular-season games, 2023–2026 (541 team-seasons). Jay Hill's three BYU defenses and his first Michigan defense are traced in order against a trend line for the typical defense at each record. Michigan went 6-6 but ranked 26th, allowing 6.2 fewer points per game than a typical .500 team.</p>
+          <p>Points allowed vs record for 541 FBS team-seasons, with Jay Hill's four defenses traced against the trend.</p>
           <div class="when">2023–2026 FBS regular seasons · first 12 games</div>
-          <div class="tags"><span class="tag">Python</span><span class="tag">matplotlib</span><span class="tag">ESPN scoreboard API</span><span class="tag">jittered scatter</span></div>
         </div>
       </article>
       <article class="clip reveal" style="--c:#4E008E">
@@ -648,9 +650,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
           <div class="card-top"><span class="sport" style="color:#9F7FD1">NBA · Jazz</span></div>
           <h3>Jazz 3-Point Shooting, Live</h3>
           <div class="pitch">Hot streak or cold streak? Every Jazz three, replayed.</div>
-          <p>Replays every Jazz three of the season shot by shot. Each line is a rolling 3P% over the last 100 attempts: the Jazz, their opponents, and the other 29 teams (each team's own last 100, not the last 2,900 league-wide). A side table shows who took the 100 threes in the window, and the gap is converted into points per 100 attempts.</p>
+          <p>Rolling 3P% over the last 100 attempts for the Jazz, their opponents and the rest of the league, shot by shot.</p>
           <div class="when">2026-27 · 21 games · 807 Jazz 3PA · through Nov 29</div>
-          <div class="tags"><span class="tag">Python</span><span class="tag">matplotlib animation</span><span class="tag">rolling windows</span><span class="tag">ESPN play-by-play</span></div>
         </div>
       </article>
       <article class="clip reveal" style="--c:#B30838">
@@ -661,9 +662,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
           <div class="card-top"><span class="sport" style="color:#F0607E">MLS · Real Salt Lake</span></div>
           <h3>RSL's Path to the Playoffs</h3>
           <div class="pitch">Decision Day, minute by minute.</div>
-          <p>The Western Conference race told in two parts: the full season in points per match, then all seven West-vs-West Decision Day kickoffs stacked on a single clock. Every goal reshuffles the live table, with season goal difference as the tiebreaker, until RSL finishes ninth and takes the last play-in spot.</p>
+          <p>All seven West kickoffs on one clock, the live table reshuffling with every goal until RSL takes ninth.</p>
           <div class="when">2026 MLS regular season · Decision Day</div>
-          <div class="tags"><span class="tag">Python</span><span class="tag">matplotlib animation</span><span class="tag">live standings</span><span class="tag">tiebreakers</span></div>
         </div>
       </article>
     </div>
