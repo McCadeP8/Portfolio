@@ -270,7 +270,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 @media(max-width:900px){.adhoc{grid-template-columns:1fr}}
 .clip{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .clip::before{content:"";height:3px;background:var(--c,var(--border))}
-.clip video{width:100%;aspect-ratio:16/9;display:block;background:#000;border-bottom:1px solid var(--line)}
+.clip video,.clip .still img{width:100%;aspect-ratio:16/9;display:block;background:#000;border-bottom:1px solid var(--line)}
+.clip .still img{object-fit:cover;transition:opacity .2s}
+.clip .still:hover img{opacity:.88}
 .clip-body{padding:22px 24px 22px;display:flex;flex-direction:column;flex:1}
 .clip-body .card-top{margin-bottom:6px}
 .clip-body h3{font-size:26px;font-weight:800;line-height:1.1;margin-bottom:4px}
@@ -625,6 +627,19 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <p class="sub">One-off pieces built in an evening: a question comes up during a game or a playoff race, and the answer goes out as an animated chart or a short notebook. Each is a snapshot of its moment.</p>
     </div>
     <div class="adhoc">
+      <article class="clip reveal" style="--c:#0062B8">
+        <a class="still" href="adhoc/jay_hill_defense.png" target="_blank" rel="noopener">
+          <img src="adhoc/jay_hill_defense.png" alt="Scatter plot of points allowed per game against record for every FBS team, 2023 to 2026, highlighting BYU 2023, 2024 and 2025 and Michigan 2026" loading="lazy">
+        </a>
+        <div class="clip-body">
+          <div class="card-top"><span class="sport" style="color:#6FB1FC">College Football · BYU &amp; Michigan</span></div>
+          <h3>The Jay Hill Effect</h3>
+          <div class="pitch">BYU went from 99th to 14th in scoring defense in two years.</div>
+          <p>Points allowed per game against record for every FBS team over its first 12 regular-season games, 2023–2026 (541 team-seasons). Jay Hill's three BYU defenses and his first Michigan defense are traced in order against a trend line for the typical defense at each record. Michigan went 6-6 but ranked 26th, allowing 6.2 fewer points per game than a typical .500 team.</p>
+          <div class="when">2023–2026 FBS regular seasons · first 12 games</div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">matplotlib</span><span class="tag">ESPN scoreboard API</span><span class="tag">jittered scatter</span></div>
+        </div>
+      </article>
       <article class="clip reveal" style="--c:#4E008E">
         <video controls muted playsinline preload="metadata" poster="adhoc/jazz_rolling_3p.png">
           <source src="adhoc/jazz_rolling_3p.mp4" type="video/mp4">
