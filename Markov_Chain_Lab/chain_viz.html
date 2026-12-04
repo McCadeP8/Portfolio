@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D1117;--panel:#1C1F26;--border:#3E92CC;--text:#F0F3F5;--lighter:#C3DDFD;--light:#6FB1FC;--gold:#F9C74F}
+*{box-sizing:border-box}
+body{margin:0;background:transparent;color:var(--text);font-family:'Barlow Semi Condensed',sans-serif}
+.wrap{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+button{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 14px;
+  font:600 15px 'Barlow Semi Condensed',sans-serif;cursor:pointer}
+button:hover{background:#1D3557}
+button.primary{background:#326DA8;min-width:92px}
+.ctl{font-size:14px;color:var(--light);display:flex;align-items:center;gap:6px}
+.ctl select{background:var(--bg);color:var(--text);border:1px solid #3E92CC;border-radius:5px;font:14px 'Barlow Semi Condensed'}
+input[type=range]{accent-color:#3E92CC;width:110px}
+.tick{margin-left:auto;font:700 24px 'Barlow Semi Condensed';color:var(--lighter)}
+.tick small{font-size:13px;color:var(--light);font-weight:400;margin-right:4px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px}
+@media (max-width:820px){.main{grid-template-columns:1fr}}
+canvas{width:100%;display:block;background:var(--bg);border-radius:6px;border:1px solid #23304a}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.card{background:var(--bg);border:1px solid #23304a;border-radius:6px;padding:10px}
+.card h4{margin:0 0 4px;font-size:15px;color:var(--lighter);letter-spacing:.3px}
+.row{margin:5px 0}
+.lab{display:flex;justify-content:space-between;font-size:13.5px;gap:6px}
+.lab span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{position:relative;height:11px;background:#151b26;border-radius:6px;margin-top:2px}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .35s ease}
+.theo{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#F0F3F5;transition:left .35s ease}
+.lr{position:absolute;top:-5px;bottom:-5px;width:0;margin-left:-1px;border-left:2px dashed var(--gold)}
+.legend{font-size:12px;color:#9fb3c8;line-height:1.35}
+.log{font-size:13px;height:118px;overflow:auto;line-height:1.5}
+.log div{border-bottom:1px solid #1a2230}
+.chip{display:inline-block;padding:0 5px;border-radius:4px;color:#0D1117;font-weight:700}
+.muted{color:#8a9bb0}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="controls">
+    <button class="primary" id="play">▶ Play</button>
+    <button id="step">Step +1</button>
+    <button id="reset">↺ Reset</button>
+    <label class="ctl">Speed <input id="speed" type="range" min="0" max="100" value="45"></label>
+    <label class="ctl">Walkers
+      <select id="count"><option>1</option><option>50</option><option>150</option><option>300</option><option>600</option></select></label>
+    <label class="ctl"><input id="labels" type="checkbox"> Edge probabilities</label>
+    <div class="tick"><small>step</small><span id="t">0</span></div>
+  </div>
+  <div class="main">
+    <canvas id="cv"></canvas>
+    <div class="side">
+      <div class="card">
+        <h4>Where the walkers are</h4>
+        <div class="legend">bar = share of simulated walkers &nbsp;·&nbsp; <b style="color:#F0F3F5">│</b> exact P(X<sub>t</sub> = state)
+          &nbsp;·&nbsp; <b style="color:#F9C74F">┆</b> long run</div>
+        <div id="bars"></div>
+      </div>
+      <div class="card">
+        <h4>Gold walker's journey</h4>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const D = __DATA__;
+const n = D.states.length, P = D.P;
+const cum = P.map(r => { let a = 0; return r.map(v => (a += v)); });
+const isAbs = P.map((r, i) => r[i] > 1 - 1e-9);
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const R = D.nodeR || 30, H = D.height || 430;
+let W = 600, nodes = [], walkers = [], t = 0, theo = D.start.slice();
+let playing = false, anim = null, lastStep = 0, logLines = [], doneMsg = '';
+const $ = id => document.getElementById(id);
+$('count').value = String(D.walkers || 150);
+$('labels').checked = D.showLabels !== false && n <= 6;
+
+const hex2rgb = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
+const rgba = (h, a) => { const [r, g, b] = hex2rgb(h); return `rgba(${r},${g},${b},${a})`; };
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const clamp = x => Math.max(0, Math.min(1, x));
+const pct = x => (100 * x).toFixed(x > 0 && x < 0.1 ? 1 : 0) + '%';
+
+function sample(i) {
+  const r = Math.random(), c = cum[i];
+  for (let j = 0; j < n; j++) if (r < c[j]) return j;
+  return n - 1;
+}
+function stepDur() { return 1600 - 14.5 * (+$('speed').value); }   // ms per step
+
+// ---------- geometry ----------
+const PX = () => D.pad ?? 70;
+const mapX = x => PX() + (W - 2 * PX()) * x;
+const mapY = y => PX() * 0.75 + (H - 1.5 * PX()) * y;
+// cell mode: every state is a rectangle (x, y, w, h in 0..1) and walkers stack inside it
+const CELLS = D.cells || null;
+const gx = x => PX() + (W - 2 * PX()) * x;
+const gy = y => PX() + (H - 2 * PX()) * y;
+function computeNodes() {
+  nodes = D.states.map((s, i) => {
+    if (!CELLS) return { x: mapX(s.x), y: mapY(s.y), color: s.color, name: s.name };
+    const [x, y, w, h] = CELLS[i], rx = gx(x), ry = gy(y), rw = (W - 2 * PX()) * w, rh = (H - 2 * PX()) * h;
+    return { x: rx + rw / 2, y: ry + rh / 2, rx, ry, rw, rh, color: s.color, name: s.name };
+  });
+}
+function centroid() {
+  return [nodes.reduce((a, b) => a + b.x, 0) / n, nodes.reduce((a, b) => a + b.y, 0) / n];
+}
+function loopDir(i) {
+  if (D.loop === 'up') return [0, -1];
+  const [cx, cy] = centroid(), dx = nodes[i].x - cx, dy = nodes[i].y - cy, L = Math.hypot(dx, dy);
+  return L < 1 ? [0, -1] : [dx / L, dy / L];
+}
+function ctrl(i, j) {
+  const a = nodes[i], b = nodes[j], dx = b.x - a.x, dy = b.y - a.y;
+  const c = D.curve ?? 0.17;
+  return [(a.x + b.x) / 2 - dy * c, (a.y + b.y) / 2 + dx * c];
+}
+function bez(a, c, b, u) {
+  const v = 1 - u;
+  return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]];
+}
+function loopGeom(i) {
+  const [dx, dy] = loopDir(i), r = 15, nd = nodes[i];
+  return { cx: nd.x + dx * (R + r - 6), cy: nd.y + dy * (R + r - 6), r, dx, dy };
+}
+function loopPoint(i, u) {
+  const g = loopGeom(i), a0 = Math.atan2(-g.dy, -g.dx);   // start at the point nearest the node
+  const a = a0 + u * 2 * Math.PI;
+  return [g.cx + g.r * Math.cos(a), g.cy + g.r * Math.sin(a)];
+}
+function edgePoint(i, j, u) {
+  if (i === j) return loopPoint(i, u);
+  return bez([nodes[i].x, nodes[i].y], ctrl(i, j), [nodes[j].x, nodes[j].y], u);
+}
+
+// ---------- walkers ----------
+function slotPos(i, k, count) {
+  const nd = nodes[i];
+  if (CELLS) {   // pack from the bottom up, like a histogram bin filling
+    const s = Math.max(2.2, Math.min(6.5, Math.sqrt((nd.rw - 4) * (nd.rh - 4) / Math.max(1, count)) * 0.97));
+    const cols = Math.max(1, Math.floor((nd.rw - 4) / s));
+    const col = k % cols, row = Math.floor(k / cols), used = Math.min(cols, count) * s;
+    return [nd.rx + (nd.rw - used) / 2 + s / 2 + col * s, Math.max(nd.ry + 2, nd.ry + nd.rh - 2 - s / 2 - row * s)];
+  }
+  const spread = walkers.length > 300 ? 13 : 22;
+  const r = Math.sqrt((R + 7) ** 2 + spread * k), a = k * 2.39996323 + i * 1.3;
+  return [nd.x + r * Math.cos(a), nd.y + r * Math.sin(a)];
+}
+function assignSlots() {
+  const byNode = Array.from({ length: n }, () => []);
+  walkers.forEach((w, idx) => { if (idx) byNode[w.s].push(w); });
+  byNode.forEach((list, i) => {
+    // walkers that stayed keep their relative order; newcomers fill in behind them
+    list.sort((a, b) => ((a.prev === a.s ? a.k : 1e6 + a.k) - (b.prev === b.s ? b.k : 1e6 + b.k)));
+    list.forEach((w, k) => { w.k = k; [w.tx, w.ty] = slotPos(i, k, list.length); });
+  });
+  const lead = walkers[0];
+  lead.tx = nodes[lead.s].x; lead.ty = nodes[lead.s].y;
+}
+function snap() { walkers.forEach(w => { w.x = w.tx; w.y = w.ty; }); }
+
+function reset() {
+  const M = +$('count').value;
+  // place walkers in proportion to the starting distribution (largest remainder)
+  const raw = D.start.map(p => p * M), cnt = raw.map(Math.floor);
+  let left = M - cnt.reduce((a, b) => a + b, 0);
+  raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).slice(0, left).forEach(([, i]) => cnt[i]++);
+  const first = D.start.indexOf(Math.max(...D.start));
+  walkers = [{ s: first, prev: first, k: 0 }];
+  cnt[first]--;
+  cnt.forEach((c, i) => { for (let k = 0; k < c; k++) walkers.push({ s: i, prev: i, k }); });
+  t = 0; theo = D.start.slice(); anim = null; doneMsg = '';
+  logLines = [`<span class="muted">t = 0 · starts in</span> ${chip(first)}`];
+  computeNodes(); assignSlots(); snap(); renderSide();
+}
+function chip(i) { return `<span class="chip" style="background:${D.states[i].color}">${D.states[i].name}</span>`; }
+
+function doStep() {
+  if (walkers.every(w => isAbs[w.s])) { finish(); return; }
+  theo = theo.map((_, j) => theo.reduce((a, p, i) => a + p * P[i][j], 0));
+  t++;
+  walkers.forEach(w => { w.prev = w.s; w.s = sample(w.s); w.fx = w.x; w.fy = w.y; w.delay = Math.random() * 0.3; });
+  walkers[0].delay = 0;
+  assignSlots();
+  const L = walkers[0];
+  const note = L.prev === L.s && isAbs[L.s] ? ' <span class="muted">(absorbed)</span>' : '';
+  logLines.push(`<span class="muted">t = ${t} ·</span> ${chip(L.prev)} → ${chip(L.s)} <span class="muted">p = ${P[L.prev][L.s].toFixed(2)}</span>${note}`);
+  if (logLines.length > 80) logLines.shift();
+  anim = { start: performance.now(), dur: stepDur() * 0.8 };
+  lastStep = performance.now();
+  renderSide();
+}
+function finish() {
+  doneMsg = `All ${walkers.length} walker${walkers.length > 1 ? 's' : ''} absorbed by step ${t}`;
+  setPlaying(false);
+}
+function setPlaying(p) { playing = p; $('play').textContent = p ? '❚❚ Pause' : '▶ Play'; }
+
+function renderSide() {
+  $('t').textContent = t;
+  const counts = Array(n).fill(0);
+  walkers.forEach(w => counts[w.s]++);
+  const M = walkers.length;
+  const rows = (D.bars || D.states.map((_, i) => i)).map(i => ({ name: D.states[i].name, color: D.states[i].color,
+    sim: counts[i] / M, exact: theo[i], lr: D.longrun[i] }));
+  if (D.bars) {
+    const inBars = new Set(D.bars), rest = [...Array(n).keys()].filter(i => !inBars.has(i));
+    rows.unshift({ name: 'Still in progress', color: '#8a9bb0', sim: rest.reduce((a, i) => a + counts[i], 0) / M,
+      exact: rest.reduce((a, i) => a + theo[i], 0), lr: rest.reduce((a, i) => a + D.longrun[i], 0) });
+  }
+  $('bars').innerHTML = rows.map(r => `
+    <div class="row"><div class="lab"><span style="color:${r.color}">${r.name}</span>
+      <span>${pct(r.sim)} <span class="muted">· exact ${pct(r.exact)}</span></span></div>
+      <div class="track"><div class="fill" style="width:${100 * r.sim}%;background:${r.color}"></div>
+      <div class="lr" style="left:${100 * r.lr}%"></div>
+      <div class="theo" style="left:${100 * r.exact}%"></div></div></div>`).join('');
+  const log = $('log');
+  log.innerHTML = logLines.map(l => `<div>${l}</div>`).join('');
+  log.scrollTop = log.scrollHeight;
+}
+
+// ---------- drawing ----------
+function drawField() {
+  const f = D.field, x0 = mapX(f.x0), x1 = mapX(f.x1), xe = mapX(f.xe), y0 = mapY(f.y0), y1 = mapY(f.y1);
+  ctx.fillStyle = '#0f2418'; ctx.fillRect(x0 - (xe - x1), y0, xe - x0 + (xe - x1), y1 - y0);
+  ctx.fillStyle = 'rgba(29,53,87,.85)'; ctx.fillRect(x0 - (xe - x1), y0, xe - x1, y1 - y0);
+  ctx.fillStyle = 'rgba(249,65,68,.22)'; ctx.fillRect(x1, y0, xe - x1, y1 - y0);
+  ctx.save();
+  ctx.fillStyle = 'rgba(240,243,245,.35)'; ctx.font = '700 15px "Barlow Semi Condensed"'; ctx.textAlign = 'center';
+  ctx.font = '700 12px "Barlow Semi Condensed"'; ctx.fillText('END ZONE', (x1 + xe) / 2, y1 - 8); ctx.restore();
+  ctx.save(); ctx.fillStyle = 'rgba(240,243,245,.35)'; ctx.font = '700 15px "Barlow Semi Condensed"'; ctx.textAlign = 'center';
+  ctx.translate(x0 - (xe - x1) / 2, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('O W N   G O A L', 0, 5); ctx.restore();
+  for (let yd = 0; yd <= 100; yd += 10) {
+    const x = x0 + (x1 - x0) * yd / 100;
+    ctx.strokeStyle = yd % 50 === 0 ? 'rgba(240,243,245,.45)' : 'rgba(240,243,245,.16)';
+    ctx.lineWidth = yd % 50 === 0 ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+    if (yd > 0 && yd < 100) {
+      ctx.fillStyle = 'rgba(240,243,245,.35)'; ctx.font = '600 12px "Barlow Semi Condensed"'; ctx.textAlign = 'center';
+      ctx.fillText(String(yd <= 50 ? yd : 100 - yd), x, y1 - 6);
+    }
+  }
+  if (f.redzone) {
+    const x = x0 + (x1 - x0) * 0.8;
+    ctx.fillStyle = 'rgba(249,65,68,.08)'; ctx.fillRect(x, y0, x1 - x, y1 - y0);
+  }
+}
+
+function drawGridField() {
+  const f = D.gridField, x0 = gx(f.x0), x1 = gx(f.x1), xe = gx(f.xe), y0 = gy(f.y0), y1 = gy(f.y1);
+  ctx.fillStyle = '#0f2418'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  ctx.fillStyle = 'rgba(249,65,68,.16)'; ctx.fillRect(x1, y0, xe - x1, y1 - y0);
+  ctx.fillStyle = 'rgba(249,65,68,.07)'; ctx.fillRect(x0 + (x1 - x0) * 0.8, y0, (x1 - x0) * 0.2, y1 - y0);
+  for (let k = 0; k <= 5; k++) {
+    const x = x0 + (x1 - x0) * k / 5;
+    ctx.strokeStyle = k === 0 || k === 5 ? 'rgba(240,243,245,.5)' : 'rgba(240,243,245,.22)';
+    ctx.lineWidth = k === 0 || k === 5 ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+  }
+  for (let d = 1; d < 4; d++) {
+    const y = y0 + (y1 - y0) * d / 4;
+    ctx.strokeStyle = 'rgba(240,243,245,.08)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+  }
+}
+function drawNotes() {
+  (D.notes || []).forEach(nt => {
+    ctx.font = `600 ${nt.size || 12}px "Barlow Semi Condensed"`; ctx.fillStyle = nt.color || '#C3DDFD';
+    ctx.textAlign = nt.align || 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(nt.text, nt.align === 'left' ? PX() + (W - 2 * PX()) * nt.x : gx(nt.x), gy(nt.y));
+    ctx.textBaseline = 'alphabetic';
+  });
+}
+function drawCells(now, lead, prog, counts) {
+  nodes.forEach((nd, i) => {
+    const share = counts[i] / walkers.length, here = (!anim || prog >= 1) && lead.s === i;
+    ctx.fillStyle = rgba(nd.color, 0.05 + 0.5 * Math.sqrt(share));
+    ctx.strokeStyle = here ? '#F9C74F' : rgba(nd.color, isAbs[i] ? 0.85 : 0.45);
+    ctx.lineWidth = here ? 2.5 : isAbs[i] ? 1.6 : 1;
+    if (here) { ctx.shadowColor = '#F9C74F'; ctx.shadowBlur = 12 + 6 * Math.sin(now / 220); }
+    ctx.beginPath(); ctx.roundRect(nd.rx, nd.ry, nd.rw, nd.rh, 4); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    if (nd.rw > 60) {   // big cells (touchdown states and endings) get a title and a live share
+      ctx.textAlign = 'center'; ctx.fillStyle = '#F0F3F5'; ctx.font = '700 12.5px "Barlow Semi Condensed"';
+      let lines = [nd.name];
+      if (ctx.measureText(nd.name).width > nd.rw - 8) {
+        const w = nd.name.split(' '), h = Math.ceil(w.length / 2);
+        lines = [w.slice(0, h).join(' '), w.slice(h).join(' ')];
+      }
+      lines.forEach((l, k) => ctx.fillText(l, nd.x, nd.ry + 14 + 13 * k));
+      ctx.font = '600 12px "Barlow Semi Condensed"'; ctx.fillStyle = nd.color;
+      ctx.fillText(pct(share), nd.x, nd.ry + 28 + 13 * (lines.length - 1));
+    }
+  });
+}
+function arrowHead(i, j, color, w) {
+  // walk back from the target until we leave its circle
+  let u = 1, p = edgePoint(i, j, u);
+  for (let k = 0; k < 40 && Math.hypot(p[0] - nodes[j].x, p[1] - nodes[j].y) < R + 3; k++) { u -= 0.012; p = edgePoint(i, j, u); }
+  const q = edgePoint(i, j, u - 0.02), a = Math.atan2(p[1] - q[1], p[0] - q[0]), s = 7 + w;
+  ctx.fillStyle = color; ctx.beginPath();
+  ctx.moveTo(p[0], p[1]);
+  ctx.lineTo(p[0] - s * Math.cos(a - 0.42), p[1] - s * Math.sin(a - 0.42));
+  ctx.lineTo(p[0] - s * Math.cos(a + 0.42), p[1] - s * Math.sin(a + 0.42));
+  ctx.closePath(); ctx.fill();
+}
+function pill(text, x, y, color) {
+  ctx.font = '600 12px "Barlow Semi Condensed"';
+  const w = ctx.measureText(text).width + 8;
+  ctx.fillStyle = 'rgba(13,17,23,.88)'; ctx.strokeStyle = rgba(color, .6); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - 8, w, 16, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#F0F3F5'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + 0.5);
+  ctx.textBaseline = 'alphabetic';
+}
+
+function draw(now) {
+  ctx.clearRect(0, 0, W, H);
+  if (D.field) drawField();
+  if (D.gridField) drawGridField();
+  drawNotes();
+  const lead = walkers[0], prog = anim ? clamp((now - anim.start) / anim.dur) : 1;
+  const counts = Array(n).fill(0); walkers.forEach(w => counts[w.s]++);
+  if (CELLS) drawCells(now, lead, prog, counts);
+  const hot = anim ? [lead.prev, lead.s] : null;
+  const labels = $('labels').checked, pills = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const p = P[i][j];
+    if (p < 0.001) continue;
+    const isHot = hot && hot[0] === i && hot[1] === j;
+    if (D.hideEdges && !isHot) continue;
+    const col = isHot ? '#F9C74F' : D.states[i].color, w = 1 + 5 * p;
+    ctx.strokeStyle = isHot ? 'rgba(249,199,79,.95)' : rgba(col, 0.22 + 0.5 * p);
+    ctx.lineWidth = isHot ? w + 2 : w;
+    if (isHot) { ctx.shadowColor = '#F9C74F'; ctx.shadowBlur = 14; }
+    ctx.beginPath();
+    if (i === j) {
+      const g = loopGeom(i); ctx.arc(g.cx, g.cy, g.r, 0, 2 * Math.PI); ctx.stroke();
+      ctx.shadowBlur = 0;
+      if (labels) pills.push([p.toFixed(2), g.cx + g.dx * (g.r + 11), g.cy + g.dy * (g.r + 11), col]);
+    } else {
+      const c = ctrl(i, j);
+      ctx.moveTo(nodes[i].x, nodes[i].y); ctx.quadraticCurveTo(c[0], c[1], nodes[j].x, nodes[j].y); ctx.stroke();
+      ctx.shadowBlur = 0;
+      arrowHead(i, j, isHot ? '#F9C74F' : rgba(col, 0.35 + 0.55 * p), Math.min(4, w / 2));
+      if (labels) { const m = edgePoint(i, j, 0.5); pills.push([p.toFixed(2), m[0], m[1], col]); }
+    }
+  }
+  // crowd
+  const crowdR = CELLS ? 1.9 : walkers.length > 300 ? 2.1 : 2.8;
+  for (let k = 1; k < walkers.length; k++) {
+    const w = walkers[k];
+    let x = w.x, y = w.y;
+    if (anim) {
+      const q = ease(clamp((prog - w.delay) / (1 - w.delay)));
+      if (w.prev === w.s) { x = w.fx + (w.tx - w.fx) * q; y = w.fy + (w.ty - w.fy) * q; }
+      else {
+        const c = ctrl(w.prev, w.s);
+        [x, y] = bez([w.fx, w.fy], [c[0] + (w.fx - nodes[w.prev].x) * .5, c[1] + (w.fy - nodes[w.prev].y) * .5], [w.tx, w.ty], q);
+      }
+      w.x = x; w.y = y;
+      if (prog >= 1) { w.x = w.tx; w.y = w.ty; }
+    }
+    ctx.fillStyle = rgba(D.states[anim && prog < 1 ? w.prev : w.s].color, 0.85);
+    ctx.beginPath(); ctx.arc(x, y, crowdR, 0, 2 * Math.PI); ctx.fill();
+  }
+  pills.forEach(a => pill(...a));
+  // nodes
+  if (!CELLS) nodes.forEach((nd, i) => {
+    const here = (!anim || prog >= 1) && lead.s === i;
+    if (here) {
+      ctx.shadowColor = '#F9C74F'; ctx.shadowBlur = 18 + 8 * Math.sin(now / 220);
+    }
+    ctx.fillStyle = '#1C1F26'; ctx.strokeStyle = here ? '#F9C74F' : nd.color; ctx.lineWidth = here ? 4 : 3;
+    ctx.beginPath(); ctx.arc(nd.x, nd.y, R, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    if (isAbs[i]) { ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(nd.x, nd.y, R - 5, 0, 2 * Math.PI); ctx.stroke(); }
+    ctx.fillStyle = '#F0F3F5'; ctx.textAlign = 'center';
+    const words = nd.name.split(' '), lines = words.length > 1 && nd.name.length > 9 ?
+      [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [nd.name];
+    ctx.font = `700 ${lines.length > 1 || nd.name.length > 7 ? 12 : 14}px "Barlow Semi Condensed"`;
+    lines.forEach((l, k) => ctx.fillText(l, nd.x, nd.y - 2 + (k - (lines.length - 1) / 2) * 12 - (walkers.length > 1 ? 4 : -4)));
+    if (walkers.length > 1) {
+      ctx.font = '600 12px "Barlow Semi Condensed"'; ctx.fillStyle = nd.color;
+      ctx.fillText(pct(counts[i] / walkers.length), nd.x, nd.y + 15);
+    }
+  });
+  // gold walker in flight
+  if (anim && prog < 1) {
+    const u = ease(prog);
+    for (let k = 6; k >= 0; k--) {
+      const pt = edgePoint(lead.prev, lead.s, Math.max(0, u - k * 0.025));
+      ctx.fillStyle = `rgba(249,199,79,${k ? 0.12 * (7 - k) / 7 : 1})`;
+      ctx.beginPath(); ctx.arc(pt[0], pt[1], k ? 6 - k * 0.5 : 7, 0, 2 * Math.PI); ctx.fill();
+    }
+    const pt = edgePoint(lead.prev, lead.s, u);
+    ctx.shadowColor = '#F9C74F'; ctx.shadowBlur = 20; ctx.fillStyle = '#F9C74F';
+    ctx.beginPath(); ctx.arc(pt[0], pt[1], 7, 0, 2 * Math.PI); ctx.fill(); ctx.shadowBlur = 0;
+  }
+  if (CELLS && !(anim && prog < 1)) {
+    const nd = nodes[lead.s];
+    ctx.shadowColor = '#F9C74F'; ctx.shadowBlur = 16; ctx.fillStyle = '#F9C74F';
+    ctx.beginPath(); ctx.arc(nd.x, nd.y, 6, 0, 2 * Math.PI); ctx.fill(); ctx.shadowBlur = 0;
+  }
+  if (doneMsg) {
+    ctx.font = '700 16px "Barlow Semi Condensed"'; ctx.textAlign = 'center';
+    const w = ctx.measureText(doneMsg).width + 24;
+    ctx.fillStyle = 'rgba(29,53,87,.92)'; ctx.strokeStyle = '#3E92CC';
+    ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, 10, w, 28, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#C3DDFD'; ctx.fillText(doneMsg, W / 2, 29);
+  }
+  if (anim && prog >= 1) anim = null;
+}
+
+function frame(now) {
+  if (playing && !anim && now - lastStep >= stepDur()) doStep();
+  draw(now);
+  requestAnimationFrame(frame);
+}
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  W = cv.getBoundingClientRect().width || 600;
+  cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  computeNodes(); assignSlots(); snap();
+}
+
+$('play').onclick = () => { if (doneMsg) reset(); setPlaying(!playing); if (playing) lastStep = 0; };
+$('step').onclick = () => { setPlaying(false); if (!anim) doStep(); };
+$('reset').onclick = () => { setPlaying(false); reset(); };
+$('count').onchange = () => { setPlaying(false); reset(); };
+new ResizeObserver(resize).observe(cv);
+cv.style.height = H + 'px';
+W = cv.getBoundingClientRect().width || 600;
+reset(); resize();
+if (D.autoplay) setPlaying(true);
+requestAnimationFrame(frame);
+</script>
+</body></html>
