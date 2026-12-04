@@ -71,7 +71,11 @@ def chain_viz(names, P, start, longrun, pos, *, height=440, walkers=150, colors=
                        for i, (nm, (x, y)) in enumerate(zip(names, pos))],
             "P": np.round(P, 6).tolist(), "start": [float(v) for v in start], "longrun": [float(v) for v in longrun],
             "height": height, "walkers": walkers, **opts}
-    components.html(VIZ_TEMPLATE.replace("__DATA__", json.dumps(data)), height=height + 90, scrolling=False)
+    html = VIZ_TEMPLATE.replace("__DATA__", json.dumps(data))   # our own template + numeric data, never user HTML
+    if hasattr(st, "iframe"):          # Streamlit >= 1.5x replaces components.html with st.iframe
+        st.iframe(html, height=height + 90)
+    else:
+        components.html(html, height=height + 90, scrolling=False)
 
 
 # ---------------------------------------------------------------- presets
@@ -523,8 +527,11 @@ rate, 4th-down go-for-it rates, a field-goal accuracy curve), and the app builds
         Bdf = pd.DataFrame(B, index=fb.STATES[:fb.N_TRANSIENT], columns=fb.ENDINGS)
         Bdf["Expected points"] = ep
         Bdf["Plays left"] = plays
-        st.dataframe(Bdf.style.format("{:.1%}", subset=fb.ENDINGS).format("{:.2f}", subset=["Expected points", "Plays left"])
-                     .background_gradient(cmap="Blues", subset=fb.ENDINGS, vmin=0, vmax=1), width="stretch", height=420)
+        Bdf[fb.ENDINGS] = Bdf[fb.ENDINGS] * 100
+        st.dataframe(Bdf, width="stretch", height=420, column_config={
+            **{e: st.column_config.ProgressColumn(e, min_value=0, max_value=100, format="%.1f%%") for e in fb.ENDINGS},
+            "Expected points": st.column_config.NumberColumn(format="%.2f"),
+            "Plays left": st.column_config.NumberColumn(format="%.1f")})
 
     st.markdown(f"""
 <div class='card'><b style='color:{LIGHTER}'>Why this is useful.</b> This is the skeleton of real
