@@ -312,6 +312,9 @@ TIER_THREE_CREATURES = [
     },
 ]
 
+# Creatures whose lives come from their own tier's state, not the First Wave realm state.
+LATER_TIER_NAMES = {creature["name"] for creature in (*TIER_TWO_CREATURES, *TIER_THREE_CREATURES)}
+
 # Dracula's 50-player court, hard-coded instead of a Fantrax league.
 # (position, player, Fantrax player ID, NFL team); IDs keep official FPts.
 DRACULA_ROSTER = [
@@ -976,6 +979,27 @@ def send_stage_two_answer_to_discord(owner: str, week: int, accepted: bool) -> N
     response.raise_for_status()
 
 
+def send_stage_three_answer_to_discord(owner: str, week: int, accepted: bool) -> None:
+    """Announce an owner's answer to Dracula's summons."""
+    import requests
+
+    webhook_url = str(st.secrets.get("DISCORD_WEBHOOK_URL", "")).strip()
+    if not webhook_url:
+        raise RuntimeError("The Discord webhook is not configured.")
+    if accepted:
+        message = (
+            f"🦇 **{owner} the Vampire has answered Dracula's summons!**\n"
+            f"The Second Wave is ash. The Lord of the Hunt descends with fifty followers. Tier III begins in Week {week}."
+        )
+    else:
+        message = (
+            f"🩸 **{owner} the Vampire tried to refuse Dracula... and Dracula was not asking.**\n"
+            f"The throne room doors have already sealed behind them. Tier III begins in Week {week} anyway."
+        )
+    response = requests.post(webhook_url, json={"username": "The Vampire Hunt", "content": message}, timeout=15)
+    response.raise_for_status()
+
+
 LINEUP_SLOTS = ["QB", "RB", "RB", "WR", "WR", "TE", "RWT FLEX", "DST", "K"]
 
 
@@ -1097,25 +1121,43 @@ prefetch_weeks(range(1, active_week + 1))
 # Local preview only (never set these on Streamlit Cloud):
 # VH_PREVIEW_WEEK=9 jumps the app to that week, and VH_PREVIEW_STAGE_TWO=1
 # treats every realm as having cleared Stage 1 the week before.
+# VH_PREVIEW_STAGE_THREE=1 starts Dracula in the current week for every realm
+# already in Stage 2; any other number pins his start week (e.g. 12).
 PREVIEW_WEEK = os.environ.get("VH_PREVIEW_WEEK", "").strip()
 if PREVIEW_WEEK.isdigit():
     active_week = max(1, min(18, int(PREVIEW_WEEK)))
 PREVIEW_STAGE_TWO = os.environ.get("VH_PREVIEW_STAGE_TWO", "").strip() == "1"
+_preview_stage_three = os.environ.get("VH_PREVIEW_STAGE_THREE", "").strip()
+PREVIEW_STAGE_THREE_WEEK = (
+    (active_week if _preview_stage_three == "1" else int(_preview_stage_three))
+    if _preview_stage_three.isdigit() else None
+)
+IS_LOCAL_PREVIEW = bool(PREVIEW_WEEK or PREVIEW_STAGE_TWO or PREVIEW_STAGE_THREE_WEEK)
+
+
+SHEET_TRUE_VALUES = {"true", "t", "yes", "y", "x", "on", "✓", "✔"}
 
 
 def tier_sheet_value(tier: int, realm_name: str | None = None) -> str:
-    """Read one realm's Week 19 control cell (TRUE/FALSE, or a start week)."""
+    """Read one realm's Week 19 control cell: "true", "false", or a start week.
+
+    Hand-typed switches (T, Yes, Y, X, a checkmark) all read as "true", and
+    the slot label may be written "Tier3" or "Tier 3".
+    """
     owner = realm_name or active_vampire_name
     slot_name = f"tier{int(tier)}"
-    return next(
+    raw = next(
         (
             str(row.get(owner, "")).strip().casefold()
             for row in vampire_sheet_rows
             if str(row.get("Week", "")).strip() == "19"
-            and str(row.get("Slot", "")).strip().casefold() == slot_name
+            and re.sub(r"\s+", "", str(row.get("Slot", ""))).casefold() == slot_name
         ),
-        "false",
+        "",
     )
+    if raw in SHEET_TRUE_VALUES:
+        return "true"
+    return raw if raw.isdigit() else "false"
 
 
 def tier_is_unlocked(tier: int, realm_name: str | None = None) -> bool:
@@ -1640,6 +1682,11 @@ def calculate_tier_two_battle(
     }
 
 
+def dracula_bonus_for(lives_before: int) -> float:
+    """The Final Form: +0 on three lives, +10 on two, +25 on his last."""
+    return {3: 0.0, 2: 10.0, 1: 25.0}.get(max(1, min(3, int(lives_before))), 0.0)
+
+
 def calculate_tier_three_battle(
     week: int,
     vampire_roster: list[dict],
@@ -1656,7 +1703,7 @@ def calculate_tier_three_battle(
     vampire_score = sum(float(row.get("score") or 0.0) for row in vampire_lineup)
     dracula_base = sum(float(row.get("score") or 0.0) for row in dracula_lineup)
     lives_before = max(1, min(3, int(lives_before)))
-    dracula_bonus = {3: 0.0, 2: 10.0, 1: 25.0}[lives_before]
+    dracula_bonus = dracula_bonus_for(lives_before)
     dracula_score = dracula_base + dracula_bonus
     vampire_won = vampire_score > dracula_score
     return {
@@ -1961,6 +2008,84 @@ def finalized_tier_two_battle(week: int, realm_name: str) -> dict | None:
     return rerun_memo(("tier_two_battle", int(week), realm_name), build)
 
 
+def _tier_three_week_battle(week: int, realm_name: str, lives_before: int) -> dict | None:
+    """Score one finished Dracula week from his lives entering it.
+
+    Raises WeekNotFinal (or a data error) when the week can't be scored yet.
+    """
+    if not games_are_final(nfl_week_games(nfl_season, int(week))):
+        raise WeekNotFinal(int(week))
+    world_roster = vampire_world_rosters(int(week)).get(realm_name, [])
+    world_roster, _ = add_fantrax_player_scores(world_roster, int(week))
+    creature_roster, _ = fantrax_roster_for_week(int(week))
+    creature_roster = enrich_roster_rows(creature_roster)
+    creature_roster, _ = add_fantrax_player_scores(creature_roster, int(week))
+    creature_roster = mark_stolen_creature_followers(creature_roster, int(week), realm_name)
+    dracula_roster = [row for row in creature_roster if row.get("team") == "Dracula"]
+    return calculate_tier_three_battle(int(week), world_roster, dracula_roster, lives_before)
+
+
+def tier_three_state_entering_week(week: int, realm_name: str) -> dict:
+    """Dracula's lives entering a week, carried through finished Tier III weeks.
+
+    Same rules as the Cross-Realm Summary: a week only counts once every NFL
+    game is final, and the count stops at the first week that can't be scored.
+    """
+    def build() -> dict:
+        state = {"remaining": {"Dracula": TIER_THREE_CREATURES[0]["lives"]}, "cleared_week": None}
+        for prior_week in tier_three_weeks_for(realm_name):
+            if prior_week >= int(week) or state["cleared_week"] is not None:
+                break
+            try:
+                battle = _tier_three_week_battle(prior_week, realm_name, state["remaining"]["Dracula"])
+            except Exception:
+                break
+            if battle is None:
+                continue
+            state = {
+                "remaining": {"Dracula": battle["remaining"]},
+                "cleared_week": prior_week if battle["remaining"] <= 0 else None,
+            }
+        return state
+
+    return rerun_memo(("tier_three_state", int(week), realm_name), build)
+
+
+def finalized_tier_three_battle(week: int, realm_name: str) -> dict | None:
+    """One completed Dracula week, shaped like the other tiers' battles
+    (outcomes and remaining keyed by creature name)."""
+    def build() -> dict | None:
+        if int(week) not in tier_three_weeks_for(realm_name):
+            return None
+        state_before = tier_three_state_entering_week(int(week), realm_name)
+        if state_before["cleared_week"] is not None:
+            return None
+        try:
+            battle = _tier_three_week_battle(int(week), realm_name, state_before["remaining"]["Dracula"])
+        except Exception:
+            return None
+        if battle is None:
+            return None
+        return {**battle, "outcomes": {"Dracula": battle["outcome"]}, "remaining": {"Dracula": battle["remaining"]}}
+
+    return rerun_memo(("tier_three_battle", int(week), realm_name), build)
+
+
+def creature_lives_entering_week(name: str, week: int, realm_name: str) -> int:
+    """Lives any creature has entering a week, whichever tier it belongs to."""
+    if name in {creature["name"] for creature in TIER_THREE_CREATURES}:
+        state = tier_three_state_entering_week(int(week), realm_name)
+    elif name in {creature["name"] for creature in TIER_TWO_CREATURES}:
+        state = tier_two_state_entering_week(int(week), realm_name)
+    else:
+        state = realm_state_entering_week(int(week), realm_name)
+    default = next(
+        (team["lives"] for team in (*CREATURES, *TIER_TWO_CREATURES, *TIER_THREE_CREATURES) if team["name"] == name),
+        0,
+    )
+    return int(state["remaining"].get(name, default))
+
+
 def stage_one_cleared_week(realm_name: str | None = None) -> int | None:
     """The finalized week in which this realm's last Stage 1 creature fell."""
     owner = realm_name or active_vampire_name
@@ -2002,6 +2127,8 @@ def tier_three_start_week(realm_name: str | None = None) -> int | None:
 def _tier_three_start_week(realm_name: str | None) -> int | None:
     sheet_value = tier_sheet_value(3, realm_name)
     tier_two_start = tier_two_start_week(realm_name)
+    if PREVIEW_STAGE_THREE_WEEK and tier_two_start:
+        sheet_value = str(PREVIEW_STAGE_THREE_WEEK)
     if sheet_value.isdigit():
         start = max(int(sheet_value), (tier_two_start or 0) + 1)
     elif sheet_value == "true":
@@ -2055,7 +2182,7 @@ def stage_two_welcome() -> None:
         if accepted is not None:
             st.session_state[answer_key] = "yes" if accepted else "no"
             # Local previews never post to the league channel.
-            if not (PREVIEW_WEEK or PREVIEW_STAGE_TWO):
+            if not IS_LOCAL_PREVIEW:
                 try:
                     send_stage_two_answer_to_discord(active_vampire_name, active_week, accepted)
                 except Exception:
@@ -2094,6 +2221,77 @@ if (
 ):
     st.session_state[stage_two_welcome_key] = True
     stage_two_welcome()
+
+
+@st.cache_resource(show_spinner=False)
+def _stage_three_answers() -> dict:
+    """Answers to Dracula's summons, shared by every browser session, so an owner
+    who answered on their phone isn't asked again on their laptop. (The Tier3
+    sheet cell is the unlock switch, so it can't also record the answer.)"""
+    return {}
+
+
+@st.dialog("🦇 The Second Wave Has Fallen", width="medium")
+def stage_three_welcome() -> None:
+    answer_key = (active_vampire_name, active_week)
+    answer = _stage_three_answers().get(answer_key)
+    st.image(DRACULA_LOGO, width=120)
+    if answer is None:
+        st.markdown(
+            f"**Congratulations on conquering the Second Wave, {active_vampire_label}.**\n\n"
+            "Melusine's song has gone silent. Cindermaw's three heads lie still. Lucian will never hunt again. "
+            "Fourteen bloodlines have fallen to you... and someone has been watching every one of them.\n\n"
+            "From the high tower, **Dracula, Lord of the Hunt**, finally descends, fifty followers bound to his will. "
+            "Wound him once and he grows stronger. Wound him twice and he takes his final form.\n\n"
+            "*Will you climb to the summit and face him?*"
+        )
+        yes_column, no_column = st.columns(2)
+        accepted = None
+        if yes_column.button("Yes — face Dracula", type="primary", width="stretch"):
+            accepted = True
+        if no_column.button("No — I've done enough", width="stretch"):
+            accepted = False
+        if accepted is not None:
+            _stage_three_answers()[answer_key] = "yes" if accepted else "no"
+            # Local previews never post to the league channel.
+            if not IS_LOCAL_PREVIEW:
+                try:
+                    send_stage_three_answer_to_discord(active_vampire_name, active_week, accepted)
+                except Exception:
+                    pass
+            st.rerun(scope="fragment")
+        return
+    if answer == "yes":
+        st.markdown(
+            "🦇 **Then climb.**\n\n"
+            "The throne room doors open on their own. Fifty followers turn to face you, and at the end of the hall "
+            "Dracula smiles like he has been expecting you all along.\n\n"
+            "**Your followers:** anyone who is not sworn to Dracula. Every follower you stole carries over with you.\n\n"
+            f"Three lives stand between you and the throne — **Tier III begins in Week {active_week}.**"
+        )
+    else:
+        st.markdown(
+            "🩸 **Dracula was not asking.**\n\n"
+            "The doors have already sealed behind you. The bats are in the rafters, the candles relit themselves, "
+            "and somewhere above you a very old voice is laughing.\n\n"
+            "**Your followers:** anyone who is not sworn to Dracula. Every follower you stole carries over with you.\n\n"
+            f"Your Tier III lineup is due before Week {active_week} kickoff."
+        )
+    if st.button("Enter Tier III", type="primary", width="stretch"):
+        st.rerun()
+
+
+# Once the final Second Wave week is official, Dracula's first week becomes
+# active and the owner is welcomed once (per browser session until answered).
+stage_three_welcome_key = f"stage_three_welcomed:{active_vampire_name}:{active_week}"
+if (
+    tier_three_unlocked
+    and active_tier_three_start == active_week
+    and (active_vampire_name, active_week) not in _stage_three_answers()
+    and not st.session_state.get(stage_three_welcome_key)
+):
+    st.session_state[stage_three_welcome_key] = True
+    stage_three_welcome()
 
 
 st.markdown(
@@ -2949,7 +3147,7 @@ with overview_tab:
         st.markdown('<div class="section-kicker">The summit</div>', unsafe_allow_html=True)
         st.markdown('<div class="section-title">The final opponent awakens.</div>', unsafe_allow_html=True)
         st.markdown(
-            '<div class="base-roster">Tier III · 50-player master roster · Draft will be attached later</div>',
+            f'<div class="base-roster">Tier III · 50-player master roster · Begins Week {active_tier_three_start}</div>',
             unsafe_allow_html=True,
         )
         st.markdown(
@@ -2959,10 +3157,12 @@ with overview_tab:
             unsafe_allow_html=True,
         )
         for creature in TIER_THREE_CREATURES:
-            hearts = life_diamonds(creature["lives"], creature["lives"])
+            lives_left = creature_lives_entering_week(creature["name"], active_week, active_vampire_name)
+            hearts = life_diamonds(creature["lives"], lives_left)
+            lives_label = "Defeated" if lives_left == 0 else f"{lives_left} {'life' if lives_left == 1 else 'lives'}"
             st.markdown(
-                f"""<div class="monster-card" data-sigil="{creature['emoji']}" style="--card-accent:{creature['accent']}">
-                    <div class="lives">{creature['lives']} lives <span class="life-pips" title="{creature['lives']} starting lives">{hearts}</span></div>
+                f"""<div class="monster-card {'defeated' if lives_left == 0 else ''}" data-sigil="{creature['emoji']}" style="--card-accent:{creature['accent']}">
+                    <div class="lives">{lives_label} <span class="life-pips" title="{lives_left} of {creature['lives']} lives remain">{hearts}</span></div>
                     <img src="{creature['logo']}" alt="{creature['name']} logo">
                     <div><div class="creature-name"><span class="emoji">{creature['emoji']}</span>{escape(team_label(creature['name']))}</div>
                     <div class="ability-line"><strong>{creature['ability']}</strong> — {creature['rule']}</div></div>
@@ -3043,23 +3243,23 @@ with teams_tab:
         )
     if is_vampire:
         lives_display = "—"
-    elif is_tier_two:
-        lives_display = str(
-            tier_two_state_entering_week(min(selected_week, active_week), active_vampire_name)["remaining"]
-            .get(selected_name, selected_team["lives"])
-        )
-    elif is_tier_three:
-        lives_display = str(selected_team["lives"])
+    elif is_tier_two or is_tier_three:
+        lives_display = str(creature_lives_entering_week(selected_name, min(selected_week, active_week), active_vampire_name))
     else:
         lives_display = str(selected_realm_state["remaining"].get(selected_name, selected_team["lives"]))
     condition_display = "HUNTING" if is_vampire else life_diamonds(selected_team["lives"], int(lives_display))
 
     previous_week = selected_week - 1
-    previous_battle = None if (is_tier_two or is_tier_three) else finalized_realm_battle(previous_week, active_vampire_name)
+    if is_tier_three:
+        previous_battle = finalized_tier_three_battle(previous_week, active_vampire_name)
+    elif is_tier_two:
+        previous_battle = finalized_tier_two_battle(previous_week, active_vampire_name)
+    else:
+        previous_battle = finalized_realm_battle(previous_week, active_vampire_name)
     previous_scores = previous_battle.get("scores", {}) if previous_battle else {}
     last_week_score = previous_scores.get(selected_name)
     last_week_display = f"{last_week_score:.2f}" if isinstance(last_week_score, (int, float)) else "—"
-    if is_tier_two or is_tier_three:
+    if (is_tier_two or is_tier_three) and not isinstance(last_week_score, (int, float)):
         tier_label = "Tier III" if is_tier_three else "Tier II"
         tier_start = active_tier_three_start if is_tier_three else active_tier_two_start
         last_week_detail = f"{tier_label} begins in Week {tier_start}" if selected_week == tier_start else f"Awaiting {tier_label} results"
@@ -3153,8 +3353,10 @@ with teams_tab:
         if creature_eliminated:
             break
         status, status_class, symbol = "Scheduled", "scheduled", "·"
-        if is_vampire or is_tier_three:
+        if is_vampire:
             battle = None
+        elif is_tier_three:
+            battle = finalized_tier_three_battle(week, active_vampire_name) if week <= active_week else None
         elif is_tier_two:
             battle = finalized_tier_two_battle(week, active_vampire_name) if week <= active_week else None
         else:
@@ -3179,7 +3381,7 @@ with teams_tab:
             elif outcome == "hit" and week in stolen_weeks:
                 # Cerberus pays tribute on every win, even one that only severs a head.
                 status, status_class, symbol = f"{hit_status} · follower stolen", "stolen", "☠"
-        elif week < active_week and not is_tier_three:
+        elif week < active_week:
             status, status_class, symbol = "Result unavailable", "unknown", "?"
         elif week == active_week:
             status, status_class, symbol = "Current week in progress", "unknown", "?"
@@ -3396,6 +3598,17 @@ with scoreboard_tab:
         bonus_by_team["The Werewolf"] = float(3 * stolen_starters)
         bonus_notes["The Werewolf"] = f"The Turning · {stolen_starters} stolen starter{'s' if stolen_starters != 1 else ''}"
 
+    if scoreboard_is_tier_three:
+        dracula_lives = creature_lives_entering_week("Dracula", scoreboard_week, active_vampire_name)
+        if dracula_lives > 0:
+            bonus_by_team["Dracula"] = dracula_bonus_for(dracula_lives)
+            bonus_notes["Dracula"] = (
+                f"The Final Form · {dracula_lives} {'life' if dracula_lives == 1 else 'lives'} · "
+                f"+{dracula_bonus_for(dracula_lives):.0f}"
+            )
+        else:
+            bonus_notes["Dracula"] = "Destroyed · power inactive"
+
     first_wave_team_names = {active_vampire_name} | {
         creature["name"]
         for creature in CREATURES
@@ -3443,8 +3656,8 @@ with scoreboard_tab:
         name = team["name"]
         if name == active_vampire_name:
             return False
-        if name in {creature["name"] for creature in TIER_TWO_CREATURES}:
-            lives_before = tier_two_state_entering_week(scoreboard_week, active_vampire_name)["remaining"].get(name, team["lives"])
+        if name in LATER_TIER_NAMES:
+            lives_before = creature_lives_entering_week(name, scoreboard_week, active_vampire_name)
         else:
             lives_before = scoreboard_realm_state["remaining"].get(name, team.get("lives") or 1)
         return lives_before <= 0
@@ -3570,8 +3783,8 @@ with scoreboard_tab:
             team["name"],
             rosters_by_team,
         )
-        if team["name"] in {creature["name"] for creature in TIER_TWO_CREATURES}:
-            lives_before = tier_two_state_entering_week(scoreboard_week, active_vampire_name)["remaining"].get(team["name"], team["lives"])
+        if team["name"] in LATER_TIER_NAMES:
+            lives_before = creature_lives_entering_week(team["name"], scoreboard_week, active_vampire_name)
         else:
             lives_before = scoreboard_realm_state["remaining"].get(team["name"], team.get("lives") or 0)
         vampire_total = adjusted_scores.get(active_vampire_name)
@@ -3818,8 +4031,8 @@ with scoreboard_tab:
                     send_tribute_to_discord(active_vampire_name, scoreboard_week, creature_name, follower_name)
                     st.session_state[tribute_key] = follower_name
                     st.rerun()
-                except Exception:
-                    st.error("Could not send this tribute to Discord. Please try again; nothing was recorded.")
+                except Exception as exc:
+                    st.error(f"Could not send this tribute to Discord, so nothing was recorded: {exc}")
 
 with realm_summary_tab:
     realm_week = st.selectbox("Summary week", list(range(1, 19)), index=active_week - 1, format_func=lambda week: f"Week {week}", key="realm_summary_week")
@@ -4119,15 +4332,31 @@ with realm_summary_tab:
         )
         tier_three_rows = []
         for world_name in tier_three_realms:
-            creature_cells = "".join(
-                f"<td class='life-diamonds' title='{creature['lives']} starting lives'>"
-                f"{life_diamonds(creature['lives'], creature['lives'])}<small class='pending'>SCHEDULED</small></td>"
-                for creature in TIER_THREE_CREATURES
+            state = realm_states[world_name]
+            tier_three_battle = state["tier_three_weeks"].get(realm_week)
+            remaining = int(state["dracula_remaining"])
+            dracula = TIER_THREE_CREATURES[0]
+            outcome = tier_three_battle["outcome"] if tier_three_battle and selected_week_final else "pending"
+            result_text, result_class = {
+                "lost": ("BEAT", "beat"),
+                "survived": ("SAFE", "safe"),
+                "pending": ("LIVE", "live") if tier_three_battle else ("SCHEDULED", "pending"),
+            }[outcome]
+            if remaining == 0 and (outcome == "lost" or tier_three_battle is None):
+                # The killing blow, or a later free-hunt week after he fell.
+                result_text, result_class = "DEFEATED", "beat"
+            creature_cells = (
+                f"<td class='life-diamonds' title='{remaining} of {dracula['lives']} lives remaining'>"
+                f"{life_diamonds(dracula['lives'], remaining)}<small class='{result_class}'>{result_text}</small></td>"
             )
+            vampire_score = tier_three_battle["scores"].get("The Vampire") if tier_three_battle else None
+            if vampire_score is None and remaining == 0:
+                vampire_score = state["weekly_margin"].get(realm_week)  # free hunt: the full score counts
+            score_text = f"{vampire_score:.2f}" if isinstance(vampire_score, (int, float)) else "Awaiting lineup"
             tier_three_rows.append(
                 f"<tr class='{'active' if world_name == active_vampire_name else ''}'><th>🧛 {escape(team_label(world_name))}"
                 f"<small>{'You' if world_name == active_vampire_name else 'Universe'}</small></th>"
-                f"<td class='realm-score'>Awaiting draft</td>{creature_cells}</tr>"
+                f"<td class='realm-score'>{score_text}</td>{creature_cells}</tr>"
             )
         st.markdown(
             f"<div class='realm-cross-wrap'><table class='realm-cross'><thead><tr><th>Vampire</th>"
@@ -4174,15 +4403,35 @@ with realm_summary_tab:
 with available_tab:
     available_snapshot = load_snapshot()
     available_week = active_week
-    available_stage_two = available_week in active_tier_two_weeks
-    available_creatures = TIER_TWO_CREATURES if available_stage_two else CREATURES
-    available_roster_size = 30 if available_stage_two else 20
-    available_blurb = (
-        f"Stage II pool for {escape(active_vampire_label)}: followers who are not on the Siren, Cerberus, or Werewolf rosters. "
-        "Stage I rosters no longer matter, and every follower you stole in Stage I carries over and is marked 🩸."
-        if available_stage_two else
-        "Choose your followers: a complete 20-follower roster from the highest-ranked followers who are not owned by any of the eleven creatures. Current Vampire followers remain available to owners entering a new version of the hunt."
+    # The pool excludes only the followers of the creatures in this realm's
+    # current tier; tribute stolen in earlier tiers carries over (🩸).
+    available_stage_three = available_week in active_tier_three_weeks
+    available_stage_two = not available_stage_three and available_week in active_tier_two_weeks
+    available_creatures = (
+        TIER_THREE_CREATURES if available_stage_three
+        else TIER_TWO_CREATURES if available_stage_two
+        else CREATURES
     )
+    available_roster_size = next(
+        (creature["roster_size"] for creature in available_creatures if creature.get("roster_size")),
+        20,
+    )
+    available_carries_tribute = available_stage_two or available_stage_three
+    if available_stage_three:
+        available_blurb = (
+            f"Tier III pool for {escape(active_vampire_label)}: any follower who is not sworn to Dracula's 50-player court. "
+            "Stage I and Stage II rosters no longer matter, and every follower you have stolen carries over and is marked 🩸."
+        )
+    elif available_stage_two:
+        available_blurb = (
+            f"Stage II pool for {escape(active_vampire_label)}: followers who are not on the Siren, Cerberus, or Werewolf rosters. "
+            "Stage I rosters no longer matter, and every follower you stole in Stage I carries over and is marked 🩸."
+        )
+    else:
+        available_blurb = (
+            "Choose your followers: a complete 20-follower roster from the highest-ranked followers who are not owned by any of the eleven creatures. "
+            "Current Vampire followers remain available to owners entering a new version of the hunt."
+        )
     st.markdown(
         f'''<div class="available-intro">
             <div><h2>Choose Your Followers</h2>
@@ -4231,19 +4480,28 @@ with available_tab:
         nfl_team_match_key(row.get("nfl_team", ""))
         for row in still_owned_opponents if row.get("position") == "DST"
     }
+    # FantasyPros posts a new week's rankings position by position (QB/K/DST
+    # often days before RB/WR/TE), so each position uses the latest week that
+    # has rankings for it. The lineup page is never left with an empty position.
     player_pool = []
-    rankings_week = available_week
-    # FantasyPros posts a new week's rankings Monday/Tuesday; until then use
-    # the latest published week so the lineup page is never empty.
-    for rankings_week in range(available_week, max(0, available_week - 3), -1):
-        try:
-            player_pool = fantasypros_weekly_rankings(rankings_week)
-        except Exception:
-            player_pool = []
-        if player_pool:
-            break
-    if player_pool and rankings_week != available_week:
-        st.caption(f"Week {available_week} rankings are not posted yet; ordering uses Week {rankings_week} rankings.")
+    fallback_weeks: dict[str, int] = {}
+    rankings_by_week: dict[int, list[dict]] = {}
+    for position in ("QB", "RB", "WR", "TE", "K", "DST"):
+        for rankings_week in range(available_week, max(0, available_week - 3), -1):
+            if rankings_week not in rankings_by_week:
+                try:
+                    rankings_by_week[rankings_week] = fantasypros_weekly_rankings(rankings_week)
+                except Exception:
+                    rankings_by_week[rankings_week] = []
+            position_rows = [row for row in rankings_by_week[rankings_week] if row.get("position") == position]
+            if position_rows:
+                player_pool.extend(position_rows)
+                if rankings_week != available_week:
+                    fallback_weeks[position] = rankings_week
+                break
+    if player_pool and fallback_weeks:
+        fallback_text = ", ".join(f"{position} (Week {week})" for position, week in fallback_weeks.items())
+        st.caption(f"Week {available_week} rankings are not fully posted yet; ordering uses the latest published week for {fallback_text}.")
     full_rankings = list(player_pool)
 
     player_pool = [
@@ -4256,7 +4514,7 @@ with available_tab:
     # Stage I tribute carries over: the owner's stolen followers stay
     # selectable in Stage II even if a Stage II creature also rosters them.
     carried_over = []
-    if available_stage_two:
+    if available_carries_tribute:
         ranked_by_name = {player_match_key(row.get("player", "")): row for row in full_rankings}
         # Unranked tribute (injured, bye) still carries over; the Week 1
         # Fantrax roster knows its position and NFL team.
