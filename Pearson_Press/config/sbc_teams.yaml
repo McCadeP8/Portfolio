@@ -1,0 +1,151 @@
+# SBC fantasy league teams, copied from SBC_Streamlit (data.py team_info + app.py abbreviations).
+Albuquerque:
+  abbr: ABQ
+  conf: West
+  div: Southwest
+  nickname: Armadillos
+Anaheim:
+  abbr: ANA
+  conf: West
+  div: Pacific
+  nickname: Mice
+Anchorage:
+  abbr: ANC
+  conf: West
+  div: Northwest
+  nickname: Killer Whales
+Austin:
+  abbr: AUS
+  conf: West
+  div: Southwest
+  nickname: Bats
+Baltimore:
+  abbr: BAL
+  conf: East
+  div: Atlantic
+  nickname: Blue Crabs
+Birmingham:
+  abbr: BIR
+  conf: East
+  div: Southeast
+  nickname: Bandits
+Boise:
+  abbr: BOI
+  conf: West
+  div: Northwest
+  nickname: Spuds
+Buffalo:
+  abbr: BUF
+  conf: East
+  div: Atlantic
+  nickname: Daredevils
+Cincinnati:
+  abbr: CIN
+  conf: East
+  div: Central
+  nickname: Chili
+Columbus:
+  abbr: COL
+  conf: East
+  div: Central
+  nickname: Arches
+Des Moines:
+  abbr: DMR
+  conf: East
+  div: Central
+  nickname: Racoons
+El Paso:
+  abbr: EPV
+  conf: West
+  div: Southwest
+  nickname: Vipers
+Honolulu:
+  abbr: HON
+  conf: West
+  div: Pacific
+  nickname: Diamonds
+Jacksonville:
+  abbr: JAX
+  conf: East
+  div: Southeast
+  nickname: Manatees
+Kentucky:
+  abbr: KEN
+  conf: East
+  div: Central
+  nickname: Thoroughbreds
+Lansing:
+  abbr: LAN
+  conf: East
+  div: Central
+  nickname: Lagoon
+Lincoln:
+  abbr: LIN
+  conf: West
+  div: Northwest
+  nickname: Bully
+Little Rock:
+  abbr: LBF
+  conf: East
+  div: Southeast
+  nickname: Big Foot
+Manchester:
+  abbr: MAN
+  conf: East
+  div: Atlantic
+  nickname: Trout
+Nashville:
+  abbr: NSH
+  conf: East
+  div: Southeast
+  nickname: Strings
+Pittsburgh:
+  abbr: PIT
+  conf: East
+  div: Atlantic
+  nickname: Bridge
+Providence:
+  abbr: PRO
+  conf: East
+  div: Atlantic
+  nickname: Pilgrims
+San Diego:
+  abbr: SDS
+  conf: West
+  div: Pacific
+  nickname: Seals
+San Jose:
+  abbr: SJS
+  conf: West
+  div: Pacific
+  nickname: Seagulls
+Seattle:
+  abbr: SEA
+  conf: West
+  div: Northwest
+  nickname: Brew
+St. Louis:
+  abbr: STL
+  conf: West
+  div: Southwest
+  nickname: 66ers
+Tampa Bay:
+  abbr: TBF
+  conf: East
+  div: Southeast
+  nickname: Flamingos
+Tulsa:
+  abbr: TUL
+  conf: West
+  div: Southwest
+  nickname: Tornado
+Vancouver:
+  abbr: VAN
+  conf: West
+  div: Northwest
+  nickname: Forest
+Vegas:
+  abbr: VBJ
+  conf: West
+  div: Pacific
+  nickname: Blackjack

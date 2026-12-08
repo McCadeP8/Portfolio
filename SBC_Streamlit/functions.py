@@ -27,6 +27,7 @@ from sbc_backend import BackendSettings, get_repository
 from sbc_backend.network import CachedHttpClient
 from sbc_backend.storage import atomic_write_parquet
 from sbc_backend.matchup_progress import starter_game_progress
+from sbc_backend.league_articles import load_league_articles, merge_articles
 
 APP_DIR = Path(__file__).resolve().parent
 BACKEND_SETTINGS = BackendSettings.from_env(APP_DIR)
@@ -164,7 +165,8 @@ def get_articles() -> pd.DataFrame:
         if column not in df.columns:
             df[column] = ""
     df = df[["Date", "Author", "Headline", "Body"]].copy()
-    return df[df["Headline"].astype(str).str.strip().ne("")].reset_index(drop=True)
+    # AI articles from the league desk (also printed in Pearson Press) join the sheet's.
+    return merge_articles(df, load_league_articles())
 
 @st.cache_data(ttl=60)
 def get_exceptions() -> pd.DataFrame:

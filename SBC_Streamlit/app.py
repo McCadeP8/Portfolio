@@ -21782,6 +21782,10 @@ if main_page == "Overview":
             body_plain = front_article_plain_text(body_html)
             configured_teams = [team for team in presentation.get("teams", []) if team in team_info]
             if not configured_teams:
+                # League desk articles name their teams.
+                configured_teams = [team.strip() for team in str(row.get("Teams", "") or "").split(",")
+                                    if team.strip() in team_info][:3]
+            if not configured_teams:
                 headline_lower = headline.lower()
                 configured_teams = [
                     team for team in team_info
@@ -21823,8 +21827,8 @@ if main_page == "Overview":
                 "sort_value": int(parsed_date.value) if pd.notna(parsed_date) else -article_position,
                 "read_time": front_article_read_time(body_html),
                 "body": body_html,
-                "deck": str(presentation.get("deck", fallback_deck)),
-                "kicker": str(presentation.get("kicker", "SBC League Report")),
+                "deck": str(presentation.get("deck", str(row.get("Deck", "") or "").strip() or fallback_deck)),
+                "kicker": str(presentation.get("kicker", str(row.get("Kicker", "") or "").strip() or "SBC League Report")),
                 "badges": [str(value) for value in presentation.get("badges", [])],
                 "facts": [str(value) for value in presentation.get("facts", [])],
                 "players": players,

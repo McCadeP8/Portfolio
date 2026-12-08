@@ -10,6 +10,11 @@ data_snapshots/pbp/checkpoints_*/
 # Every season archive (pbp_stat_events_YYYYYY.parquet) is committed, including
 # future ones the nightly job creates; test slices and checkpoints stay ignored.
 !data_snapshots/pbp/pbp_stat_events_[0-9][0-9][0-9][0-9][0-9][0-9].parquet
+# The league desk (Pearson Press, run in GitHub Actions) needs the official period
+# calendar (the Google Sheet copy lacks the 2027 corrections) and the award history.
+!data_snapshots/period_calendar.parquet
+!data_snapshots/award_history.parquet
+!data_snapshots/team_award_history.parquet
 
 # Local Codex-generated artifact workspaces and dependency junctions.
 .codex_artifacts/

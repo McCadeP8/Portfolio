@@ -30,7 +30,23 @@ def main(argv: list[str] | None = None) -> None:
     build.add_argument("--edition", default="daily")
     build.add_argument("--date", type=date.fromisoformat)
 
+    desk = commands.add_parser("league-desk",
+                               help="Write today's SBC league article, if one is due (about 10 a month).")
+    desk.add_argument("--date", type=date.fromisoformat, help="Run as if it were this date (YYYY-MM-DD).")
+    desk.add_argument("--dry-run", action="store_true",
+                      help="Print the planned article and its fact sheet; write nothing, call no API.")
+    desk.add_argument("--type", dest="force", default="",
+                      help="Write this story type now, ignoring the quota (e.g. power_rankings, ist, trade).")
+
     args = parser.parse_args(argv)
+
+    if args.command == "league-desk":
+        from pearson_press.league_desk.desk import load_env
+        from pearson_press.league_desk.desk import run as run_desk
+
+        load_env()
+        run_desk(args.date, dry_run=args.dry_run, force=args.force)
+        return
 
     if args.command == "specimen":
         from pearson_press.edition.specimen import build_specimen
