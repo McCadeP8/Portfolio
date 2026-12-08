@@ -319,6 +319,76 @@ def get_all_time_standings() -> pd.DataFrame:
     atomic_write_parquet(df, dataset_path("all_time_standings.parquet"), row_group_size=BACKEND_SETTINGS.parquet_row_group_size)
     notify("Completed run of get_all_time_standings")
 
+PLAYOFF_IST_SEEDS_URL = "https://docs.google.com/spreadsheets/d/1yQFnD0MK0cjO68_Mri6N115EmblyDW7Bza2hbY9Rerg/export?format=csv&gid=243607559"
+
+
+def update_postseason_brackets(today: date | None = None) -> dict:
+    """Put real teams into the IST and playoff bracket slots as rounds finish.
+
+    Seeds come from the playoff/IST seed sheet. With no IST seeds entered for the
+    season, the IST seeds follow the In-Season Tournament page's group rule once
+    the group stage is over. Later rounds advance from final scores.
+    """
+    from assign_jersey_matchups import assign_jerseys
+    from sbc_backend import brackets
+
+    schedule_path = dataset_path("all_time_scores.parquet")
+    schedule = pd.read_parquet(schedule_path)
+    year = current_year
+    team_conf = {team: info["conf"] for team, info in team_info.items()}
+    today = today or pd.Timestamp.now(tz="America/New_York").date()
+
+    try:
+        calendar = get_period_calendar()
+    except Exception as exc:
+        notify(f"Skipped bracket update: no period calendar ({type(exc).__name__}: {exc})", alert=True)
+        return {"status": "skipped"}
+    completed = brackets.completed_periods_from_calendar(calendar, year, pd.Timestamp(today))
+
+    try:
+        seed_sheet = read_csv_snapshot("playoff_ist_seeds", PLAYOFF_IST_SEEDS_URL, ttl_seconds=0)
+    except Exception as exc:
+        notify(f"Bracket update is using no seed sheet: {type(exc).__name__}: {exc}", alert=True)
+        seed_sheet = pd.DataFrame()
+
+    ist_seeds = brackets.seeds_from_sheet(seed_sheet, year, "IST Seed", team_conf)
+    ist_source = "seed sheet"
+    if not brackets.has_seeds(ist_seeds):
+        season = schedule[pd.to_numeric(schedule["Year"], errors="coerce").eq(year)]
+        group_periods = set(pd.to_numeric(season.loc[season["Round"].astype(str).eq("Group Stage"), "Period"], errors="coerce").dropna().astype(int))
+        if group_periods and group_periods <= completed:
+            ist_seeds = brackets.ist_seeds_from_groups(schedule, year, team_conf)
+            ist_source = "group stage"
+        else:
+            ist_source = "none yet"
+    playoff_seeds = brackets.seeds_from_sheet(seed_sheet, year, "Playoff Seed", team_conf)
+
+    update = brackets.resolve_brackets(
+        schedule,
+        year,
+        ist_seeds=ist_seeds,
+        playoff_seeds=playoff_seeds,
+        completed_periods=completed,
+        regular_season_wins=brackets.regular_season_wins(schedule, year),
+    )
+    for warning in update.warnings:
+        notify(f"Bracket: {warning}", alert=True)
+    if not update.changes:
+        notify(f"Bracket update: nothing new to fill (IST seeds from {ist_source})")
+        return {"changes": 0, "ist_seeds": ist_source, "warnings": update.warnings}
+
+    result = update.schedule
+    changed = result.index.isin(update.changed_index)
+    try:
+        result = assign_jerseys(result, pd.Series(changed, index=result.index))
+    except Exception as exc:
+        notify(f"Bracket games placed without jerseys: {type(exc).__name__}: {exc}", alert=True)
+    atomic_write_parquet(result, schedule_path, row_group_size=BACKEND_SETTINGS.parquet_row_group_size)
+    for change in update.changes:
+        notify(f"Bracket: {change['Round']} {change['Game_ID']} {change['column']} {change['from']} -> {change['to']}")
+    return {"changes": len(update.changes), "ist_seeds": ist_source, "warnings": update.warnings}
+
+
 def add_game_to_schedule(game_dict):
     schedule_path = dataset_path("all_time_scores.parquet")
     df = pd.read_parquet(schedule_path)
@@ -351,6 +421,8 @@ if __name__ == "__main__":
     refresh_sheet_snapshots()
     get_all_team_stats_history()
     get_all_time_rosters_history()
+    update_postseason_brackets()
     get_all_time_scores()
     get_all_time_standings()
+    update_postseason_brackets()
 

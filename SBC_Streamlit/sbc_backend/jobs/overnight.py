@@ -101,11 +101,15 @@ def refresh_pictures(context: JobContext) -> dict[str, Any]:
 def refresh_league(context: JobContext) -> dict[str, Any]:
     import big_data
 
+    # Brackets run twice: first so newly seeded games get scored tonight, then
+    # again so a round that just ended advances its winners.
     operations = (
         big_data.get_all_team_stats_history,
         big_data.get_all_time_rosters_history,
+        big_data.update_postseason_brackets,
         big_data.get_all_time_scores,
         big_data.get_all_time_standings,
+        big_data.update_postseason_brackets,
     )
     completed: list[str] = []
     for operation in operations:
