@@ -6109,7 +6109,8 @@ def render_standings_section(
             if max_pf_value is not None
             else '<div class="metric-main">—</div>'
         )
-        pick_note = {11: "Title Loser", 12: "Champion"}.get(pick, "By Max PF") if pick else "TBD"
+        max_pf_note = f"{float(max_pf_value):,.2f}" if max_pf_value is not None else "—"
+        pick_note = {11: "Title Loser", 12: "Champion"}.get(pick, max_pf_note) if pick else "TBD"
         pick_cell = (
             f'<div class="metric-main">#{pick}</div><div class="metric-rank">{pick_note}</div>'
             if pick

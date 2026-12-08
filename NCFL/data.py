@@ -30,6 +30,19 @@ LEAGUES = {
     "American": "1349456864814850048",
     "F12": "1349457011871354880",
 }
+# The season the LEAGUES ids above belong to. Update together with LEAGUES.
+LEAGUES_SEASON = 2026
+
+# Seasons where two schools sit on each other's Sleeper roster compared with the
+# Schools sheet TeamID. In 2026 Sleeper names roster 3 "Virginia" and roster 11
+# "UNC" (the sheet has UNC=3, Virginia=11, which is right for earlier seasons).
+# Entries: season -> [(conference, school_a, school_b)].
+SEASON_TEAM_SWAPS: dict[int, list[tuple[str, str, str]]] = {
+    2026: [("ACC", "UNC", "Virginia")],
+}
+# Sheet rows after this week were entered with the corrected names already
+# (Week 13 has the real UNC in the ACC title game), so leave them alone.
+SEASON_TEAM_SWAP_THROUGH_WEEK: dict[int, int] = {2026: 12}
 
 CONFERENCE_ALIASES = {
     "FCS": "F12",
@@ -496,6 +509,50 @@ def _normalize_conference(value: object) -> str:
     return aliases.get(conference.casefold(), conference)
 
 
+def schools_for_season(schools: pd.DataFrame, season: Optional[int]) -> pd.DataFrame:
+    """Schools sheet with TeamIDs corrected for SEASON_TEAM_SWAPS in that season."""
+    swaps = SEASON_TEAM_SWAPS.get(int(season)) if season is not None else None
+    if not swaps or schools.empty or not {"School", "Conference", "TeamID"}.issubset(schools.columns):
+        return schools
+    schools = schools.copy()
+    conferences = schools["Conference"].map(_normalize_conference)
+    for conference, school_a, school_b in swaps:
+        mask_a = conferences.eq(conference) & schools["School"].eq(school_a)
+        mask_b = conferences.eq(conference) & schools["School"].eq(school_b)
+        if mask_a.sum() != 1 or mask_b.sum() != 1:
+            continue
+        id_a = schools.loc[mask_a, "TeamID"].iloc[0]
+        id_b = schools.loc[mask_b, "TeamID"].iloc[0]
+        schools.loc[mask_a, "TeamID"] = id_b
+        schools.loc[mask_b, "TeamID"] = id_a
+    return schools
+
+
+def _swap_season_team_names(df: pd.DataFrame, columns: tuple[str, ...]) -> pd.DataFrame:
+    """Swap SEASON_TEAM_SWAPS school names in sheet data recorded with the old
+    roster mapping (schedule, NPL schedule, rankings, drafts)."""
+    if df.empty or "Year" not in df.columns:
+        return df
+    df = df.copy()
+    years = pd.to_numeric(df["Year"], errors="coerce")
+    for season, swaps in SEASON_TEAM_SWAPS.items():
+        in_season = years.eq(season)
+        last_week = SEASON_TEAM_SWAP_THROUGH_WEEK.get(season)
+        if last_week is not None and "Week" in df.columns:
+            in_season &= ~(pd.to_numeric(df["Week"], errors="coerce") > last_week)
+        if not in_season.any():
+            continue
+        for _, school_a, school_b in swaps:
+            for column in columns:
+                if column not in df.columns:
+                    continue
+                is_a = in_season & df[column].eq(school_a)
+                is_b = in_season & df[column].eq(school_b)
+                df.loc[is_a, column] = school_b
+                df.loc[is_b, column] = school_a
+    return df
+
+
 def _parse_bool(value: object) -> bool:
     if isinstance(value, bool):
         return value
@@ -682,6 +739,13 @@ def get_data() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, 
     player_pictures = player_pictures.loc[
         player_pictures["Player"].notna() & player_pictures["Player"].ne("")
     ].drop_duplicates("Player", keep="last").reset_index(drop=True)
+    # Sheet data recorded with the old roster mapping. weekly_starters.csv is
+    # already corrected at the source (play.py applies SEASON_TEAM_SWAPS).
+    schedule = _swap_season_team_names(schedule, ("TeamA", "TeamB"))
+    npl_schedule = _swap_season_team_names(npl_schedule, ("TeamA", "TeamB"))
+    scores = _swap_season_team_names(scores, ("Team",))
+    rankings = _swap_season_team_names(rankings, ("Team",))
+    drafts = _swap_season_team_names(drafts, ("Team",))
 
     return schools, conferences, schedule, scores, rankings, drafts, starters, bowls, player_pictures, npl_schedule
 
@@ -719,7 +783,8 @@ def load_published_starters() -> Tuple[pd.DataFrame, str]:
 
 
 def enrich_rosters(rosters: pd.DataFrame, schools: pd.DataFrame) -> pd.DataFrame:
-    schools = schools.copy()
+    # Rosters come from the LEAGUES ids, so map them with that season's TeamIDs.
+    schools = schools_for_season(schools, LEAGUES_SEASON).copy()
     schools["TeamID"] = pd.to_numeric(schools["TeamID"], errors="coerce")
     schools["Conference"] = schools["Conference"].map(_normalize_conference)
     schools = schools.rename(

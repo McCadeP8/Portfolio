@@ -110,9 +110,11 @@ def _requested_values(values: Iterable[Any] | None) -> set[str]:
     return {str(value).strip().casefold() for value in values or [] if str(value).strip()}
 
 
-def _team_lookup(schools: pd.DataFrame, conference: str) -> dict[int, str]:
+def _team_lookup(schools: pd.DataFrame, conference: str, year: int | None = None) -> dict[int, str]:
     if schools.empty or not {"School", "Conference", "TeamID"}.issubset(schools.columns):
         return {}
+    # Apply per-season roster corrections (e.g. UNC/Virginia in 2026).
+    schools = data_module.schools_for_season(schools, year)
 
     school_rows = schools.loc[
         schools["Conference"].astype(str).eq(_clean_conference(conference))
@@ -126,8 +128,13 @@ def _team_lookup(schools: pd.DataFrame, conference: str) -> dict[int, str]:
     }
 
 
-def _roster_lookup(league_id: str, conference: str, schools: pd.DataFrame) -> dict[int, dict[str, str]]:
-    roster_to_school = _team_lookup(schools, conference)
+def _roster_lookup(
+    league_id: str,
+    conference: str,
+    schools: pd.DataFrame,
+    year: int | None = None,
+) -> dict[int, dict[str, str]]:
+    roster_to_school = _team_lookup(schools, conference, year)
     rosters = _get_json(f"/league/{league_id}/rosters")
     lookup = {}
 
@@ -189,7 +196,7 @@ def _weekly_roster_rows_for_league(
     if player_lookup is None:
         player_lookup = players.set_index("player_id").to_dict("index")
     try:
-        roster_lookup = _roster_lookup(league_id, conference, schools)
+        roster_lookup = _roster_lookup(league_id, conference, schools, year)
     except requests.HTTPError as exc:
         if exc.response is not None and exc.response.status_code == 404:
             print(
@@ -380,7 +387,7 @@ def get_draft_results(
         for conference, league_id in leagues.items():
             try:
                 drafts = _get_json(f"/league/{league_id}/drafts") or []
-                roster_lookup = _roster_lookup(league_id, conference, schools)
+                roster_lookup = _roster_lookup(league_id, conference, schools, year)
             except requests.HTTPError as exc:
                 if exc.response is not None and exc.response.status_code == 404:
                     print(f"Skipping {year} {conference}: league was not found.")
