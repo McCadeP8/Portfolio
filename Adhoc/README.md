@@ -1,6 +1,6 @@
 # Ad-hoc analysis
 
-One-off social media pieces. Each is a frozen snapshot; the published copies live in `docs/adhoc/` and show up in the "Ad-hoc analysis" section of the portfolio site.
+One-off social media pieces. Each is a frozen snapshot; the published copies live in `docs/adhoc/` and show up under "Quick hits" in the Analysis section of the portfolio site (one row, newest first; set each card's `data-date` and the page sorts them).
 
 | Folder | What | Notes |
 |---|---|---|

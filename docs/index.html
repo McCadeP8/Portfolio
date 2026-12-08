@@ -168,9 +168,6 @@ h2{font-size:clamp(34px,4.5vw,46px);font-weight:800;line-height:1.1;margin:8px 0
 .bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--medium),var(--light))}
 
 /* notebooks */
-.nb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-@media(max-width:1100px){.nb-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.nb-grid{grid-template-columns:1fr}}
 .nb{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;color:var(--text);transition:border-color .2s,transform .2s,box-shadow .2s}
 .nb img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#151924;border-bottom:1px solid var(--line);transition:transform .5s ease}
 .nb:hover img{transform:scale(1.03)}
@@ -265,10 +262,22 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .duo-body li::before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:2px;background:var(--c,var(--border))}
 .duo-body .links{margin-top:auto}
 
-/* ad-hoc analysis */
-.adhoc{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-@media(max-width:1100px){.adhoc{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.adhoc{grid-template-columns:1fr}}
+/* analysis: essays + quick hits */
+/* shelves: one row, four across, newest on the left; arrows appear once a row overflows */
+.row-shelf + .row-shelf{margin-top:56px}
+.shelf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:18px}
+.shelf-head h3{font-size:26px;font-weight:800;line-height:1.1}
+.shelf-head p{color:var(--muted);font-size:16.5px;margin-top:4px;max-width:640px}
+.rail-nav{display:flex;gap:8px;flex-shrink:0}
+.rail-nav[hidden]{display:none}
+.rail-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;cursor:pointer;transition:border-color .15s,background .15s,opacity .15s}
+.rail-btn:hover:not(:disabled){border-color:var(--border);background:var(--dark)}
+.rail-btn:disabled{opacity:.3;cursor:default}
+.rail{--per:4;--gap:18px;display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:8px 0 12px;margin:-8px 0 -12px}
+.rail::-webkit-scrollbar{display:none}
+.rail > *{flex:0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));scroll-snap-align:start;min-width:0}
+@media(max-width:1100px){.rail{--per:2}}
+@media(max-width:560px){.rail{--per:1}}
 .clip{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .2s,box-shadow .2s}
 .clip:hover{border-color:var(--c,var(--border));box-shadow:0 18px 40px -20px rgba(62,146,204,.45)}
 .clip::before{content:"";height:3px;background:var(--c,var(--border))}
@@ -375,7 +384,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="nav-links">
       <a href="#work">Work</a>
       <a href="#more">Projects</a>
-      <a href="#adhoc">Ad-hoc</a>
+      <a href="#adhoc">Analysis</a>
       <a href="#approach">Approach</a>
       <a href="#skills">Skills</a>
       <a href="#writing">Writing</a>
@@ -637,12 +646,37 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <section id="adhoc">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="kicker">Ad-hoc analysis</div>
-      <h2>Quick answers to the question of the night.</h2>
-      <p class="sub">One-off pieces built in an evening: a question comes up during a game or a playoff race, and the answer goes out as an animated chart or a short notebook. Each is a snapshot of its moment.</p>
+      <div class="kicker">Analysis</div>
+      <h2>Questions worth answering, at two speeds.</h2>
+      <p class="sub">Some questions deserve a week of digging and a full write-up. Others come up mid-game and deserve an answer before the final whistle.</p>
     </div>
-    <div class="adhoc">
-      <article class="clip reveal" style="--c:#013369">
+
+    <div class="row-shelf reveal" id="notebooks">
+      <div class="shelf-head">
+        <div>
+          <h3>Visual essays &amp; papers</h3>
+          <p>Longer R notebooks: a full dataset, a method, and a write-up that walks through what it found.</p>
+        </div>
+        <div class="rail-nav" hidden><button type="button" class="rail-btn" data-dir="-1" aria-label="Newer">&#8592;</button><button type="button" class="rail-btn" data-dir="1" aria-label="Older">&#8594;</button></div>
+      </div>
+      <div class="rail">
+      <a class="nb" data-date="2025-08-08" href="Voronoi_Example.html"><img src="shots/nb_voronoi.jpg" alt="" loading="lazy"><div class="nb-text"><em>NBA · k-means · Voronoi</em><b>Who Owns Every Inch of the Floor?</b><span>219,527 shots clustered into zones, then mapped by efficiency, top scorers, teams and points above expected</span></div></a>
+      <a class="nb" data-date="2025-08-08" href="Octopus.html"><img src="shots/nb_octopus.jpg" alt="" loading="lazy"><div class="nb-text"><em>NBA · league design · simulation</em><b>What If Every Win Wasn't Worth the Same?</b><span>The whole 2024-25 season re-scored under the eight-leg Octopus format: standings, stakes and elimination dates</span></div></a>
+      <a class="nb" data-date="2025-08-08" href="NBA_Birthday_Analysis.html"><img src="shots/nb_birthday.jpg" alt="" loading="lazy"><div class="nb-text"><em>NBA · web scraping</em><b>The Best Birthdays in Basketball</b><span>Every player's birthday scraped to find the strongest five-day lineups, and a look at the relative age effect</span></div></a>
+      <a class="nb" data-date="2025-08-08" href="Venn_Diagrams.html"><img src="shots/nb_venn.jpg" alt="" loading="lazy"><div class="nb-text"><em>Visualization · geometry</em><b>Venn Diagrams That Don't Lie</b><span>Area-accurate Venn diagrams solved numerically, applied to Utah hockey, the Jazz frontcourt and Tiger vs. Phil</span></div></a>
+      </div>
+    </div>
+
+    <div class="row-shelf reveal" id="quick-hits">
+      <div class="shelf-head">
+        <div>
+          <h3>Quick hits</h3>
+          <p>One question, one chart, posted the same night. Each is a snapshot of its moment, built for social.</p>
+        </div>
+        <div class="rail-nav" hidden><button type="button" class="rail-btn" data-dir="-1" aria-label="Newer">&#8592;</button><button type="button" class="rail-btn" data-dir="1" aria-label="Older">&#8594;</button></div>
+      </div>
+      <div class="rail">
+      <article class="clip" data-date="2026-12-08" style="--c:#013369">
         <a class="still" href="adhoc/nfl_division_sweeps.png" target="_blank" rel="noopener">
           <img src="adhoc/nfl_division_sweeps.png" style="object-position:top" alt="Graphic of the five NFL divisions to go 14-2 against another division since 2002, with each team's record and point differential in those games, plus the five 13-3 matchups" loading="lazy">
         </a>
@@ -654,7 +688,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
           <div class="when">2002–2026 regular seasons · through Week 13</div>
         </div>
       </article>
-      <article class="clip reveal" style="--c:#0062B8">
+      <article class="clip" data-date="2026-12-03" style="--c:#0062B8">
         <a class="still" href="adhoc/jay_hill_defense.png" target="_blank" rel="noopener">
           <img src="adhoc/jay_hill_defense.png" alt="Scatter plot of points allowed per game against record for every FBS team, 2023 to 2026, highlighting BYU 2023, 2024 and 2025 and Michigan 2026" loading="lazy">
         </a>
@@ -666,7 +700,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
           <div class="when">2023–2026 FBS regular seasons · first 12 games</div>
         </div>
       </article>
-      <article class="clip reveal" style="--c:#4E008E">
+      <article class="clip" data-date="2026-12-02" style="--c:#4E008E">
         <video controls muted playsinline preload="metadata" poster="adhoc/jazz_rolling_3p.png">
           <source src="adhoc/jazz_rolling_3p.mp4" type="video/mp4">
         </video>
@@ -678,7 +712,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
           <div class="when">2026-27 · 21 games · 807 Jazz 3PA · through Nov 29</div>
         </div>
       </article>
-      <article class="clip reveal" style="--c:#B30838">
+      <article class="clip" data-date="2026-12-01" style="--c:#B30838">
         <video controls muted playsinline preload="metadata" poster="adhoc/rsl_west_race.png">
           <source src="adhoc/rsl_west_race.mp4" type="video/mp4">
         </video>
@@ -690,14 +724,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
           <div class="when">2026 MLS regular season · Decision Day</div>
         </div>
       </article>
-    </div>
-
-    <h3 class="sub-h reveal" id="notebooks">R notebooks &amp; visual essays</h3>
-    <div class="nb-grid">
-      <a class="nb reveal" href="Voronoi_Example.html"><img src="shots/nb_voronoi.jpg" alt="" loading="lazy"><div class="nb-text"><em>NBA · k-means · Voronoi</em><b>Who Owns Every Inch of the Floor?</b><span>219,527 shots clustered into zones, then mapped by efficiency, top scorers, teams and points above expected</span></div></a>
-      <a class="nb reveal" href="Octopus.html"><img src="shots/nb_octopus.jpg" alt="" loading="lazy"><div class="nb-text"><em>NBA · league design · simulation</em><b>What If Every Win Wasn't Worth the Same?</b><span>The whole 2024-25 season re-scored under the eight-leg Octopus format: standings, stakes and elimination dates</span></div></a>
-      <a class="nb reveal" href="NBA_Birthday_Analysis.html"><img src="shots/nb_birthday.jpg" alt="" loading="lazy"><div class="nb-text"><em>NBA · web scraping</em><b>The Best Birthdays in Basketball</b><span>Every player's birthday scraped to find the strongest five-day lineups, and a look at the relative age effect</span></div></a>
-      <a class="nb reveal" href="Venn_Diagrams.html"><img src="shots/nb_venn.jpg" alt="" loading="lazy"><div class="nb-text"><em>Visualization · geometry</em><b>Venn Diagrams That Don't Lie</b><span>Area-accurate Venn diagrams solved numerically, applied to Utah hockey, the Jazz frontcourt and Tiger vs. Phil</span></div></a>
+      </div>
     </div>
   </div>
 </section>
@@ -950,6 +977,29 @@ fetch("pearson-press/latest.json",{cache:"no-store"}).then(r=>r.json()).then(d=>
   const label=day.toLocaleDateString("en-US",{month:"short",day:"numeric"});
   const a=document.getElementById("pp-latest"); if(a) a.textContent="Read the "+label+" edition ↗";
 }).catch(()=>{});
+</script>
+<script>
+/* Shelves: sort each rail newest-first by data-date (so new cards can be added anywhere),
+   and show the arrows only when the row holds more cards than fit. */
+document.querySelectorAll('.row-shelf').forEach(shelf => {
+  const rail = shelf.querySelector('.rail'), nav = shelf.querySelector('.rail-nav');
+  [...rail.children].map((el, i) => ({el, i, d: el.dataset.date || ''}))
+    .sort((a, b) => b.d.localeCompare(a.d) || a.i - b.i)
+    .forEach(({el}) => rail.appendChild(el));
+  const [prev, next] = nav.querySelectorAll('.rail-btn');
+  const update = () => {
+    const max = rail.scrollWidth - rail.clientWidth;
+    nav.hidden = max <= 2;
+    prev.disabled = rail.scrollLeft <= 2;
+    next.disabled = rail.scrollLeft >= max - 2;
+  };
+  nav.querySelectorAll('.rail-btn').forEach(b => b.addEventListener('click', () =>
+    rail.scrollBy({left: +b.dataset.dir * rail.clientWidth, behavior: 'smooth'})));
+  rail.addEventListener('scroll', update, {passive: true});
+  new ResizeObserver(update).observe(rail);
+  new MutationObserver(update).observe(rail, {childList: true});
+  update();
+});
 </script>
 </body>
 </html>
