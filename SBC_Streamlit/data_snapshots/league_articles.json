@@ -1,0 +1,58 @@
+{
+ "articles": [
+  {
+   "id": "2026-12-08-lansing-and-vancouver-top-a-list-where-the-numbers-outrank-t",
+   "date": "2026-12-08",
+   "type": "power_rankings",
+   "event_key": "power_rankings-2027-p13",
+   "author": "Dee Vance",
+   "byline": "Dee Vance, By the Numbers",
+   "persona": "vance",
+   "kicker": "Power Rankings",
+   "headline": "Lansing and Vancouver top a list where the numbers outrank the records",
+   "deck": "After period 13, average score tells a cleaner story than win-loss, and a few hot streaks do not survive the audit.",
+   "paragraphs": [
+    "Welcome to the audit. I rank by average score first, record second and form third, because category totals do not lie and win-loss records sometimes do. Here are all 30 teams, in tiers.",
+    "Tier one: the contenders. 1. Lansing Lagoon (25-1): The best average score in the league at 305.3, plus a 340-73 win over San Jose and a 314.5-98.5 Cup win over Columbus. Pascal Siakam, Deni Avdija and Alperen Sengun give them balance, which is why this is not close.",
+    "2. Vancouver Forest (24-2): A 13-game win streak and a 297.2 average, with Victor Wembanyama leading the league in blocks and plus-minus. The only reason they sit second is that Lansing's average is higher.",
+    "3. El Paso Vipers (21-5): 277.4 per period, built on Giannis Antetokounmpo's 540 points and 244 rebounds. Four straight wins and a 3-1 Cup group record make them the clear third.",
+    "4. St. Louis 66ers (20-6): A 264.1 average, a perfect 4-0 in the Cup group stage and Luka Doncic at 36.3 points a game. They won 340-73 over Manchester in period 13, which is the kind of result that does not happen by luck.",
+    "5. Cincinnati Chili (19-7): A 267 average is better than St. Louis's, but the Chili dropped one spot in the league table and lost to Anaheim 217-196 in period 13. Devin Booker, Franz Wagner and Zion Williamson are still a strong trio.",
+    "Tier two: the real playoff teams. 6. Anaheim Mice (18-8): Up two spots, with a 361-52 win over Boise on the card and a 248.5 average. Ty Jerome and Walker Kessler are doing the work.",
+    "7. Birmingham Bandits (17-9): A 249.2 average is slightly better than Anaheim's, but the last ten are a muddled LLWWWLWLLW. They lost 345.5-67.5 to Vegas, and that is a warning.",
+    "8. Baltimore Blue Crabs (16-10): A 247.4 average and a recent run of wins, led by Darius Garland and Michael Porter Jr. They are underrated.",
+    "9. Seattle Brew (17-9): The record is better than the 228.6 average suggests, and a 7-7 conference record backs up that suspicion. Call it a mild mirage, though Jamal Murray is real.",
+    "10. Manchester Trout (16-10): They fell four spots, and a 73-point period against St. Louis explains why. Shai Gilgeous-Alexander has 672 points, so the floor is high.",
+    "11. Anchorage Killer Whales (15-11): A 234.3 average and a 4-0 Cup group record, but also a 0-3 division record. They are good, not elite.",
+    "12. Tampa Bay Flamingos (15-11): Nikola Jokic is still doing everything, but the team has lost its last two. A 225.8 average says solid.",
+    "Tier three: the middle. 13. Providence Pilgrims (14-12): A 205.2 average and three straight losses, though Karl-Anthony Towns leads the league in rebounds.",
+    "14. Lincoln Bully (14-12): A 200.9 average with a 290-123 win over Providence in period 13. LaMelo Ball carries a lot.",
+    "15. Pittsburgh Bridge (10-16): The record is poor but the 211.2 average is better than the record deserves. A 4-0 Cup group start suggests the table is lying a little, and Jalen Brunson has 557 points.",
+    "16. Columbus Arches (11-15): A 211.6 average and up four spots, the biggest riser in the East. Real improvement, not a mirage.",
+    "17. Honolulu Diamonds (12-14): The reigning champions have won nine of their last ten and gained three spots. Josh Giddey leads the league in assists.",
+    "18. Little Rock Big Foot (12-14): A 202.6 average and a 5-0 division record, helped by Anthony Davis. They went 0-4 in the Cup group.",
+    "19. Tulsa Tornado (10-16): Down three spots with a 195.9 average. Darius Acuff Jr. is excellent, and the team is not.",
+    "20. Buffalo Daredevils (11-15): A 198.1 average and Kevin Durant's 463 points. They are stuck.",
+    "21. Boise Spuds (13-13): The record flatters them, as a 176.8 average and a 0-4 Cup group record show. They fell two spots, and I expect more.",
+    "Tier four: the basement. 22. San Diego Seals (10-16): A 187.1 average and a 309-104 win over Jacksonville that stands out. Dyson Daniels leads the league in steals.",
+    "23. Des Moines Racoons (10-16): Down six spots and ten straight losses, with a 163.5 average. The slide is real.",
+    "24. Kentucky Thoroughbreds (9-17): A 172.6 average and a 0-4 Cup group record. Saddiq Bey is still the lone bright spot.",
+    "25. Vegas Blackjack (9-17): Up three spots, with a 371-42 win over Albuquerque and a 345.5-67.5 win over Birmingham. A 170.6 average says the surge is early.",
+    "26. Albuquerque Armadillos (6-20): A 161.7 average, even after a 319.5-93.5 win over Jacksonville.",
+    "27. Nashville Strings (5-21): A 141.5 average, but up two spots with Stephon Castle running the show.",
+    "28. Jacksonville Manatees (5-21): A 140.5 average and a 0-6 division record.",
+    "29. Austin Bats (5-21): A 125.1 average and 13 straight losses.",
+    "30. San Jose Seagulls (0-26): A 66.1 average and 26 straight losses. The numbers have not budged, and neither have I."
+   ],
+   "teams": [
+    "Lansing",
+    "Vancouver",
+    "El Paso"
+   ],
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0488,
+   "status": "published",
+   "created_at": "2026-12-08T17:10:37"
+  }
+ ]
+}
