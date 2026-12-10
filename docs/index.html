@@ -440,7 +440,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="section-head reveal">
       <div class="kicker">Selected work</div>
       <h2>Start with these five.</h2>
-      <p class="sub">The projects I'd show first: a league front office, a research paper, a self-writing newspaper, a second-by-second NHL model and the whole NFL season on a map. Let it play or click through. Everything else is further down.</p>
+      <p class="sub">The projects I'd show first: a league front office, a self-writing newspaper, a poker series played against bots, the whole NFL season on a map and a research paper. Let it play or click through. Everything else is further down.</p>
     </div>
 
     <div class="spot reveal" id="spot" aria-roledescription="carousel" aria-label="Featured projects">
@@ -459,24 +459,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
           </div>
         </article>
 
-        <article class="spot-slide" id="s2" role="tabpanel" aria-labelledby="t2" style="--c:var(--teal)" hidden>
-          <a class="spot-media light" href="scouting-lab.html" target="_blank" rel="noopener" aria-label="Open the SBCFBL Scouting Lab report"><img src="scouting-lab.jpg" alt="SBCFBL Scouting Lab report cover"></a>
-          <div class="spot-body">
-            <span class="badge">Research paper</span>
-            <h3>📈 SBCFBL Scouting Lab</h3>
-            <div class="tagline">Putting a number on team chemistry.</div>
-            <p>A Quarto research report on my 30-team fantasy basketball league, built on a tested Python package. It models how each of 13 scoring categories turns into matchup wins, backtests those models on six seasons and 6,777 matchups, and separates every player's portable talent from their chemistry with their current team.</p>
-            <ul class="checks">
-              <li>Logistic win models for every category, plus an overall matchup-win model</li>
-              <li>Every player's fit scored on all 30 teams</li>
-              <li>Archetypes from k-means and Ward hierarchical clustering</li>
-            </ul>
-            <div class="tags"><span class="tag">Python</span><span class="tag">Quarto</span><span class="tag">logistic regression</span><span class="tag">backtesting</span><span class="tag">clustering</span></div>
-            <div class="links"><a class="go" href="scouting-lab.html" target="_blank" rel="noopener">Read the report ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/fantasy_basketball_model" target="_blank" rel="noopener">Source</a></div>
-          </div>
-        </article>
-
-        <article class="spot-slide" id="s3" role="tabpanel" aria-labelledby="t3" style="--c:var(--light)" hidden>
+        <article class="spot-slide" id="s2" role="tabpanel" aria-labelledby="t2" style="--c:var(--light)" hidden>
           <a class="spot-media light" href="pearson-press/latest.pdf" target="_blank" rel="noopener" aria-label="Open the latest Pearson Press edition"><img src="pearson-press/latest-front.jpg" alt="Front page of the latest Pearson Press edition"></a>
           <div class="spot-body">
             <span class="badge">Automation &amp; AI</span>
@@ -493,24 +476,24 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
           </div>
         </article>
 
-        <article class="spot-slide" id="s4" role="tabpanel" aria-labelledby="t4" style="--c:var(--red)" hidden>
-          <a class="spot-media" href="https://nhl-metrics.streamlit.app/" target="_blank" rel="noopener" aria-label="Open NHL State Lab"><img src="shots/nhl.jpg" alt="NHL State Lab app showing lineup balance and expected goals by game state"></a>
+        <article class="spot-slide" id="s3" role="tabpanel" aria-labelledby="t3" style="--c:var(--red)" hidden>
+          <a class="spot-media" href="https://mccadep8.github.io/mccade_series_of_poker/" target="_blank" rel="noopener" aria-label="Play McCade's Series of Poker"><img src="shots/poker.jpg" alt="McCade's Series of Poker: a nine-handed No-Limit Hold'em table against bot opponents"></a>
           <div class="spot-body">
-            <span class="badge">NHL · nightly</span>
-            <h3>🏒 NHL State Lab</h3>
-            <div class="tagline">Goals and expected goals by game state, second by second.</div>
-            <p>Rebuilds who was on the ice for every second of every game from official shift charts, labels each event with the score before it happened, and breaks down performance by manpower and score.</p>
+            <span class="badge">Game &amp; simulation</span>
+            <h3>♠️ McCade's Series of Poker</h3>
+            <div class="tagline">A whole summer poker series, played against bots.</div>
+            <p>A browser game where you create a player, manage a bankroll and work through a 100-event, World Series–style schedule against AI opponents. Every game in the Dealer's Choice rotation is playable: Hold'em, Omaha, Stud, Razz and the draw games, in No-Limit, Pot-Limit and Limit.</p>
             <ul class="checks">
-              <li>One-second on-ice states from NHL shift and play-by-play APIs</li>
-              <li>MoneyPuck shot-level xG joined in; configurable goal attribution</li>
-              <li>Score-flow transition view; incremental, resumable ingestion</li>
+              <li>Bots built from skill profiles: archetypes, bluffing, tilt and think time</li>
+              <li>Full tournament engine: late registration, re-entries, flights, table balancing</li>
+              <li>Career mode, quick games and stats from every hand you play</li>
             </ul>
-            <div class="tags"><span class="tag">xG</span><span class="tag">time-series</span><span class="tag">NHL API</span><span class="tag">ETL</span></div>
-            <div class="links"><a class="go" href="https://nhl-metrics.streamlit.app/" target="_blank" rel="noopener">Launch app ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/NHL_State_Lab" target="_blank" rel="noopener">Source</a></div>
+            <div class="tags"><span class="tag">TypeScript</span><span class="tag">React</span><span class="tag">Vite</span><span class="tag">game AI</span><span class="tag">Monte Carlo</span></div>
+            <div class="links"><a class="go" href="https://mccadep8.github.io/mccade_series_of_poker/" target="_blank" rel="noopener">Play ↗</a><a class="src" href="https://github.com/McCadeP8/mccade_series_of_poker" target="_blank" rel="noopener">Source</a></div>
           </div>
         </article>
 
-        <article class="spot-slide" id="s5" role="tabpanel" aria-labelledby="t5" style="--c:var(--orange)" hidden>
+        <article class="spot-slide" id="s4" role="tabpanel" aria-labelledby="t4" style="--c:var(--orange)" hidden>
           <a class="spot-media" href="https://nfl-schedule.streamlit.app/" target="_blank" rel="noopener" aria-label="Open NFL Schedule Hub"><img src="shots/nfl.jpg" alt="NFL Schedule Hub app showing the 2026 league schedule grid"></a>
           <div class="spot-body">
             <span class="badge">NFL</span>
@@ -527,16 +510,33 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
           </div>
         </article>
 
+        <article class="spot-slide" id="s5" role="tabpanel" aria-labelledby="t5" style="--c:var(--teal)" hidden>
+          <a class="spot-media light" href="scouting-lab.html" target="_blank" rel="noopener" aria-label="Open the SBCFBL Scouting Lab report"><img src="scouting-lab.jpg" alt="SBCFBL Scouting Lab report cover"></a>
+          <div class="spot-body">
+            <span class="badge">Research paper</span>
+            <h3>📈 SBCFBL Scouting Lab</h3>
+            <div class="tagline">Putting a number on team chemistry.</div>
+            <p>A Quarto research report on my 30-team fantasy basketball league, built on a tested Python package. It models how each of 13 scoring categories turns into matchup wins, backtests those models on six seasons and 6,777 matchups, and separates every player's portable talent from their chemistry with their current team.</p>
+            <ul class="checks">
+              <li>Logistic win models for every category, plus an overall matchup-win model</li>
+              <li>Every player's fit scored on all 30 teams</li>
+              <li>Archetypes from k-means and Ward hierarchical clustering</li>
+            </ul>
+            <div class="tags"><span class="tag">Python</span><span class="tag">Quarto</span><span class="tag">logistic regression</span><span class="tag">backtesting</span><span class="tag">clustering</span></div>
+            <div class="links"><a class="go" href="scouting-lab.html" target="_blank" rel="noopener">Read the report ↗</a><a class="src" href="https://github.com/McCadeP8/Portfolio/tree/main/fantasy_basketball_model" target="_blank" rel="noopener">Source</a></div>
+          </div>
+        </article>
+
         <button class="spot-arrow prev" type="button" aria-label="Previous project">‹</button>
         <button class="spot-arrow next" type="button" aria-label="Next project">›</button>
       </div>
 
       <div class="spot-tabs" role="tablist" aria-label="Choose a featured project">
         <button role="tab" id="t1" aria-controls="s1" aria-selected="true" style="--c:var(--gold)"><em>01</em><b>SBCFBL Cap Sheets</b><span>League front office</span><i class="bar"><i></i></i></button>
-        <button role="tab" id="t2" aria-controls="s2" aria-selected="false" style="--c:var(--teal)"><em>02</em><b>Scouting Lab</b><span>Research paper</span><i class="bar"><i></i></i></button>
-        <button role="tab" id="t3" aria-controls="s3" aria-selected="false" style="--c:var(--light)"><em>03</em><b>Pearson Press</b><span>Self-writing newspaper</span><i class="bar"><i></i></i></button>
-        <button role="tab" id="t4" aria-controls="s4" aria-selected="false" style="--c:var(--red)"><em>04</em><b>NHL State Lab</b><span>Second-by-second game states</span><i class="bar"><i></i></i></button>
-        <button role="tab" id="t5" aria-controls="s5" aria-selected="false" style="--c:var(--orange)"><em>05</em><b>NFL Schedule Hub</b><span>Season travel &amp; schedule maps</span><i class="bar"><i></i></i></button>
+        <button role="tab" id="t2" aria-controls="s2" aria-selected="false" style="--c:var(--light)"><em>02</em><b>Pearson Press</b><span>Self-writing newspaper</span><i class="bar"><i></i></i></button>
+        <button role="tab" id="t3" aria-controls="s3" aria-selected="false" style="--c:var(--red)"><em>03</em><b>Series of Poker</b><span>Tournament game vs. bots</span><i class="bar"><i></i></i></button>
+        <button role="tab" id="t4" aria-controls="s4" aria-selected="false" style="--c:var(--orange)"><em>04</em><b>NFL Schedule Hub</b><span>Season travel &amp; schedule maps</span><i class="bar"><i></i></i></button>
+        <button role="tab" id="t5" aria-controls="s5" aria-selected="false" style="--c:var(--teal)"><em>05</em><b>Scouting Lab</b><span>Research paper</span><i class="bar"><i></i></i></button>
       </div>
     </div>
   </div>
@@ -547,7 +547,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="section-head reveal">
       <div class="kicker">More projects</div>
       <h2>The rest of the shelf.</h2>
-      <p class="sub">Eight more apps, each built for a real league or a real question, plus a way into everything else in the repo.</p>
+      <p class="sub">Nine more apps, each built for a real league or a real question, plus a way into everything else in the repo.</p>
     </div>
     <div class="shelf">
 
@@ -578,6 +578,16 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
           <h3>NBA State Lab</h3>
           <p>Scores how consistent each coach's rotation is against the team's last 10 games. 100 is average.</p>
           <div class="mini-links"><a href="https://nba-metrics.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/NBA_State_Lab" target="_blank" rel="noopener">Source</a></div>
+        </div>
+      </article>
+
+      <article class="mini reveal" style="--c:var(--red)">
+        <a class="mini-shot" href="https://nhl-metrics.streamlit.app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="shots/nhl.jpg" alt="" loading="lazy"></a>
+        <div class="mini-body">
+          <div class="mini-top"><span class="sport">NHL</span><span class="live"><span class="dot"></span>nightly</span></div>
+          <h3>NHL State Lab</h3>
+          <p>Goals and expected goals by game state, rebuilt second by second from official shift charts.</p>
+          <div class="mini-links"><a href="https://nhl-metrics.streamlit.app/" target="_blank" rel="noopener">Launch ↗</a><a href="https://github.com/McCadeP8/Portfolio/tree/main/NHL_State_Lab" target="_blank" rel="noopener">Source</a></div>
         </div>
       </article>
 
