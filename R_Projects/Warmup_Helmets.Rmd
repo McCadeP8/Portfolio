@@ -1,0 +1,703 @@
+---
+title: "Take Off the Helmet"
+pagetitle: "Take Off the Helmet | McCade Pearson"
+author: "McCade Pearson"
+output:
+  html_document:
+    theme: default
+    highlight: null
+    code_folding: hide
+    css: _mccadep8/notebook.css
+    self_contained: true
+---
+
+```{r setup, include = FALSE}
+source("_mccadep8/theme.R")
+knitr::opts_chunk$set(
+  warning = FALSE, message = FALSE, fig.align = "center",
+  dpi = 96, fig.retina = 2, fig.width = 12, fig.height = 7.5, fig.showtext = TRUE,
+  dev.args = list(bg = p8$panel))
+
+library(tidyverse)
+library(gt)
+library(gtExtras)
+library(scales)
+library(ggrepel)
+library(ggtext)
+library(broom)
+
+# Data comes from warmup_helmets/build_data.R (MoneyPuck, NHL API, CapWages).
+data_dir <- "warmup_helmets/data"
+grp_cols <- c("Bare head" = p8$gold, "Helmet" = p8$light)
+season_label <- function(s) paste0(s, "-", substr(s + 1, 3, 4))
+pct <- function(x, digits = 0) paste0(round(100 * x, digits), "%")
+```
+
+```{r Data, include = FALSE}
+hist <- read_csv(file.path(data_dir, "skater_history.csv"), show_col_types = FALSE)
+bios <- read_csv(file.path(data_dir, "bios.csv"), show_col_types = FALSE)
+cap  <- read_csv(file.path(data_dir, "cap_hits.csv"), show_col_types = FALSE) |>
+  mutate(season = as.integer(substr(season, 1, 4)))
+
+five <- hist |>
+  filter(situation == "5on5") |>
+  transmute(playerId, season, toi5 = icetime / 60, xgf5 = OnIce_F_xGoals, xga5 = OnIce_A_xGoals)
+
+# One row per skater-season, all situations. Goalies were dropped in the build.
+# Rule 9.6: a skater who debuted in 2019-20 or later wears a helmet in warmups.
+sk <- hist |>
+  filter(situation == "all", games_played > 0) |>
+  left_join(five, by = c("playerId", "season")) |>
+  left_join(bios |> select(player_id, draft_overall, first_name, last_name), by = c("playerId" = "player_id")) |>
+  # MoneyPuck's name column drops accents inconsistently; the NHL API's names are clean.
+  mutate(name = coalesce(paste(first_name, last_name), name)) |>
+  left_join(cap |> select(player_id, season, cap_hit), by = c("playerId" = "player_id", "season")) |>
+  mutate(helmet     = debut_season >= 2019,
+         group      = factor(if_else(helmet, "Helmet", "Bare head"), levels = c("Bare head", "Helmet")),
+         pos        = if_else(position == "D", "Defense", "Forward"),
+         nhl_season = season - debut_season + 1,
+         age        = as.numeric(as.Date(paste0(season, "-10-01")) - birth_date) / 365.25,
+         debut_age  = age - (nhl_season - 1),
+         toi        = icetime / 60,
+         toi_gp     = toi / games_played,
+         pts_gp     = I_F_points / games_played,
+         goals_gp   = I_F_goals / games_played,
+         p60        = I_F_points / toi * 60,
+         gs_gp      = gameScore / games_played,
+         xgf_pct    = 100 * xgf5 / (xgf5 + xga5),
+         pick       = coalesce(draft_overall, 260),
+         undrafted  = is.na(draft_overall),
+         lbl        = season_label(season))
+
+# "Today": 2025-26 and 2026-27 so far (through Dec 10, 2026). Qualified = 10+ games (5+ this season).
+now  <- sk |> filter(season >= 2025)
+qual <- now |> filter(games_played >= if_else(season == 2025, 10, 5))
+q25  <- sk |> filter(season == 2025, games_played >= 20)   # the modelling sample
+```
+
+```{r Facts, include = FALSE}
+gap <- qual |>
+  group_by(season, group) |>
+  summarise(pgp = mean(pts_gp), toi = mean(toi_gp), cap = mean(cap_hit, na.rm = TRUE), n = n(), .groups = "drop") |>
+  pivot_wider(names_from = group, values_from = c(pgp, toi, cap, n))
+g25 <- gap |> filter(season == 2025)
+g26 <- gap |> filter(season == 2026)
+pgp_adv25 <- g25$`pgp_Bare head` / g25$pgp_Helmet - 1
+pgp_adv26 <- g26$`pgp_Bare head` / g26$pgp_Helmet - 1
+cap_mult  <- g25$`cap_Bare head` / g25$cap_Helmet
+n_bare_26 <- sum(now$season == 2026 & !now$helmet)
+n_all_26  <- sum(now$season == 2026)
+
+top20 <- now |> filter(season == 2025) |> slice_max(I_F_points, n = 20, with_ties = FALSE)
+top50 <- now |> filter(season == 2025) |> slice_max(I_F_points, n = 50, with_ties = FALSE)
+bare_top20 <- sum(!top20$helmet)
+bare_top50 <- sum(!top50$helmet)
+share_bare_25 <- mean(!now$helmet[now$season == 2025])
+```
+
+```{=html}
+<div class="p8-topbar">
+  <a class="p8-brand" href="index.html"><span class="p8-mark">P8</span>McCade Pearson</a>
+  <a href="index.html#notebooks">← All projects</a>
+</div>
+
+<header class="p8-hero">
+  <span class="p8-kicker">NHL · Causal inference · Survivorship bias</span>
+  <h1 class="p8-title">Take off <span class="accent">the helmet.</span></h1>
+  <p class="p8-dek">Since 2019, the NHL has made every new player wear a helmet in pregame warmups. The veterans who came before still skate bare-headed. Two seasons of data say the bare heads score more, play more and get paid more. This notebook builds the case that the helmet is holding today's players back, takes it apart, and then prices out whether a team should pay a $5,000-a-game fine to let its players skip it.</p>
+  <div class="p8-meta">
+    <span><b>Data</b>MoneyPuck, NHL stats API, CapWages</span>
+    <span><b>Seasons</b>2008-09 to 2026-27 (through Dec 10), skaters only</span>
+    <span><b>Methods</b>regression, cohort survival, placebo tests, simulation</span>
+    <span><b>Tools</b>R · ggplot2 · gt · broom</span>
+  </div>
+</header>
+
+<div class="p8-stats">
+  <div class="p8-stat" style="--c:#F9C74F"><b>+`r pct(pgp_adv25)`</b><span>points per game for bare-headed skaters in 2025-26</span></div>
+  <div class="p8-stat" style="--c:#F94144"><b>`r round(cap_mult, 1)`×</b><span>the average cap hit of helmeted skaters</span></div>
+  <div class="p8-stat" style="--c:#43AA8B"><b>`r bare_top20`<span style="font-size:.5em"> of 20</span></b><span>top scorers in 2025-26 warmed up bare-headed</span></div>
+  <div class="p8-stat"><b>$0</b><span>of value bought by a $5,000-a-game fine to skip it</span></div>
+</div>
+```
+
+## <span class="p8-num">01 / THE RULE</span>A helmet for warmups, and only for some
+
+NHL Rule 9.6 says any player who made his NHL debut in 2019-20 or later has to wear a helmet during pregame warmups. Everyone who debuted before that is grandfathered and can warm up bare-headed, and nearly all of them do. That includes anyone whose first game came in the 2019 playoffs, so Cale Makar, who debuted in that spring's postseason, is a bare head and Jack Hughes, who debuted that October, is not.
+
+For this notebook the rule is the whole treatment: **debut before 2019-20 = bare head, debut in 2019-20 or later = helmet.** Goalies are excluded. That leaves `r comma(sum(now$season == 2025))` skaters who played in 2025-26 and `r comma(n_all_26)` who have played so far in 2026-27, `r pct(share_bare_25)` of them bare-headed last season.
+
+The full data build (MoneyPuck season summaries, NHL API bios and debut seasons, CapWages cap hits) is in [`warmup_helmets/build_data.R`](https://github.com/McCadeP8/Portfolio/blob/main/R_Projects/warmup_helmets/build_data.R). The prep for this notebook:
+
+```{r ShowData, ref.label = "Data", eval = FALSE}
+```
+
+# Part one: the case for going bare
+
+## <span class="p8-num">02 / THE CASE</span>Every number points the same way
+
+Split today's skaters by what they wear in warmups and compare the two groups, the way anyone would on a first pass.
+
+```{r CaseTable}
+case_long <- qual |>
+  group_by(lbl, group) |>
+  summarise(`Skaters`                     = n(),
+            `Games played`                = mean(games_played),
+            `Ice time per game (min)`     = mean(toi_gp),
+            `Points per game`             = mean(pts_gp),
+            `Goals per game`              = mean(goals_gp),
+            `Points per 60`               = mean(p60),
+            `5v5 expected-goal share (%)` = mean(xgf_pct, na.rm = TRUE),
+            `Game score per game`         = mean(gs_gp),
+            `Average cap hit ($M)`        = mean(cap_hit, na.rm = TRUE) / 1e6,
+            .groups = "drop") |>
+  pivot_longer(-c(lbl, group), names_to = "Metric") |>
+  pivot_wider(names_from = c(lbl, group), values_from = value) |>
+  mutate(adv25 = `2025-26_Bare head` / `2025-26_Helmet` - 1,
+         adv26 = `2026-27_Bare head` / `2026-27_Helmet` - 1)
+
+case_long |>
+  select(Metric, `2025-26_Bare head`, `2025-26_Helmet`, adv25, `2026-27_Bare head`, `2026-27_Helmet`, adv26) |>
+  gt() |>
+  gt_theme_McCadeP8() |>
+  fmt_number(columns = -c(Metric, adv25, adv26), decimals = 2) |>
+  fmt_number(columns = -c(Metric, adv25, adv26), rows = Metric %in% c("Skaters"), decimals = 0) |>
+  fmt_number(columns = -c(Metric, adv25, adv26), rows = Metric %in% c("Games played", "Ice time per game (min)", "5v5 expected-goal share (%)"), decimals = 1) |>
+  fmt_percent(columns = c(adv25, adv26), decimals = 0, force_sign = TRUE) |>
+  text_transform(locations = cells_body(columns = c(adv25, adv26), rows = Metric == "Skaters"), fn = \(x) "") |>
+  cols_label(`2025-26_Bare head` = "Bare head", `2025-26_Helmet` = "Helmet", adv25 = "Edge",
+             `2026-27_Bare head` = "Bare head", `2026-27_Helmet` = "Helmet", adv26 = "Edge") |>
+  tab_spanner("2025-26", columns = c(`2025-26_Bare head`, `2025-26_Helmet`, adv25)) |>
+  tab_spanner("2026-27 (to date)", columns = c(`2026-27_Bare head`, `2026-27_Helmet`, adv26)) |>
+  cols_align("center", columns = -Metric) |>
+  tab_style(cell_text(color = p8$gold, weight = "bold"), cells_body(columns = c(`2025-26_Bare head`, `2026-27_Bare head`))) |>
+  tab_style(cell_text(color = p8$light), cells_body(columns = c(`2025-26_Helmet`, `2026-27_Helmet`))) |>
+  tab_style(cell_text(color = p8$teal, weight = "bold"), cells_body(columns = c(adv25, adv26))) |>
+  tab_style(cell_text(color = p8$text, weight = "bold"), cells_body(columns = Metric)) |>
+  tab_header(title = "Bare heads vs. helmets, the first-pass comparison",
+             subtitle = "Average per skater. Skaters with 10+ games in 2025-26 or 5+ games so far in 2026-27. Edge = how much higher the bare-head average is.") |>
+  tab_source_note(p8_source_note("MoneyPuck, CapWages"))
+```
+
+```{r CaseChart, fig.height = 6.2}
+edge <- case_long |>
+  filter(Metric != "Skaters") |>
+  select(Metric, `2025-26` = adv25, `2026-27` = adv26) |>
+  pivot_longer(-Metric, names_to = "season", values_to = "edge") |>
+  mutate(Metric = fct_reorder(Metric, edge, .fun = max))
+
+ggplot(edge, aes(x = edge, y = Metric)) +
+  geom_vline(xintercept = 0, color = p8$faint) +
+  geom_line(aes(group = Metric), color = p8$grid, linewidth = 2.4) +
+  geom_point(aes(color = season), size = 5) +
+  geom_text(data = edge |> filter(season == "2025-26"),
+            aes(label = percent(edge, accuracy = 1)), color = p8$gold, family = p8_font,
+            fontface = "bold", size = 4.6, nudge_y = 0.36) +
+  scale_color_manual(values = c(`2025-26` = p8$gold, `2026-27` = p8$orange), name = NULL) +
+  scale_x_continuous(labels = \(x) percent(x, accuracy = 1), trans = "log1p",
+                     breaks = c(0, 0.1, 0.25, 0.5, 1, 1.5)) +
+  labs(x = "How much higher the bare-head average is (log scale)", y = NULL,
+       title = "Bare heads win every category",
+       subtitle = paste0("The bare-head edge on each metric, ", hl("2025-26", p8$gold), " and ", hl("2026-27 so far", p8$orange),
+                         ". Not one metric goes the helmet's way, in either season."),
+       caption = p8_caption("MoneyPuck, CapWages")) +
+  theme_McCadeP8(grid = "x")
+```
+
+## <span class="p8-num">03 / THE STARS</span>The top of the league warms up bare-headed
+
+Only `r pct(share_bare_25)` of the skaters who played last season were bare heads, but `r bare_top20` of the top 20 scorers and `r bare_top50` of the top 50 were.
+
+```{r StarsScatter, fig.height = 8}
+lab <- q25 |> slice_max(I_F_points, n = 16, with_ties = FALSE)
+
+ggplot(q25, aes(x = toi_gp, y = pts_gp)) +
+  geom_point(aes(color = group), size = 2.4, alpha = 0.7) +
+  geom_point(data = lab, aes(color = group), size = 4, shape = 21, fill = NA, stroke = 1.2) +
+  geom_text_repel(data = lab, aes(label = name, color = group), family = p8_font, fontface = "bold",
+                  size = 4.2, seed = 8, box.padding = 0.5, min.segment.length = 0.2, segment.color = p8$faint,
+                  max.overlaps = Inf,
+                  show.legend = FALSE) +
+  scale_color_manual(values = grp_cols, name = NULL) +
+  scale_y_continuous(breaks = seq(0, 2, 0.25)) +
+  labs(x = "Ice time per game (minutes)", y = "Points per game",
+       title = "The more you play, the less likely you wear a helmet",
+       subtitle = paste0("Every skater with 20+ games in 2025-26. ", hl("Bare heads", p8$gold), " crowd the top right; ",
+                         hl("helmets", p8$light), " fill the bottom left. The 16 top scorers are circled."),
+       caption = p8_caption("MoneyPuck")) +
+  theme_McCadeP8(grid = "xy") +
+  guides(color = guide_legend(override.aes = list(size = 5, alpha = 1)))
+```
+
+```{r StarsTable}
+top20 |>
+  mutate(Rk = row_number(), Warmups = as.character(group)) |>
+  transmute(Rk, Player = name, Team = team, Pos = position, GP = games_played,
+            Pts = I_F_points, `P/GP` = pts_gp, Warmups) |>
+  gt() |>
+  gt_theme_McCadeP8() |>
+  fmt_number(`P/GP`, decimals = 2) |>
+  cols_align("center", columns = -Player) |>
+  text_transform(cells_body(columns = Warmups), fn = \(x) {
+    col <- if_else(x == "Bare head", p8$gold, p8$light)
+    paste0("<span style='display:inline-block;padding:2px 12px;border-radius:999px;font-weight:700;",
+           "color:", p8$bg, ";background:", col, "'>", x, "</span>")
+  }) |>
+  tab_style(cell_text(weight = "bold", color = p8$lighter, size = px(18)), cells_body(columns = Pts)) |>
+  tab_style(cell_text(color = p8$muted), cells_body(columns = Rk)) |>
+  tab_header(title = "The 2025-26 scoring leaders",
+             subtitle = "Top 20 skaters by points, with what they wear in warmups.") |>
+  tab_source_note(p8_source_note("MoneyPuck"))
+```
+
+## <span class="p8-num">04 / THE MODEL</span>It survives a regression
+
+The obvious objection is position: defensemen score less, so maybe the helmet group is just heavier on blue-liners. A regression on the 2025-26 skaters with 20+ games takes care of that.
+
+```{r NaiveModel}
+m_p60 <- lm(p60 ~ helmet + pos, data = q25)
+m_cap <- lm(I(cap_hit / 1e6) ~ helmet + pos, data = q25)
+naive <- bind_rows(
+  tidy(m_p60, conf.int = TRUE) |> mutate(Outcome = "Points per 60"),
+  tidy(m_cap, conf.int = TRUE) |> mutate(Outcome = "Cap hit ($M)")) |>
+  filter(term != "(Intercept)") |>
+  mutate(term = recode(term, helmetTRUE = "Wears a helmet in warmups", posForward = "Forward (vs. defense)"))
+helmet_p60 <- naive |> filter(Outcome == "Points per 60", term == "Wears a helmet in warmups")
+helmet_cap <- naive |> filter(Outcome == "Cap hit ($M)", term == "Wears a helmet in warmups")
+
+naive |>
+  select(Outcome, Term = term, Estimate = estimate, `Std. error` = std.error, Low = conf.low, High = conf.high, `p-value` = p.value) |>
+  gt(groupname_col = "Outcome") |>
+  gt_theme_McCadeP8() |>
+  fmt_number(c(Estimate, `Std. error`, Low, High), decimals = 2) |>
+  fmt_scientific(`p-value`, decimals = 1) |>
+  tab_spanner("95% interval", columns = c(Low, High)) |>
+  cols_align("center", columns = -Term) |>
+  tab_style(list(cell_fill(p8$gold, alpha = 0.14), cell_text(weight = "bold")),
+            cells_body(rows = Term == "Wears a helmet in warmups")) |>
+  tab_style(cell_text(color = p8$lighter, weight = "bold"), cells_row_groups()) |>
+  tab_header(title = "Two regressions, one conclusion",
+             subtitle = paste0("OLS on 2025-26 skaters with 20+ games (n = ", nrow(q25), "), controlling for position.")) |>
+  tab_source_note(p8_source_note("MoneyPuck, CapWages"))
+```
+
+```{=html}
+<div class="p8-callout gold">
+<span class="p8-label">Case closed?</span>
+Holding position fixed, a helmet in warmups costs a skater <b>`r round(-helmet_p60$estimate, 2)` points per 60 minutes</b> (p = `r signif(helmet_p60$p.value, 1)`) and teams pay helmeted players <b>$`r round(-helmet_cap$estimate, 1)` million less</b> a year. The effect shows up in two separate seasons, in every metric, at the top of the scoring table and in a regression. The memo writes itself: take off the helmet.
+</div>
+```
+
+# Part two: wait
+
+## <span class="p8-num">05 / THE TELL</span>The helmet is a birth certificate
+
+Here's what the comparison never looked at. Rule 9.6 doesn't hand out helmets at random; it hands them out by **when you arrived**. In 2025-26, every helmeted skater was in his first seven NHL seasons, and every bare head was in his eighth or later. The two groups don't overlap at all.
+
+```{r Experience, fig.height = 6.4}
+exp_ct <- now |> filter(season == 2025) |> count(nhl_season, group)
+
+ggplot(exp_ct, aes(x = nhl_season, y = n, fill = group)) +
+  geom_col(width = 0.82) +
+  geom_vline(xintercept = 7.5, color = p8$text, linetype = "22", linewidth = 0.6) +
+  annotate("richtext", x = 7.7, y = max(exp_ct$n) * 0.95, hjust = 0, fill = NA, label.color = NA,
+           family = p8_font, size = 4.8, color = p8$text,
+           label = "Rule 9.6 cutoff<br><span style='color:#9AAABD'>debut in 2019-20</span>") +
+  scale_fill_manual(values = grp_cols, name = NULL) +
+  scale_x_continuous(breaks = 1:max(exp_ct$nhl_season)) +
+  labs(x = "NHL season number in 2025-26 (1 = rookie)", y = "Skaters",
+       title = "Helmet status is just experience with a different name",
+       subtitle = paste0("Every skater who played in 2025-26, by how many seasons he'd been in the league. ",
+                         hl("Helmets", p8$light), " and ", hl("bare heads", p8$gold), " never share a bar."),
+       caption = p8_caption("MoneyPuck, NHL API")) +
+  theme_McCadeP8(grid = "y")
+```
+
+Which means every comparison in Part one was really comparing *veterans to everyone else*, and the average bare head was `r round(mean(now$age[now$season == 2025 & !now$helmet]), 1)` years old to the helmet group's `r round(mean(now$age[now$season == 2025 & now$helmet]), 1)`. That still doesn't explain why veterans would be *better*. Players peak in their mid-20s, and many of the bare heads are well past it. For that, you have to look at who isn't in the data.
+
+## <span class="p8-num">06 / THE SURVIVORS</span>The bare heads who aren't here
+
+Every bare head in today's league is the survivor of a draft class that has mostly washed out. Of the `r coh <- sk |> group_by(playerId) |> summarise(d = min(debut_season), in25 = any(season == 2025)) |> filter(d %in% 2009:2018); comma(nrow(coh))` skaters who debuted between 2009-10 and 2018-19, only `r sum(coh$in25)` (`r pct(mean(coh$in25))`) played in 2025-26. The helmet classes haven't had time to be thinned out yet.
+
+```{r Survival, fig.height = 7}
+cohorts <- sk |>
+  group_by(playerId) |>
+  summarise(debut = min(debut_season), in25 = any(season == 2025), .groups = "drop") |>
+  filter(debut %in% 2009:2024) |>
+  group_by(debut) |>
+  summarise(debuted = n(), still = sum(in25), .groups = "drop") |>
+  mutate(share = still / debuted, group = if_else(debut >= 2019, "Helmet", "Bare head"))
+
+ggplot(cohorts, aes(x = debut)) +
+  geom_col(aes(y = debuted), fill = NA, color = p8$faint, width = 0.8, linewidth = 0.5) +
+  geom_col(aes(y = still, fill = group), width = 0.8) +
+  geom_text(aes(y = debuted, label = percent(share, accuracy = 1), color = group),
+            vjust = -0.6, family = p8_font, fontface = "bold", size = 4.6) +
+  geom_vline(xintercept = 2018.5, color = p8$text, linetype = "22", linewidth = 0.6) +
+  scale_fill_manual(values = grp_cols, name = NULL) +
+  scale_color_manual(values = grp_cols, guide = "none") +
+  scale_x_continuous(breaks = 2009:2024, labels = \(x) season_label(x)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
+  labs(x = "Debut season", y = "Skaters",
+       title = "The bare heads are what's left of their draft classes",
+       subtitle = paste0("Outline: every skater who debuted that season. Filled: those who still played in 2025-26. ",
+                         "Labels: share still in the league. The ", hl("bare-head", p8$gold),
+                         " classes have been cut to 10–50% of their size; the ", hl("helmet", p8$light), " classes are mostly intact."),
+       caption = p8_caption("MoneyPuck, NHL API")) +
+  theme_McCadeP8(grid = "y") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+And the ones who lasted weren't randomly chosen. They were better **from their first shift**. Compare each pre-2019 class's survivors with the classmates who are gone, using only their first three NHL seasons, long before any of them were bare-headed veterans of anything:
+
+```{r Survivors, fig.height = 7}
+early <- sk |>
+  filter(pos == "Forward", debut_season %in% 2009:2018, nhl_season <= 3) |>
+  left_join(sk |> group_by(playerId) |> summarise(in25 = any(season == 2025)), by = "playerId") |>
+  group_by(debut_season, in25) |>
+  summarise(pgp = sum(I_F_points) / sum(games_played), n = n_distinct(playerId), .groups = "drop") |>
+  mutate(status = if_else(in25, "Still playing in 2025-26", "Out of the league by 2025-26"))
+
+ggplot(early, aes(x = pgp, y = factor(season_label(debut_season)))) +
+  geom_line(aes(group = debut_season), color = p8$grid, linewidth = 3) +
+  geom_point(aes(color = status), size = 5.5) +
+  scale_color_manual(values = c(`Still playing in 2025-26` = p8$gold, `Out of the league by 2025-26` = p8$faint), name = NULL) +
+  labs(x = "Points per game in first three NHL seasons", y = "Debut season",
+       title = "The survivors were better before they were survivors",
+       subtitle = paste0("Forwards in each pre-2019 debut class. ", hl("Those still playing in 2025-26", p8$gold),
+                         " out-scored ", hl("classmates who are gone", p8$muted),
+                         " in every class, from their rookie years on. The league kept the good ones."),
+       caption = p8_caption("MoneyPuck")) +
+  theme_McCadeP8(grid = "x")
+```
+
+## <span class="p8-num">07 / CONTROLS</span>Controlling for age makes it worse
+
+The natural fix is to compare players of the same age. Try it and the bare-head edge doesn't shrink. It **grows**.
+
+```{r AgeMatched, fig.height = 7}
+by_age <- q25 |>
+  mutate(age_yr = floor(age)) |>
+  group_by(age_yr, group) |>
+  summarise(pgp = mean(pts_gp), n = n(), debut_age = mean(debut_age), .groups = "drop") |>
+  filter(n >= 5, age_yr %in% 20:36)
+overlap <- by_age |> group_by(age_yr) |> filter(n() == 2) |> ungroup()
+da <- q25 |> filter(age >= 25, age < 30) |> group_by(group) |> summarise(da = mean(debut_age), pick = median(pick))
+
+ggplot(by_age, aes(x = age_yr, y = pgp, color = group)) +
+  annotate("rect", xmin = min(overlap$age_yr) - 0.5, xmax = max(overlap$age_yr) + 0.5, ymin = -Inf, ymax = Inf,
+           fill = p8$card, alpha = 0.8) +
+  annotate("text", x = mean(range(overlap$age_yr)), y = 0.12, label = "SAME AGE", family = p8_font,
+           fontface = "bold", color = p8$muted, size = 4.6) +
+  geom_line(linewidth = 1.3) +
+  geom_point(aes(size = n)) +
+  scale_color_manual(values = grp_cols, name = NULL) +
+  scale_size_area(max_size = 9, guide = "none") +
+  scale_x_continuous(breaks = 20:36) +
+  scale_y_continuous(limits = c(0.1, NA)) +
+  labs(x = "Age on October 1, 2025", y = "Points per game",
+       title = "Same age, and the bare heads are even further ahead",
+       subtitle = paste0("Average points per game by age, 2025-26 skaters with 20+ games. Point size = number of skaters. ",
+                         "Where the groups overlap, a ", hl("bare head", p8$gold), " is a player who debuted young (average age ",
+                         round(da$da[da$group == "Bare head"], 1), ", median pick #", round(da$pick[da$group == "Bare head"]),
+                         ") and a ", hl("helmet", p8$light), " is one who debuted late (", round(da$da[da$group == "Helmet"], 1),
+                         ", median pick #", round(da$pick[da$group == "Helmet"]), ")."),
+       caption = p8_caption("MoneyPuck, NHL API")) +
+  theme_McCadeP8(grid = "y")
+```
+
+At 26, the only way to be bare-headed is to have reached the NHL by 19 or 20, and the players who do that are top picks. Age alone is the wrong control. What separates the groups is **how early a player arrived and how good he was when he did**. Put debut age and draft slot in the model and the helmet effect goes to zero on every outcome:
+
+```{r Ladder, fig.height = 7.6}
+specs <- list(
+  "Raw (position only)"          = "~ helmet + pos",
+  "+ age"                        = "~ helmet + pos + poly(age, 2)",
+  "+ age, debut age"             = "~ helmet + pos + poly(age, 2) + debut_age",
+  "+ age, debut age, draft slot" = "~ helmet + pos + poly(age, 2) + debut_age + log(pick) + undrafted")
+outcomes <- c("Points per 60" = "p60", "Points per game" = "pts_gp", "Ice time per game (min)" = "toi_gp")
+
+ladder <- imap_dfr(outcomes, function(y, y_name) imap_dfr(specs, function(rhs, spec_name) {
+  lm(as.formula(paste(y, rhs)), data = q25) |>
+    tidy(conf.int = TRUE) |>
+    filter(term == "helmetTRUE") |>
+    mutate(outcome = y_name, spec = spec_name)
+})) |>
+  # Flip the sign: positive = bare heads ahead.
+  mutate(edge = -estimate, lo = -conf.high, hi = -conf.low,
+         spec = factor(spec, levels = rev(names(specs))),
+         sig = lo > 0 | hi < 0)
+
+ggplot(ladder, aes(x = edge, y = spec)) +
+  geom_vline(xintercept = 0, color = p8$faint) +
+  geom_linerange(aes(xmin = lo, xmax = hi, color = sig), linewidth = 2.2, alpha = 0.6) +
+  geom_point(aes(color = sig), size = 4.6) +
+  scale_color_manual(values = c(`TRUE` = p8$gold, `FALSE` = p8$muted), guide = "none") +
+  facet_wrap(~outcome, scales = "free_x") +
+  labs(x = "Bare-head edge (model estimate and 95% interval)", y = NULL,
+       title = "Add the right controls and the helmet does nothing",
+       subtitle = paste0("The helmet coefficient under four model specifications, 2025-26 skaters with 20+ games. ",
+                         hl("Gold", p8$gold), " = different from zero; ", hl("gray", p8$muted), " = not."),
+       caption = p8_caption("MoneyPuck, NHL API")) +
+  theme_McCadeP8(grid = "x", base_size = 14)
+```
+
+## <span class="p8-num">08 / THE CUTOFF</span>Look right at the line
+
+There's a cleaner test than any regression. The rule draws a hard line between the 2018-19 and 2019-20 debut classes, two groups of players who are a year apart in experience. If a helmet changed anything, performance would jump at that line. It doesn't.
+
+```{r Cutoff, fig.height = 7}
+cut <- q25 |>
+  filter(debut_season >= 2009) |>
+  select(debut_season, group, `Points per game` = pts_gp, `Ice time per game (min)` = toi_gp) |>
+  pivot_longer(-c(debut_season, group), names_to = "metric") |>
+  group_by(debut_season, group, metric) |>
+  summarise(m = mean(value), se = sd(value) / sqrt(n()), n = n(), .groups = "drop")
+
+ggplot(cut, aes(x = debut_season, y = m, color = group)) +
+  geom_vline(xintercept = 2018.5, color = p8$text, linetype = "22", linewidth = 0.6) +
+  geom_smooth(aes(group = group), method = "lm", se = FALSE, linewidth = 1, alpha = 0.6) +
+  geom_linerange(aes(ymin = m - 1.96 * se, ymax = m + 1.96 * se), linewidth = 1, alpha = 0.5) +
+  geom_point(aes(size = n)) +
+  scale_color_manual(values = grp_cols, name = NULL) +
+  scale_size_area(max_size = 7, guide = "none") +
+  scale_x_continuous(breaks = seq(2009, 2025, 2), labels = \(x) season_label(x)) +
+  facet_wrap(~metric, scales = "free_y", ncol = 1) +
+  labs(x = "Debut season", y = NULL,
+       title = "No jump at the cutoff",
+       subtitle = paste0("2025-26 skaters with 20+ games, averaged by debut class (bars: 95% intervals). ",
+                         "The last ", hl("bare-head", p8$gold), " class and the first ", hl("helmet", p8$light),
+                         " class sit right on the same trend. Output just drifts down as classes get younger."),
+       caption = p8_caption("MoneyPuck, NHL API")) +
+  theme_McCadeP8(grid = "y")
+```
+
+## <span class="p8-num">09 / PLACEBO</span>The helmet effect, before there were helmets
+
+The last check: invent the rule in years when it didn't exist. For every season since 2015-16, split skaters the same way, the last six debut classes against everyone older, and measure the "advantage" of the older group. If the gap only appeared once real helmets showed up, the helmet would have a case.
+
+```{r Placebo, fig.height = 6.6}
+placebo <- map_dfr(2015:2026, function(S) {
+  sk |>
+    filter(season == S, games_played >= if_else(S == 2026, 5, 20)) |>
+    mutate(vet = if (S >= 2025) !helmet else debut_season <= S - 7) |>
+    group_by(vet) |>
+    summarise(pgp = mean(pts_gp), .groups = "drop") |>
+    summarise(edge = pgp[vet] / pgp[!vet] - 1) |>
+    mutate(season = S)
+}) |>
+  mutate(kind = if_else(season >= 2025, "Real rule (Rule 9.6)", "Fake rule (last six debut classes)"))
+
+ggplot(placebo, aes(x = season, y = edge, fill = kind)) +
+  geom_col(width = 0.75) +
+  geom_text(aes(label = percent(edge, accuracy = 1), color = kind), vjust = -0.6,
+            family = p8_font, fontface = "bold", size = 4.6) +
+  geom_hline(yintercept = mean(placebo$edge[placebo$season < 2025]), color = p8$muted, linetype = "22") +
+  scale_fill_manual(values = c(`Real rule (Rule 9.6)` = p8$gold, `Fake rule (last six debut classes)` = p8$medium), name = NULL) +
+  scale_color_manual(values = c(`Real rule (Rule 9.6)` = p8$gold, `Fake rule (last six debut classes)` = p8$lighter), guide = "none") +
+  scale_x_continuous(breaks = 2015:2026, labels = \(x) season_label(x)) +
+  scale_y_continuous(labels = \(x) percent(x, accuracy = 1), expand = expansion(mult = c(0, 0.12))) +
+  labs(x = NULL, y = "Veterans' edge in points per game",
+       title = "Veterans had the same edge with no helmets involved",
+       subtitle = paste0("Points-per-game edge of older debut classes over the six newest, each season (20+ games; 5+ in 2026-27). ",
+                         "The ", hl("real", p8$gold), " helmet split looks just like the ", hl("fake", p8$light),
+                         " one in every year before it. Dashed line: the fake-rule average."),
+       caption = p8_caption("MoneyPuck")) +
+  theme_McCadeP8(grid = "y") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+## <span class="p8-num">10 / THE FINE</span>Would a \$5,000-a-game fine be worth paying?
+
+Here's the question Part one was quietly setting up. Suppose the league enforced Rule 9.6 with a fine of **\$5,000 per player per game**, and a GM who believed the comparison decided to have his helmeted players skip it and let the club pay. Over an 82-game season, that's **\$410,000 per player**. Is the bare-head edge worth more than that?
+
+The conversion needs two numbers, both from the data:
+
+```{r FineInputs}
+stand <- read_csv(file.path(data_dir, "team_standings.csv"), show_col_types = FALSE) |>
+  filter(season %in% 2024:2025)                       # two complete seasons
+win_fit       <- lm(w ~ I(gf - ga), data = stand)
+goals_per_win <- 1 / coef(win_fit)[[2]]                # goal differential that buys one win
+cap_2526      <- 95.5e6                                # 2025-26 salary cap upper limit
+usd_per_win   <- 32 * cap_2526 / sum(stand$w[stand$season == 2025])   # cap dollars spent per win
+fine_season   <- 5000 * 82
+helm_per_team <- q25 |> filter(helmet) |> count(team) |> pull(n) |> median()
+money <- function(x) {   # $786k, $1.88M, -$260k
+  out <- if_else(abs(x) >= 1e6, paste0("$", formatC(abs(x) / 1e6, format = "f", digits = 2), "M"),
+                 paste0("$", round(abs(x) / 1e3), "k"))
+  if_else(x < 0, paste0("−", out), out)
+}
+```
+
+- **Goals per win:** across the last two full seasons, every `r round(goals_per_win, 1)` goals of goal differential are worth one win (R² = `r round(summary(win_fit)$r.squared, 2)`).
+- **Dollars per win:** the 32 teams spent about \$`r round(32 * cap_2526 / 1e9, 2)` billion against the cap to produce `r comma(sum(stand$w[stand$season == 2025]))` wins in 2025-26, or **\$`r round(usd_per_win / 1e6, 2)` million per win**.
+
+Take the bare-head edge in goals per game, multiply by 82 games, divide by goals per win and multiply by dollars per win. Do that for each of the four models from section 07:
+
+```{r FineChart, fig.height = 6.6}
+value <- imap_dfr(specs, function(rhs, spec_name) {
+  lm(as.formula(paste("goals_gp", rhs)), data = q25) |>
+    tidy(conf.int = TRUE) |>
+    filter(term == "helmetTRUE") |>
+    mutate(spec = spec_name)
+}) |>
+  # Positive = value of going bare, per player-season, in dollars.
+  mutate(val = -estimate * 82 / goals_per_win * usd_per_win,
+         lo  = -conf.high * 82 / goals_per_win * usd_per_win,
+         hi  = -conf.low * 82 / goals_per_win * usd_per_win,
+         verdict = if_else(val > fine_season, "Says pay the fine", "Says don't"),
+         spec = factor(spec, levels = rev(names(specs))))
+
+ggplot(value, aes(x = val, y = spec)) +
+  annotate("rect", xmin = fine_season, xmax = Inf, ymin = -Inf, ymax = Inf, fill = p8$gold, alpha = 0.06) +
+  geom_vline(xintercept = 0, color = p8$faint) +
+  geom_vline(xintercept = fine_season, color = p8$red, linewidth = 1, linetype = "22") +
+  annotate("text", x = fine_season, y = 0.45, hjust = -0.04, label = "The fine: $410k per player-season",
+           family = p8_font, fontface = "bold", size = 4.6, color = p8$red) +
+  geom_linerange(aes(xmin = lo, xmax = hi, color = verdict), linewidth = 2.2, alpha = 0.55) +
+  geom_point(aes(color = verdict), size = 5) +
+  geom_text(aes(label = money(val), color = verdict),
+            nudge_y = 0.3, family = p8_font, fontface = "bold", size = 4.6) +
+  scale_color_manual(values = c(`Says pay the fine` = p8$gold, `Says don't` = p8$muted), name = NULL,
+                     breaks = c("Says pay the fine", "Says don't")) +
+  scale_x_continuous(labels = dollar_format(scale = 1e-6, suffix = "M", accuracy = 0.1)) +
+  scale_y_discrete(expand = expansion(add = c(0.9, 0.6))) +
+  labs(x = "Value of warming up bare-headed, per player-season (estimate and 95% interval)", y = NULL,
+       title = "The fine looks like a bargain until the model is right",
+       subtitle = paste0("Bare-head edge in goals per game × 82 games ÷ ", round(goals_per_win, 1), " goals per win × $",
+                         round(usd_per_win / 1e6, 2), "M per win, under each model from section 07. ",
+                         "Anything right of the ", hl("red line", p8$red), " says the fine pays for itself."),
+       caption = p8_caption("MoneyPuck, NHL API · 2025-26 skaters with 20+ games")) +
+  theme_McCadeP8(grid = "x")
+```
+
+```{r FineFacts, include = FALSE}
+v_raw  <- value |> filter(spec == names(specs)[1])
+v_age  <- value |> filter(spec == names(specs)[2])
+v_full <- value |> filter(spec == names(specs)[4])
+team_cost <- helm_per_team * fine_season
+```
+
+```{=html}
+<div class="p8-callout gold">
+<span class="p8-label">The answer</span>
+On the raw comparison, going bare is worth about <b>`r money(v_raw$val)`</b> a season per player, and controlling for age pushes it to <b>`r money(v_age$val)`</b>. Both clear the $410k fine, so a GM who stopped there would pay it. With the right controls the estimate flips to <b>`r money(v_full$val)`</b>: helmeted players come out slightly ahead. Its interval (`r money(v_full$lo)` to `r money(v_full$hi)`) is wide enough that the data alone can't rule out a small payoff, but there's no mechanism, the same gap appears in seasons before the rule existed, and the whole edge is explained by when players arrived. The fine would buy nothing. A typical team has `r helm_per_team` helmeted regulars, so the club would spend about <b>$`r round(team_cost / 1e6, 1)` million a season</b> to have its players skip a safety rule for an edge that was never there.
+</div>
+```
+
+The math is also generous to the helmet case. It credits a player with every goal he scores, as if his team wouldn't have scored any of them without him, and it values wins at average cap cost. Neither changes the answer, because zero times any conversion rate is still zero.
+
+# Part three: the future
+
+## <span class="p8-num">11 / THE FUTURE</span>The advantage is permanent, right up until it isn't
+
+The rule can only ever shrink the bare-head group: no one new joins it. To see how long it lasts, I fit a simple retention model on every veteran (seventh NHL season or later) from 2019-20 to 2024-25, the chance he plays the next season given his age, and ran the `r n_bare_26` bare heads who've played in 2026-27 forward 4,000 times.
+
+```{r Projection, include = FALSE}
+keys <- paste(sk$playerId, sk$season)
+trans <- sk |>
+  filter(season %in% 2019:2024, nhl_season >= 7, !is.na(age)) |>
+  mutate(back = paste(playerId, season + 1) %in% keys)
+# Logistic in age only: retention falls from ~90% in the late 20s to under 50% by 39.
+ret_mod <- glm(back ~ age, family = binomial, data = trans)
+
+bare_now <- sk |> filter(season == 2026, !helmet)
+years <- 2027:2050
+# p[i, k]: chance player i returns for season years[k], given he played years[k] - 1.
+p <- sapply(seq_along(years), function(k)
+  predict(ret_mod, type = "response",
+          newdata = tibble(age = bare_now$age + k - 1)))
+p[bare_now$age + col(p) - 1 >= 46] <- 0   # nobody has skated in the NHL at 46+ since Gordie Howe
+
+set.seed(8)
+n_sim <- 4000
+last_season <- matrix(2026L, n_sim, nrow(bare_now))
+for (s in seq_len(n_sim)) {
+  alive  <- matrix(runif(length(p)), nrow(p)) < p
+  streak <- rep(TRUE, nrow(p))                 # still in the league this run
+  extra  <- integer(nrow(p))
+  for (k in seq_along(years)) {
+    streak <- streak & alive[, k]
+    extra  <- extra + streak
+  }
+  last_season[s, ] <- 2026L + extra
+}
+proj <- map_dfr(2026:2045, function(y) {
+  ct <- rowSums(last_season >= y)
+  tibble(season = y, med = median(ct), lo = quantile(ct, 0.1), hi = quantile(ct, 0.9))
+})
+final_season <- apply(last_season, 1, max)
+end_med <- median(final_season)
+end_lo  <- quantile(final_season, 0.1)
+end_hi  <- quantile(final_season, 0.9)
+
+actual <- sk |>
+  filter(season >= 2015) |>
+  group_by(season) |>
+  summarise(n = sum(!helmet), share = mean(!helmet), .groups = "drop")
+
+```
+
+```{r FutureChart, fig.height = 7}
+ggplot() +
+  geom_ribbon(data = proj, aes(x = season, ymin = lo, ymax = hi), fill = p8$gold, alpha = 0.18) +
+  geom_line(data = proj, aes(x = season, y = med), color = p8$gold, linewidth = 1.2, linetype = "22") +
+  geom_col(data = actual, aes(x = season, y = n), fill = p8$gold, width = 0.7) +
+  geom_text(data = actual |> filter(season >= 2019), aes(x = season, y = n, label = n), vjust = -0.6,
+            family = p8_font, fontface = "bold", size = 4.2, color = p8$text) +
+  geom_vline(xintercept = 2018.5, color = p8$text, linetype = "22", linewidth = 0.5) +
+  annotate("richtext", x = 2018.6, y = max(actual$n) * 1.02, hjust = 0, vjust = 1, fill = NA, label.color = NA,
+           family = p8_font, size = 4.4, color = p8$muted, label = "Rule 9.6<br>takes effect") +
+  annotate("richtext", x = end_med + 0.5, y = 200, hjust = 1, fill = NA, label.color = NA,
+           family = p8_font, size = 4.8, color = p8$text,
+           label = paste0("Median last bare head: <b style='color:#F9C74F'>", season_label(end_med),
+                          "</b><br><span style='color:#9AAABD'>80% range ", season_label(end_lo), " to ", season_label(end_hi), "</span>")) +
+  scale_x_continuous(breaks = seq(2015, 2045, 3), labels = \(x) season_label(x)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
+  labs(x = NULL, y = "Bare-headed skaters",
+       title = "Counting down to the last bare head",
+       subtitle = paste0("Bars: skaters who played each season without a warmup helmet (2026-27 to date). ",
+                         "Dashed line and band: median and 80% range of 4,000 simulated futures."),
+       caption = p8_caption("MoneyPuck, NHL API · veteran retention model by age")) +
+  theme_McCadeP8(grid = "y")
+```
+
+The cruel part is what happens to "the bare-head advantage" on the way down. Each year the weakest veterans retire first, so the bare heads who remain are an ever-more-elite group. The edge in Part one won't fade as the rule ages; if anything it should get **bigger**, right up to the day the last bare head retires and it disappears entirely. The last one will almost certainly be someone born in 1999 or 2000, from the final group of teenagers to reach the NHL before the rule. These are the youngest bare heads in the league:
+
+```{r LastBareHeads}
+bare_now |>
+  slice_max(birth_date, n = 12, with_ties = FALSE) |>
+  mutate(turns40 = as.integer(format(birth_date, "%Y")) + 40,
+         turns40 = if_else(as.integer(format(birth_date, "%m")) >= 7, turns40, turns40 - 1)) |>  # Jan-Jun birthdays fall mid-season
+  transmute(Player = name, Team = team, Born = format(birth_date, "%b %d, %Y"),
+            Debut = season_label(debut_season), `Draft pick` = if_else(undrafted, "Undrafted", paste0("#", pick)),
+            `TOI/GP` = toi_gp, `P/GP` = pts_gp, `First season at 40` = season_label(turns40)) |>
+  gt() |>
+  gt_theme_McCadeP8() |>
+  fmt_number(c(`TOI/GP`, `P/GP`), decimals = 2) |>
+  fmt_number(`TOI/GP`, decimals = 1) |>
+  tab_spanner("2026-27 so far", columns = c(`TOI/GP`, `P/GP`)) |>
+  tab_style(cell_text(color = p8$gold, weight = "bold"), cells_body(columns = `First season at 40`)) |>
+  cols_align("center", columns = -Player) |>
+  tab_style(cell_text(weight = "bold"), cells_body(columns = Player)) |>
+  tab_header(title = "The last of the bare heads",
+             subtitle = paste0("The 12 youngest skaters who've played in 2026-27 without a warmup helmet. The simulation's median says the last of them retires in ",
+                               season_label(end_med), ".")) |>
+  tab_source_note(p8_source_note("MoneyPuck, NHL API"))
+```
+
+```{=html}
+<div class="p8-callout gold">
+<span class="p8-label">The verdict</span>
+A warmup helmet doesn't make anyone worse at hockey. Rule 9.6 assigned helmets by debut date, so "bare head" means "veteran," and in a league that cuts most of every draft class, a veteran is someone who was good enough to survive. The comparison in Part one is real, it's significant, and it repeats in every season. It also says nothing about helmets. Controlling for the obvious variable (age) made it worse; controlling for the right ones (when a player arrived and how highly he was drafted) made it vanish. A fake version of the rule produces the same gap in years before helmets existed.
+</div>
+
+<div class="p8-callout">
+<span class="p8-label">The general lesson</span>
+The helmet is an unusually clean example of a variable that looks causal, passes a regression and is pure selection. The same pattern turns up anywhere a flag is set by <i>when</i> someone arrived: tenure badges, legacy pricing tiers, grandfathered plans, "customers who joined before the redesign". Before trusting what a column predicts, ask how a row got its value and who never made it into the table.
+</div>
+
+<div class="p8-footer">
+  <span>© McCade Pearson · <a href="https://x.com/McCadeP8">@McCadeP8</a></span>
+  <span><a href="index.html#notebooks">← Back to the portfolio</a> &nbsp;·&nbsp; <a href="https://github.com/McCadeP8/Portfolio/blob/main/R_Projects/Warmup_Helmets.Rmd">View source</a></span>
+</div>
+```

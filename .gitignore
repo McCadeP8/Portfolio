@@ -47,3 +47,6 @@ NHL_State_Lab/logs/
 Traffic_App/data/exports/
 Traffic_App/data/raw/
 Traffic_App/data/traffic_data.sqlite
+
+# Private interview kits: never published
+_private/
