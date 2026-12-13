@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0D1117; font-family: "Barlow Semi Condensed", sans-serif; color: #F0F3F5; }
+#graphic { padding: 44px 48px 30px; background:
+  radial-gradient(1200px 500px at 85% -10%, rgba(62,146,204,.20), transparent 60%), #0D1117; }
+.kicker { font-size: 17px; letter-spacing: .22em; text-transform: uppercase; color: #6FB1FC; font-weight: 600; }
+h1 { font-size: 58px; line-height: 1; font-weight: 700; margin: 8px 0 10px; letter-spacing: -.01em; }
+h1 em { font-style: normal; color: #6FB1FC; }
+h1 em.red { color: #F94144; }
+.dek { font-size: 21px; color: #C3DDFD; font-weight: 400; max-width: 1080px; line-height: 1.35; }
+.dek b { color: #F0F3F5; font-weight: 600; }
+.legend { display: flex; gap: 24px; align-items: center; margin: 20px 0 16px; font-size: 14px; color: #8B98A9;
+  text-transform: uppercase; letter-spacing: .08em; }
+.legend i { display: inline-block; width: 22px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.credit { display: flex; justify-content: space-between; gap: 30px; margin-top: 22px; padding-top: 12px;
+  border-top: 1px solid #2D3748; font-size: 14px; color: #8B98A9; line-height: 1.35; }
+.credit b { color: #F0F3F5; font-weight: 600; }
+.credit span:last-child { white-space: nowrap; }
+
+#shot, #graphic { width: 1440px; }
+
+.head { display: grid; grid-template-columns: 92px 52px 860px 1fr; font-size: 12px; color: #8B98A9; text-transform: uppercase;
+  letter-spacing: .12em; margin-bottom: 6px; }
+.row { display: grid; grid-template-columns: 92px 52px 860px 1fr; align-items: center; min-height: 46px; padding: 4px 0;
+  border-top: 1px solid #1C1F26; }
+.tm { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; }
+.tm .logo { width: 28px; height: 28px; object-fit: contain; }
+.nb { font-size: 18px; font-weight: 700; color: #6FB1FC; text-align: center; }
+.bar { display: flex; align-items: center; height: 36px; }
+.seg { height: 36px; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; overflow: hidden;
+  white-space: nowrap; line-height: 1.05; border-right: 2px solid #0D1117; }
+.seg:first-child { border-radius: 4px 0 0 4px; }
+.seg:last-of-type { border-radius: 0 4px 4px 0; border-right: 0; }
+.seg b { font-size: 14.5px; font-weight: 600; }
+.seg span { font-size: 12px; opacity: .8; margin-top: 2px; }
+.seg.current { background: #3E92CC; color: #0D1117; }
+.seg.former  { background: #C3DDFD; color: #0D1117; }
+.seg.temp    { background: #F9C74F; color: #0D1117; padding: 0 2px; }
+.seg.intl    { background: #F3722C; color: #0D1117; padding: 0 2px; }
+.seg.sb      { background: #43AA8B; color: #0D1117; padding: 0 2px; }
+.tot { font-size: 15px; font-weight: 600; color: #C3DDFD; margin-left: 10px; }
+.notes { display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; color: #8B98A9; line-height: 1.2; }
+.notes b { color: #F0F3F5; font-weight: 600; }
+.notes .temp b { color: #F9C74F; } .notes .intl b { color: #F3722C; } .notes .sb b { color: #43AA8B; } .notes .former b { color: #C3DDFD; } .notes .current b { color: #6FB1FC; }
+</style></head>
+<body><div id="shot"><div id="graphic">
+  <div class="kicker">NFL · Every home game · Since 2002</div>
+  <h1>Home is where the points are <em>(and where they used to be)</em></h1>
+  <div class="dek">Points scored in every game a team hosted since the league went to 32 teams, split by where it was played.
+    <b>14</b> franchises have moved into a new stadium, the Saints have scored at <b>5</b> different
+    &ldquo;home&rdquo; fields (thanks, Katrina), and only <b>17</b> teams have played every home game in one place.</div>
+  <div class="legend">
+    <span><i style="background:#3E92CC"></i>Current home</span>
+    <span><i style="background:#C3DDFD"></i>Former home</span>
+    <span><i style="background:#F9C74F"></i>Temporary / one-off</span>
+    <span><i style="background:#F3722C"></i>International Series (as host)</span>
+    <span><i style="background:#43AA8B"></i>Super Bowl (as designated home)</span>
+  </div>
+  <div class="head"><span>Team</span><span>Homes</span><span>Points scored at each, oldest first</span><span>Small slivers</span></div>
+  <div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/ne.png" alt="NE"><span>NE</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:745.9px"><b>Gillette Stadium</b><span>6,075 · 2002–26</span></div><div class="seg intl" style="width:0.7px"></div><div class="seg sb" style="width:13.4px"></div>
+    <div class="tot">6,190</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 6 pts, 1 g (Frankfurt)</span><span class="sb"><b>Super Bowl</b> 109 pts, 5 g (SB 2004, 2008, 2012, 2018, 2026)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/gb.png" alt="GB"><span>GB</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:682.9px"><b>Lambeau Field</b><span>5,562 · 2002–26</span></div><div class="seg intl" style="width:2.7px"></div><div class="seg sb" style="width:3.8px"></div>
+    <div class="tot">5,615</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 22 pts, 1 g (London)</span><span class="sb"><b>Super Bowl</b> 31 pts, 1 g (SB 2011)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/no.png" alt="NO"><span>NO</span></div>
+  <div class="nb">5</div>
+  <div class="bar"><div class="seg current" style="width:657.7px"><b>Caesars Superdome</b><span>5,357 · 2002–26</span></div><div class="seg temp" style="width:4.4px"></div><div class="seg temp" style="width:1.2px"></div><div class="seg temp" style="width:7.6px"></div><div class="seg temp" style="width:4.7px"></div><div class="seg intl" style="width:8.8px"></div>
+    <div class="tot">5,575</div></div>
+  <div class="notes"><span class="temp"><b>Tiger Stadium (LSU)</b> 36 pts, 4 g (2005)</span><span class="temp"><b>Giants Stadium</b> 10 pts, 1 g (2005)</span><span class="temp"><b>Alamodome</b> 62 pts, 3 g (2005)</span><span class="temp"><b>EverBank Stadium</b> 38 pts, 1 g (2021)</span><span class="intl"><b>International</b> 72 pts, 3 g (London ×2, Paris)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/dal.png" alt="DAL"><span>DAL</span></div>
+  <div class="nb">2</div>
+  <div class="bar"><div class="seg former" style="width:159.2px"><b>Texas Stadium</b><span>1,297 · 2002–08</span></div><div class="seg current" style="width:513.2px"><b>AT&T Stadium</b><span>4,180 · 2009–26</span></div><div class="seg intl" style="width:3.8px"></div>
+    <div class="tot">5,508</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 31 pts, 1 g (Rio)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/kc.png" alt="KC"><span>KC</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:659.9px"><b>Arrowhead Stadium</b><span>5,375 · 2002–26</span></div><div class="seg intl" style="width:8.1px"></div><div class="seg sb" style="width:6.9px"></div>
+    <div class="tot">5,497</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 66 pts, 2 g (Frankfurt, London)</span><span class="sb"><b>Super Bowl</b> 56 pts, 2 g (SB 2020, 2024)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/phi.png" alt="PHI"><span>PHI</span></div>
+  <div class="nb">2</div>
+  <div class="bar"><div class="seg former" style="width:29.6px"></div><div class="seg current" style="width:628.5px"><b>Lincoln Financial Field</b><span>5,119 · 2003–26</span></div><div class="seg intl" style="width:4.2px"></div><div class="seg sb" style="width:11.8px"></div>
+    <div class="tot">5,490</div></div>
+  <div class="notes"><span class="former"><b>Veterans Stadium</b> 241 pts, 10 g (2002)</span><span class="intl"><b>International</b> 34 pts, 1 g (São Paulo)</span><span class="sb"><b>Super Bowl</b> 96 pts, 3 g (SB 2005, 2023, 2025)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/sea.png" alt="SEA"><span>SEA</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:670.9px"><b>Lumen Field</b><span>5,464 · 2002–26</span></div><div class="seg sb" style="width:2.9px"></div>
+    <div class="tot">5,488</div></div>
+  <div class="notes"><span class="sb"><b>Super Bowl</b> 24 pts, 1 g (SB 2015)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/ind.png" alt="IND"><span>IND</span></div>
+  <div class="nb">2</div>
+  <div class="bar"><div class="seg former" style="width:188.0px"><b>RCA Dome</b><span>1,531 · 2002–07</span></div><div class="seg current" style="width:467.9px"><b>Lucas Oil Stadium</b><span>3,811 · 2008–26</span></div><div class="seg intl" style="width:3.8px"></div><div class="seg sb" style="width:2.1px"></div>
+    <div class="tot">5,390</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 31 pts, 1 g (Berlin)</span><span class="sb"><b>Super Bowl</b> 17 pts, 1 g (SB 2010)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/pit.png" alt="PIT"><span>PIT</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:650.7px"><b>Acrisure Stadium</b><span>5,300 · 2002–26</span></div><div class="seg intl" style="width:2.9px"></div><div class="seg sb" style="width:2.6px"></div>
+    <div class="tot">5,345</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 24 pts, 1 g (Dublin)</span><span class="sb"><b>Super Bowl</b> 21 pts, 1 g (SB 2006)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/bal.png" alt="BAL"><span>BAL</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:635.4px"><b>M&T Bank Stadium</b><span>5,175 · 2002–26</span></div>
+    <div class="tot">5,175</div></div>
+  <div class="notes"></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/lac.png" alt="LAC"><span>LAC</span></div>
+  <div class="nb">4</div>
+  <div class="bar"><div class="seg former" style="width:396.0px"><b>Qualcomm Stadium</b><span>3,225 · 2002–16</span></div><div class="seg temp" style="width:1.2px"></div><div class="seg former" style="width:64.3px"></div><div class="seg current" style="width:160.7px"><b>SoFi Stadium</b><span>1,309 · 2020–26</span></div><div class="seg intl" style="width:7.9px"></div>
+    <div class="tot">5,132</div></div>
+  <div class="notes"><span class="temp"><b>Sun Devil Stadium</b> 10 pts, 1 g (2003)</span><span class="former"><b>StubHub Center</b> 524 pts, 22 g (2017–19)</span><span class="intl"><b>International</b> 64 pts, 3 g (London, Mexico City, São Paulo)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/den.png" alt="DEN"><span>DEN</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:625.8px"><b>Empower Field at Mile High</b><span>5,097 · 2002–26</span></div><div class="seg sb" style="width:3.9px"></div>
+    <div class="tot">5,129</div></div>
+  <div class="notes"><span class="sb"><b>Super Bowl</b> 32 pts, 2 g (SB 2014, 2016)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/buf.png" alt="BUF"><span>BUF</span></div>
+  <div class="nb">4</div>
+  <div class="bar"><div class="seg former" style="width:577.1px"><b>Old Highmark Stadium</b><span>4,700 · 2002–25</span></div><div class="seg temp" style="width:13.0px"></div><div class="seg temp" style="width:8.5px"></div><div class="seg current" style="width:20.4px"></div><div class="seg intl" style="width:2.5px"></div>
+    <div class="tot">5,061</div></div>
+  <div class="notes"><span class="temp"><b>Rogers Centre (Toronto)</b> 106 pts, 6 g (2008–13)</span><span class="temp"><b>Ford Field</b> 69 pts, 2 g (2014–22)</span><span class="current"><b>Highmark Stadium</b> 166 pts, 6 g (2026)</span><span class="intl"><b>International</b> 20 pts, 1 g (London)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/atl.png" alt="ATL"><span>ATL</span></div>
+  <div class="nb">2</div>
+  <div class="bar"><div class="seg former" style="width:386.8px"><b>Georgia Dome</b><span>3,150 · 2002–16</span></div><div class="seg current" style="width:221.4px"><b>Mercedes-Benz Stadium</b><span>1,803 · 2017–26</span></div><div class="seg intl" style="width:8.0px"></div><div class="seg sb" style="width:3.4px"></div>
+    <div class="tot">5,046</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 65 pts, 3 g (London ×2, Madrid)</span><span class="sb"><b>Super Bowl</b> 28 pts, 1 g (SB 2017)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/det.png" alt="DET"><span>DET</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:613.0px"><b>Ford Field</b><span>4,993 · 2002–26</span></div><div class="seg intl" style="width:4.3px"></div>
+    <div class="tot">5,028</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 35 pts, 1 g (Munich)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/min.png" alt="MIN"><span>MIN</span></div>
+  <div class="nb">4</div>
+  <div class="bar"><div class="seg former" style="width:290.6px"><b>Metrodome</b><span>2,367 · 2002–13</span></div><div class="seg temp" style="width:0.4px"></div><div class="seg former" style="width:49.0px"></div><div class="seg current" style="width:266.2px"><b>U.S. Bank Stadium</b><span>2,168 · 2016–26</span></div><div class="seg intl" style="width:7.0px"></div>
+    <div class="tot">4,994</div></div>
+  <div class="notes"><span class="temp"><b>Ford Field</b> 3 pts, 1 g (2010)</span><span class="former"><b>TCF Bank Stadium</b> 399 pts, 18 g (2010–15)</span><span class="intl"><b>International</b> 57 pts, 2 g (London ×2)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/sf.png" alt="SF"><span>SF</span></div>
+  <div class="nb">3</div>
+  <div class="bar"><div class="seg former" style="width:276.6px"><b>Candlestick Park</b><span>2,253 · 2002–13</span></div><div class="seg current" style="width:316.3px"><b>Levi's Stadium</b><span>2,576 · 2014–26</span></div><div class="seg temp" style="width:7.6px"></div><div class="seg intl" style="width:7.2px"></div><div class="seg sb" style="width:3.8px"></div>
+    <div class="tot">4,981</div></div>
+  <div class="notes"><span class="temp"><b>State Farm Stadium</b> 62 pts, 3 g (2020)</span><span class="intl"><b>International</b> 59 pts, 2 g (London, Mexico City)</span><span class="sb"><b>Super Bowl</b> 31 pts, 1 g (SB 2013)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/cin.png" alt="CIN"><span>CIN</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:587.7px"><b>Paycor Stadium</b><span>4,787 · 2002–26</span></div><div class="seg intl" style="width:3.3px"></div><div class="seg sb" style="width:2.5px"></div>
+    <div class="tot">4,834</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 27 pts, 1 g (London)</span><span class="sb"><b>Super Bowl</b> 20 pts, 1 g (SB 2022)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/lar.png" alt="LA"><span>LA</span></div>
+  <div class="nb">4</div>
+  <div class="bar"><div class="seg former" style="width:299.2px"><b>Edward Jones Dome</b><span>2,437 · 2002–15</span></div><div class="seg former" style="width:94.3px"><b>768</b></div><div class="seg current" style="width:176.3px"><b>SoFi Stadium</b><span>1,436 · 2020–26</span></div><div class="seg temp" style="width:3.3px"></div><div class="seg intl" style="width:9.9px"></div><div class="seg sb" style="width:0.4px"></div>
+    <div class="tot">4,752</div></div>
+  <div class="notes"><span class="former"><b>LA Memorial Coliseum</b> 768 pts, 31 g (2016–19)</span><span class="temp"><b>State Farm Stadium</b> 27 pts, 1 g (2024)</span><span class="intl"><b>International</b> 81 pts, 5 g (London ×4, Melbourne)</span><span class="sb"><b>Super Bowl</b> 3 pts, 1 g (SB 2019)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/hou.png" alt="HOU"><span>HOU</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:577.4px"><b>NRG Stadium</b><span>4,703 · 2002–26</span></div>
+    <div class="tot">4,703</div></div>
+  <div class="notes"></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/chi.png" alt="CHI"><span>CHI</span></div>
+  <div class="nb">2</div>
+  <div class="bar"><div class="seg former" style="width:18.9px"></div><div class="seg current" style="width:542.4px"><b>Soldier Field</b><span>4,418 · 2003–26</span></div><div class="seg intl" style="width:4.3px"></div><div class="seg sb" style="width:2.1px"></div>
+    <div class="tot">4,624</div></div>
+  <div class="notes"><span class="former"><b>Memorial Stadium (Champaign)</b> 154 pts, 8 g (2002)</span><span class="intl"><b>International</b> 35 pts, 1 g (London)</span><span class="sb"><b>Super Bowl</b> 17 pts, 1 g (SB 2007)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/ari.png" alt="ARI"><span>ARI</span></div>
+  <div class="nb">2</div>
+  <div class="bar"><div class="seg former" style="width:66.9px"></div><div class="seg current" style="width:490.5px"><b>State Farm Stadium</b><span>3,995 · 2006–26</span></div><div class="seg intl" style="width:5.0px"></div><div class="seg sb" style="width:2.8px"></div>
+    <div class="tot">4,604</div></div>
+  <div class="notes"><span class="former"><b>Sun Devil Stadium</b> 545 pts, 31 g (2002–05)</span><span class="intl"><b>International</b> 41 pts, 2 g (Mexico City ×2)</span><span class="sb"><b>Super Bowl</b> 23 pts, 1 g (SB 2009)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/tb.png" alt="TB"><span>TB</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:549.7px"><b>Raymond James Stadium</b><span>4,477 · 2002–26</span></div><div class="seg intl" style="width:8.8px"></div><div class="seg sb" style="width:5.9px"></div>
+    <div class="tot">4,597</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 72 pts, 4 g (London ×3, Munich)</span><span class="sb"><b>Super Bowl</b> 48 pts, 1 g (SB 2003)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/ten.png" alt="TEN"><span>TEN</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:555.1px"><b>Nissan Stadium</b><span>4,521 · 2002–26</span></div><div class="seg intl" style="width:2.0px"></div>
+    <div class="tot">4,537</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 16 pts, 1 g (London)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/nyg.png" alt="NYG"><span>NYG</span></div>
+  <div class="nb">2</div>
+  <div class="bar"><div class="seg former" style="width:183.7px"><b>Giants Stadium</b><span>1,496 · 2002–09</span></div><div class="seg current" style="width:361.2px"><b>MetLife Stadium</b><span>2,942 · 2010–26</span></div>
+    <div class="tot">4,438</div></div>
+  <div class="notes"></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500-dark/car.png" alt="CAR"><span>CAR</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:536.4px"><b>Bank of America Stadium</b><span>4,369 · 2002–26</span></div><div class="seg intl" style="width:2.5px"></div>
+    <div class="tot">4,389</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 20 pts, 1 g (Munich)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/mia.png" alt="MIA"><span>MIA</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:531.4px"><b>Hard Rock Stadium</b><span>4,328 · 2002–26</span></div><div class="seg intl" style="width:4.9px"></div>
+    <div class="tot">4,368</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 40 pts, 4 g (London ×3, Madrid)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/lv.png" alt="LV"><span>LV</span></div>
+  <div class="nb">2</div>
+  <div class="bar"><div class="seg former" style="width:364.4px"><b>Oakland Coliseum</b><span>2,968 · 2002–19</span></div><div class="seg current" style="width:154.6px"><b>Allegiant Stadium</b><span>1,259 · 2020–26</span></div><div class="seg intl" style="width:9.3px"></div>
+    <div class="tot">4,303</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 76 pts, 5 g (London ×3, Mexico City ×2)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/jax.png" alt="JAX"><span>JAX</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:485.3px"><b>EverBank Stadium</b><span>3,953 · 2002–26</span></div><div class="seg intl" style="width:37.8px"></div>
+    <div class="tot">4,261</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 308 pts, 14 g (London ×14)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/nyj.png" alt="NYJ"><span>NYJ</span></div>
+  <div class="nb">2</div>
+  <div class="bar"><div class="seg former" style="width:175.2px"><b>Giants Stadium</b><span>1,427 · 2002–09</span></div><div class="seg current" style="width:343.3px"><b>MetLife Stadium</b><span>2,796 · 2010–26</span></div><div class="seg intl" style="width:1.4px"></div>
+    <div class="tot">4,234</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 11 pts, 1 g (London)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/wsh.png" alt="WAS"><span>WAS</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:511.3px"><b>Northwest Stadium</b><span>4,164 · 2002–26</span></div><div class="seg intl" style="width:1.6px"></div>
+    <div class="tot">4,177</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 13 pts, 1 g (London)</span></div>
+</div>
+<div class="row">
+  <div class="tm"><img class="logo" src="https://a.espncdn.com/i/teamlogos/nfl/500/cle.png" alt="CLE"><span>CLE</span></div>
+  <div class="nb">1</div>
+  <div class="bar"><div class="seg current" style="width:457.2px"><b>Huntington Bank Field</b><span>3,724 · 2002–26</span></div><div class="seg intl" style="width:4.1px"></div>
+    <div class="tot">3,757</div></div>
+  <div class="notes"><span class="intl"><b>International</b> 33 pts, 2 g (London ×2)</span></div>
+</div>
+  <div class="credit"><span>Regular season and playoffs, 2002 through Dec. 10, 2026. Home is every game a team was the designated home team
+    for, plus any game in its own stadium (Giants &ldquo;at&rdquo; Jets, Rams in Super Bowl LVI). Temporary homes: Katrina, snow, fires,
+    a roof collapse, COVID, Toronto. Super Bowls in a team&rsquo;s own stadium count as that building. The Super Bowl is labeled by its year.
+    Old Highmark Stadium is the Bills&rsquo; previous building (Ralph Wilson / New Era Field). Stadiums are labeled by their current or final names.</span>
+    <span>Data: <b>nflfastR</b> · Graphic: <b>@McCadeP8</b></span></div>
+</div></div></body></html>
