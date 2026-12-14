@@ -3849,6 +3849,73 @@ div[data-testid="stButton"] button {
   .scores-board-scroll { overflow-x: auto; }
   .scores-average-content small { display: none; }
 }
+.schedule-card.playoff-game {
+  border: 1px solid #1e3a8a;
+  border-top: 5px solid #c8102e;
+  box-shadow: 0 7px 24px rgba(30, 58, 138, 0.22);
+}
+.schedule-card.playoff-game .game-badge {
+  background: #c8102e;
+}
+.cfp-bracket-wrap {
+  background: linear-gradient(160deg, #0b1630 0%, #13254d 60%, #1e3a8a 100%);
+  border-radius: 14px;
+  padding: 18px 18px 20px;
+  margin: 4px 0 22px;
+  box-shadow: 0 10px 30px rgba(11, 22, 48, 0.35);
+  color: #fff;
+}
+.cfp-bracket-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
+.cfp-bracket-kicker {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 800;
+  letter-spacing: 2.5px; text-transform: uppercase; color: #fca5a5;
+}
+.cfp-bracket-title {
+  font-family: 'Rajdhani', sans-serif; font-size: 26px; font-weight: 800; letter-spacing: 1px;
+}
+.cfp-champion {
+  font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 800;
+  background: #d4a72c; color: #1a2030; border-radius: 8px; padding: 6px 12px; margin-bottom: 12px; display: inline-block;
+}
+.cfp-bracket {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(190px, 1fr));
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.cfp-round { display: flex; flex-direction: column; }
+.cfp-round-title {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 800;
+  letter-spacing: 2px; text-transform: uppercase; color: #cbd5e1;
+  border-bottom: 1px solid rgba(255,255,255,0.18); padding-bottom: 6px; margin-bottom: 8px;
+}
+.cfp-round-games { display: flex; flex-direction: column; justify-content: space-around; flex: 1; gap: 10px; }
+.cfp-game {
+  background: #ffffff; color: #1a2030; border-radius: 8px; overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+}
+.cfp-status {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 800;
+  letter-spacing: 1.5px; text-transform: uppercase; color: #64748b;
+  background: #f1f5f9; padding: 3px 8px;
+}
+.cfp-team {
+  display: grid; grid-template-columns: 20px 24px 1fr auto; align-items: center; gap: 6px;
+  padding: 6px 8px; border-left: 4px solid var(--team-color, #1a2030);
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px;
+}
+.cfp-team + .cfp-team { border-top: 1px solid #e2e8f0; }
+.cfp-team img { width: 24px; height: 24px; object-fit: contain; }
+.cfp-logo-gap { width: 24px; height: 24px; }
+.cfp-seed { font-size: 12px; color: #64748b; text-align: right; }
+.cfp-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cfp-score { font-variant-numeric: tabular-nums; font-weight: 800; }
+.cfp-team.cfp-win { background: #ecfdf5; }
+.cfp-team.cfp-win .cfp-score { color: #047857; }
+.cfp-team.cfp-loss { opacity: 0.5; }
+.cfp-team.cfp-leading .cfp-score { color: #1d4ed8; }
+.cfp-team.cfp-tbd { color: #94a3b8; border-left-color: #cbd5e1; font-style: italic; }
 </style>
 """
     )
@@ -5127,10 +5194,11 @@ def render_schedule_cards(
     games["_team_b_sort"] = games["TeamB"].map(lambda value: clean_text(value).casefold())
     games["_team_a_sort"] = games["TeamA"].map(lambda value: clean_text(value).casefold())
     games["_week_sort"] = pd.to_numeric(games["Week"], errors="coerce").fillna(0)
+    games["_playoff_sort"] = games.apply(lambda row: 0 if is_playoff_game(row) else 1, axis=1)
     if sort_by_rank:
         games["_rank_sort"] = games.apply(lambda row: schedule_game_rank_sort(row, rankings), axis=1)
         games = games.sort_values(
-            ["_rank_sort", "_team_b_sort", "_team_a_sort", "_week_sort"],
+            ["_playoff_sort", "_rank_sort", "_team_b_sort", "_team_a_sort", "_week_sort"],
             na_position="last",
         )
     else:
@@ -5164,7 +5232,8 @@ def render_schedule_cards(
             score_a = scores_by_team_week.get((match_key(team_a), week))
         if score_b is None:
             score_b = scores_by_team_week.get((match_key(team_b), week))
-        badge = "Bowl Game" if bowl else ("Rivalry" if rivalry else (npl_badge or ("Conference" if is_conference else "Non-Conf")))
+        is_playoff = is_playoff_game(game)
+        badge = "Playoff" if is_playoff else "Bowl Game" if bowl else ("Rivalry" if rivalry else (npl_badge or ("Conference" if is_conference else "Non-Conf")))
         game_ranks = schedule_ap_top25(rankings, week)
         record_week = max(week - 1, 0)
         record_for_game = npl_record_through_week if npl_badge else team_record_through_week
@@ -5192,7 +5261,7 @@ def render_schedule_cards(
         with slot_container:
             st.html(
                 f"""
-<div class="schedule-card{' bowl-game' if bowl else ''}{' rivalry-game' if rivalry else ''}{' align-card' if align_cards else ''}">
+<div class="schedule-card{' playoff-game' if is_playoff else ''}{' bowl-game' if bowl else ''}{' rivalry-game' if rivalry else ''}{' align-card' if align_cards else ''}">
   <div class="schedule-card-top">
     <div class="week-chip">Week {week}</div>
     <div class="game-badge">{badge}</div>
@@ -5225,6 +5294,187 @@ def render_schedule_cards(
                         bowls,
                     )
             st.html('<div class="schedule-card-divider"></div>')
+
+
+# College Football Playoff seeds by season. Matchups come from schedule rows
+# whose Notes mark them as playoff games; this table only supplies seeds.
+CFP_SEEDS: dict[int, dict[int, str]] = {
+    2026: {
+        1: "Kansas State",
+        2: "Missouri",
+        3: "Sam Houston State",
+        4: "Kentucky",
+        5: "Washington State",
+        6: "Washington",
+        7: "Nevada",
+        8: "Ohio State",
+        9: "UNC",
+        10: "Maryland",
+        11: "Vanderbilt",
+        12: "UAB",
+    },
+}
+# 12-team bracket, top to bottom. Each first-round winner meets the bye seed
+# beside it; semifinals pair quarterfinals 1-2 and 3-4.
+CFP_BRACKET_ORDER = [(1, (8, 9)), (4, (5, 12)), (3, (6, 11)), (2, (7, 10))]
+PLAYOFF_NOTE_KEYWORDS = ("playoff", "cfp", "quarterfinal", "semifinal", "national championship")
+
+
+def is_playoff_game(game: object) -> bool:
+    notes = clean_text(game.get("Notes")).casefold() if hasattr(game, "get") else ""
+    return any(keyword in notes for keyword in PLAYOFF_NOTE_KEYWORDS)
+
+
+def playoff_games(schedule: pd.DataFrame) -> pd.DataFrame:
+    if schedule.empty or "Notes" not in schedule.columns:
+        return schedule.iloc[0:0]
+    mask = schedule["Notes"].map(lambda notes: is_playoff_game({"Notes": notes}))
+    return schedule.loc[mask]
+
+
+def _cfp_slot(
+    teams_in_slot: list[Optional[str]],
+    games: pd.DataFrame,
+    score_for: Any,
+    current_week: Optional[int],
+) -> dict[str, Any]:
+    """Find the scheduled game between two bracket teams and its result."""
+    slot: dict[str, Any] = {"teams": teams_in_slot, "scores": [None, None], "week": None, "winner": None, "live": False}
+    if None in teams_in_slot or games.empty:
+        return slot
+    wanted = {canonical_team_key(team) for team in teams_in_slot}
+    for _, game in games.iterrows():
+        pair = {canonical_team_key(game.get("TeamA")), canonical_team_key(game.get("TeamB"))}
+        if pair != wanted or pd.isna(game.get("Week")):
+            continue
+        week = int(game["Week"])
+        scores = [score_for(team, week) for team in teams_in_slot]
+        slot.update(week=week, scores=scores)
+        if is_completed_score(scores[0], scores[1]):
+            slot["live"] = current_week is not None and week >= current_week
+            if not slot["live"] and scores[0] != scores[1]:
+                slot["winner"] = teams_in_slot[0] if scores[0] > scores[1] else teams_in_slot[1]
+        break
+    return slot
+
+
+def build_cfp_bracket(
+    season: int,
+    schedule: pd.DataFrame,
+    score_for: Any,
+) -> Optional[list[list[dict[str, Any]]]]:
+    seeds = CFP_SEEDS.get(int(season))
+    if not seeds:
+        return None
+    games = playoff_games(schedule)
+    current_week = fantasy_week_for_date(int(season))
+    first_round = [
+        _cfp_slot([seeds[high], seeds[low]], games, score_for, current_week)
+        for _, (high, low) in CFP_BRACKET_ORDER
+    ]
+    quarterfinals = [
+        _cfp_slot([seeds[bye], opener["winner"]], games, score_for, current_week)
+        for (bye, _), opener in zip(CFP_BRACKET_ORDER, first_round)
+    ]
+    semifinals = [
+        _cfp_slot([quarterfinals[i]["winner"], quarterfinals[i + 1]["winner"]], games, score_for, current_week)
+        for i in (0, 2)
+    ]
+    final = [_cfp_slot([semifinals[0]["winner"], semifinals[1]["winner"]], games, score_for, current_week)]
+    return [first_round, quarterfinals, semifinals, final]
+
+
+def render_cfp_bracket(
+    season: int,
+    schedule: pd.DataFrame,
+    scores: pd.DataFrame,
+    starters: Optional[pd.DataFrame],
+    schools: pd.DataFrame,
+) -> None:
+    if playoff_games(schedule).empty:
+        return
+    starter_scores = starter_score_lookup(starters if starters is not None else pd.DataFrame())
+    team_scores = score_lookup(scores)
+
+    def score_for(team: str, week: int) -> Optional[float]:
+        key = (match_key(team), week)
+        value = starter_scores.get(key)
+        return value if value is not None else team_scores.get(key)
+
+    rounds = build_cfp_bracket(season, schedule, score_for)
+    if not rounds:
+        return
+    seeds = CFP_SEEDS[int(season)]
+    seed_by_team = {canonical_team_key(team): seed for seed, team in seeds.items()}
+    teams = team_lookup(schools)
+    round_names = ["First Round", "Quarterfinals", "Semifinals", "National Championship"]
+
+    def team_row(team: Optional[str], score: Optional[float], slot: dict[str, Any], placeholder: str) -> str:
+        if not team:
+            return f'<div class="cfp-team cfp-tbd"><span class="cfp-seed"></span><span class="cfp-logo-gap"></span><span class="cfp-name">{esc(placeholder)}</span><span class="cfp-score"></span></div>'
+        info = team_info_from_lookup(teams, team)
+        logo = clean_text(info.get("logo"))
+        logo_html = f'<img src="{esc(logo)}" alt="">' if logo else '<span class="cfp-logo-gap"></span>'
+        state = ""
+        if slot["winner"]:
+            state = " cfp-win" if canonical_team_key(slot["winner"]) == canonical_team_key(team) else " cfp-loss"
+        elif slot["live"]:
+            other = slot["scores"][1] if slot["teams"][0] == team else slot["scores"][0]
+            state = " cfp-leading" if score is not None and other is not None and score > other else ""
+        score_text = f"{score:.2f}" if score is not None and slot["week"] else ""
+        seed = seed_by_team.get(canonical_team_key(team), "")
+        return (
+            f'<div class="cfp-team{state}" style="--team-color:{esc(info.get("color"), "#1a2030")};">'
+            f'<span class="cfp-seed">{seed}</span>{logo_html}'
+            f'<span class="cfp-name">{esc(team)}</span><span class="cfp-score">{score_text}</span></div>'
+        )
+
+    columns = []
+    for round_index, (name, slots) in enumerate(zip(round_names, rounds)):
+        games_html = []
+        for slot_index, slot in enumerate(slots):
+            if round_index == 0:
+                placeholders = ["", ""]
+            elif round_index == 1:
+                high, low = CFP_BRACKET_ORDER[slot_index][1]
+                placeholders = ["", f"Winner {high}/{low}"]
+            else:
+                placeholders = ["Winner", "Winner"]
+            if slot["winner"]:
+                status = f"Final · Week {slot['week']}"
+            elif slot["live"]:
+                status = f"Live · Week {slot['week']}"
+            elif slot["week"]:
+                status = f"Week {slot['week']}"
+            elif round_index == 1:
+                status = "Awaiting first round"
+            else:
+                status = "TBD"
+            rows = "".join(
+                team_row(team, score, slot, placeholder)
+                for team, score, placeholder in zip(slot["teams"], slot["scores"], placeholders)
+            )
+            games_html.append(f'<div class="cfp-game"><div class="cfp-status">{esc(status)}</div>{rows}</div>')
+        columns.append(
+            f'<div class="cfp-round cfp-round-{round_index}"><div class="cfp-round-title">{esc(name)}</div>'
+            f'<div class="cfp-round-games">{"".join(games_html)}</div></div>'
+        )
+    champion = rounds[-1][0]["winner"]
+    champion_html = (
+        f'<div class="cfp-champion">🏆 {esc(champion)} — {season} National Champion</div>' if champion else ""
+    )
+    st.html(
+        f"""
+<div class="cfp-bracket-wrap">
+  <div class="cfp-bracket-head">
+    <div class="cfp-bracket-kicker">{season} College Football Playoff</div>
+    <div class="cfp-bracket-title">The Bracket</div>
+  </div>
+  {champion_html}
+  <div class="cfp-bracket">{''.join(columns)}</div>
+</div>
+"""
+    )
 
 
 def schedule_weeks(schedule: pd.DataFrame) -> list[int]:
@@ -10405,6 +10655,7 @@ if main_section == MAIN_SECTIONS[0]:
         ] + ["🕰️ History"]
     )
     with league_schedule_tab:
+        render_cfp_bracket(selected_season, schedule, live_scores, live_starters, schools)
         weeks = schedule_weeks(schedule)
         if weeks:
             selected_week = st.selectbox(

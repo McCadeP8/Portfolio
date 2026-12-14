@@ -82,6 +82,7 @@ SCHOOL_ALIASES = {
     "La Tech": "Louisiana Tech",
     "Tarleton State": "Tarleton St.",
     "Tarleton St": "Tarleton St.",
+    "Prudue": "Purdue",
 }
 
 COLUMN_ALIASES = {
