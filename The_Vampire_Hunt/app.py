@@ -4285,7 +4285,9 @@ with realm_summary_tab:
         body_rows.append(f"<tr class='{row_classes}'><th>🧛 {escape(team_label(world_name))}<small>{'You' if world_name == active_vampire_name else 'Universe'}</small></th><td class='realm-score'>{score_text}</td>{cells}<td class='stolen'>{escape(stolen)}</td></tr>")
     st.markdown(f"<div class='realm-cross-wrap'><table class='realm-cross'><thead><tr><th>Vampire</th><th>Week {realm_week}</th>{header_cells}<th>Player stolen</th></tr></thead><tbody>{''.join(body_rows)}</tbody></table></div>", unsafe_allow_html=True)
 
-    tier_two_realms = [name for name in vampire_sheet_teams if realm_week in tier_two_weeks_for(name)]
+    # A tier's table appears only once the viewer's own realm has reached that
+    # tier, so nobody sees what waits beyond the stage they're still fighting.
+    tier_two_realms = [name for name in vampire_sheet_teams if realm_week in tier_two_weeks_for(name)] if tier_two_unlocked else []
     if tier_two_realms:
         tier_two_headers = "".join(
             f"<th><img src='{creature['logo']}' alt='' /><span>{escape(team_label(creature['name']))}</span></th>"
@@ -4324,7 +4326,7 @@ with realm_summary_tab:
             unsafe_allow_html=True,
         )
 
-    tier_three_realms = [name for name in vampire_sheet_teams if realm_week in tier_three_weeks_for(name)]
+    tier_three_realms = [name for name in vampire_sheet_teams if realm_week in tier_three_weeks_for(name)] if tier_three_unlocked else []
     if tier_three_realms:
         tier_three_headers = "".join(
             f"<th><img src='{creature['logo']}' alt='' /><span>{escape(team_label(creature['name']))}</span></th>"
@@ -4379,7 +4381,7 @@ with realm_summary_tab:
         total = float(state["total_score"])
         weekly = state["weekly_margin"].get(realm_week)
         weekly_text = f"+{weekly:.2f}" if isinstance(weekly, (int, float)) else "—"
-        champion_eligible = state["dracula_remaining"] <= 0
+        champion_eligible = tier_three_unlocked and state["dracula_remaining"] <= 0
         row_classes = " ".join(filter(None, [
             "active" if world_name == active_vampire_name else "",
             "champion" if champion_eligible else "",
