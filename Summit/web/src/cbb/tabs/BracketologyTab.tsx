@@ -109,7 +109,7 @@ export function BracketologyTab({ ctx }: { ctx: Ctx }) {
                       <td className="num">{mode === "projected" ? rec(t.proj.q1w, t.proj.q1l) : rec(t.q1w, t.q1l)}</td>
                       <td className="num">{pct(t.proj.bid)}</td>
                       <td className="num">{t.proj.avgSeed?.toFixed(1) ?? "–"}</td>
-                      <td><SeedDist lines={t.proj.lines} bid={t.proj.bid} /></td>
+                      <td><SeedDist lines={t.proj.lines} bid={t.proj.bid} team={t} /></td>
                     </tr>
                   );
                 })}

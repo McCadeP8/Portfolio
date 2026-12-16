@@ -6,6 +6,7 @@ import { SheetsTab } from "./tabs/SheetsTab";
 import { CompareTab } from "./tabs/CompareTab";
 import { BuilderTab } from "./tabs/BuilderTab";
 import { ModelTab } from "./tabs/ModelTab";
+import { ConferencesTab } from "./tabs/ConferencesTab";
 import { SELECTION_SUNDAY } from "./format";
 import "./cbb.css";
 
@@ -14,6 +15,7 @@ export const LIVE_SEASON = 2027;
 const TABS = [
   { id: "bracketology", label: "Bracketology" },
   { id: "sheets", label: "Team Sheets" },
+  { id: "conferences", label: "Conferences" },
   { id: "compare", label: "Compare Résumés" },
   { id: "lab", label: "Bracket Lab" },
   { id: "model", label: "The Model" },
@@ -122,6 +124,7 @@ export default function CbbApp() {
         <main>
           {tab === "bracketology" && <BracketologyTab ctx={ctx} />}
           {tab === "sheets" && <SheetsTab ctx={ctx} />}
+          {tab === "conferences" && <ConferencesTab ctx={ctx} />}
           {tab === "compare" && <CompareTab ctx={ctx} />}
           {tab === "lab" && <BuilderTab ctx={ctx} />}
           {tab === "model" && <ModelTab ctx={ctx} />}

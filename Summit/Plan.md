@@ -274,3 +274,13 @@ committee app with the same five-tab shape as basketball:
   picks → graded vs the real committee across 2021-2026) and The Model.
 - **Next:** once the 2026 playoff finishes, the nightly run fills in results, so Lab picks get scored and
   `hasResults` flips on. Next season the in-season Monte Carlo (`simulate`) lights up the Projection mode.
+
+### Phase B follow-ups (2026-12-16)
+- **Conferences tab** (`#cbb/conferences`): standings, projected standings (conference record, title share,
+  tournament seed odds, round-by-round odds) and a bracket outlook for all 32 conferences. Tournament formats
+  live in `summit/cbb/conferences.py`, taken from the 2026 tournaments and moved onto 2027 membership. Formats
+  marked `est` (ASUN, Big Sky, Horizon, Mountain West, Pac-12, SoCon, SWAC, UAC, WCC) need checking once conferences announce their 2027 brackets.
+- **Sim**: ratings now update after every simulated game (Kalman step) plus a small daily random walk, so a team that
+  keeps losing in a sim gets worse in that sim.
+- **Bracket**: one-piece mirrored layout (South/West on the right, drawn right to left; Final Four halves fixed by name),
+  16-row seed sheet on the Lab's seed step, clickable seed-line histograms, and BYU kept out of Sunday pods/regionals.

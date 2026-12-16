@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { ModelFeature, Sheet } from "./types";
 
 /** ESPN logo: dark-background variant first, then the regular one on a light tile. */
@@ -47,14 +48,59 @@ export function RankChip({ r, n = 365, title }: { r: number | null | undefined; 
   return <span className="rank-chip" title={title} style={{ background: `hsla(${hue}, 60%, 42%, 0.55)` }}>{Math.round(r)}</span>;
 }
 
-/** Seed-line distribution (1..16, then "out") as a tiny bar chart. */
-export function SeedDist({ lines, bid }: { lines: number[]; bid: number }) {
-  const max = Math.max(...lines, 1 - bid, 0.01);
+/** Big labeled bar chart for a probability distribution (seed lines, conference seeds, ...). */
+export function DistChart({ values, labels, colors, height = 260 }: { values: number[]; labels: string[]; colors?: string[]; height?: number }) {
+  const max = Math.max(...values, 0.01);
+  const n = values.length;
+  const W = 720, H = height, top = 24, bottom = 28, gap = 6;
+  const bw = (W - gap * (n + 1)) / n;
   return (
-    <span className="seeddist" title={lines.map((p, i) => `${i + 1}: ${pct(p)}`).join(" · ") + ` · out: ${pct(1 - bid)}`}>
-      {lines.map((p, i) => <i key={i} style={{ height: `${(100 * p) / max}%`, background: `hsl(${200 + i * 5}, 70%, ${60 - i}%)` }} />)}
-      <i className="out" style={{ height: `${(100 * (1 - bid)) / max}%` }} />
-    </span>
+    <svg className="distchart" viewBox={`0 0 ${W} ${H}`} role="img">
+      {[0.25, 0.5, 0.75, 1].map((f) => (
+        <line key={f} x1={0} x2={W} y1={top + (H - top - bottom) * (1 - f)} y2={top + (H - top - bottom) * (1 - f)} className="dc-grid" />
+      ))}
+      {values.map((v, i) => {
+        const h = ((H - top - bottom) * v) / max;
+        const x = gap + i * (bw + gap);
+        return (
+          <g key={i}>
+            <rect x={x} y={H - bottom - h} width={bw} height={Math.max(h, v > 0 ? 1 : 0)} rx={3} fill={colors?.[i] ?? "var(--light)"} />
+            {v >= 0.005 && <text x={x + bw / 2} y={H - bottom - h - 6} className="dc-val">{v >= 0.995 ? ">99" : v < 0.01 ? "<1" : Math.round(100 * v)}%</text>}
+            <text x={x + bw / 2} y={H - 8} className="dc-lab">{labels[i]}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+const lineColor = (i: number) => `hsl(${200 + i * 5}, 70%, ${60 - i}%)`;
+
+/** Seed-line distribution (1..16, then "out") as a tiny bar chart. Click to blow it up. */
+export function SeedDist({ lines, bid, team }: { lines: number[]; bid: number; team?: LogoTeam & { name: string } }) {
+  const [open, setOpen] = useState(false);
+  const max = Math.max(...lines, 1 - bid, 0.01);
+  const avg = bid > 0 ? lines.reduce((a, p, i) => a + p * (i + 1), 0) / Math.max(lines.reduce((a, p) => a + p, 0), 1e-9) : null;
+  return (
+    <>
+      <span className="seeddist zoomable" title="Click to enlarge"
+        onClick={(e) => { e.stopPropagation(); setOpen(true); }}>
+        {lines.map((p, i) => <i key={i} style={{ height: `${(100 * p) / max}%`, background: lineColor(i) }} />)}
+        <i className="out" style={{ height: `${(100 * (1 - bid)) / max}%` }} />
+      </span>
+      {open && createPortal(
+        <div className="modal-back" onClick={(e) => { e.stopPropagation(); setOpen(false); }}>
+          <div className="modal zoom-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-x" onClick={() => setOpen(false)}>×</button>
+            <h3 className="zoom-title">{team && <TeamTag t={team} size={30} />} <span>Seed-line odds</span></h3>
+            <p className="muted small">
+              In the field {pct(bid)}{avg !== null && <> · average seed {avg.toFixed(1)}</>} · most likely: {lines.indexOf(Math.max(...lines)) + 1} seed ({pct(Math.max(...lines))})
+            </p>
+            <DistChart values={[...lines, 1 - bid]} labels={[...lines.map((_, i) => String(i + 1)), "Out"]}
+              colors={[...lines.map((_, i) => lineColor(i)), "var(--neg)"]} />
+          </div>
+        </div>, document.body)}
+    </>
   );
 }
 

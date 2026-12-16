@@ -96,6 +96,13 @@ export interface BracketCtx {
 
 const posOf = (line: number) => BRACKET_ORDER.indexOf(line);
 
+/** Final Four halves: the left side of the printed bracket, then the right side (drawn right to left). */
+export const FF_HALVES: string[][] = [["East", "Midwest"], ["South", "West"]];
+
+/** Schools that can't play on Sunday (BYU): Thu/Sat pods and a Thu/Sat regional only. */
+export const NO_SUNDAY = new Set(["252"]);
+const sundayRegion = (site: RegionSite | null) => !!site && site.days.includes("Sun");
+
 /** Round in which two lines in the same region would first meet (1 = first round ... 4 = regional final). */
 export function meetRound(lineA: number, lineB: number): number {
   const a = posOf(lineA), b = posOf(lineB);
@@ -128,18 +135,24 @@ export function buildBracket(slots: Slot[], ctx: BracketCtx): Bracket {
   const top = slots.slice(0, 4);
   if (geo) {
     const left = [...REGIONALS];
+    const halfOf = (name: string) => FF_HALVES.findIndex((h) => h.includes(name));
+    let firstHalf = -1;
     top.forEach((s, i) => {
+      // #1 and #2 overall in opposite halves of the bracket; #1 meets #4 and #2 meets #3 in the semis.
+      const wantHalf = i === 0 ? -1 : i === 3 ? firstHalf : 1 - firstHalf;
+      const inHalf = (r: RegionSite) => wantHalf < 0 || halfOf(r.region) === wantHalf;
       const forced = ctx.overrides?.[s.slot];
       let pick: RegionSite;
       if (forced !== undefined && left.find((r) => r.region === REGIONALS[forced]!.region)) {
         pick = left.find((r) => r.region === REGIONALS[forced]!.region)!;
       } else {
         const p = slotLL(s);
-        const ok = left.filter((r) => !s.teams.some((t) => r.hosts.includes(t)));
-        const pool = ok.length ? ok : left;
+        const ok = left.filter((r) => inHalf(r) && !s.teams.some((t) => r.hosts.includes(t)) && !(s.teams.some((t) => NO_SUNDAY.has(t)) && sundayRegion(r)));
+        const pool = ok.length ? ok : left.filter(inHalf).length ? left.filter(inHalf) : left;
         pick = p ? pool.reduce((a, b) => (milesBetween(p, [a.lat, a.lon]) <= milesBetween(p, [b.lat, b.lon]) ? a : b)) : pool[0]!;
       }
       left.splice(left.indexOf(pick), 1);
+      if (i === 0) firstHalf = halfOf(pick.region);
       regionSites[i] = pick;
       names[i] = pick.region;
     });
@@ -182,6 +195,7 @@ export function buildBracket(slots: Slot[], ctx: BracketCtx): Bracket {
           if (p) cost += (milesBetween(p, [site.lat, site.lon]) / 1000) * 1.5;
         }
         if (site && s.teams.some((t) => site.hosts.includes(t))) cost += 500;
+        if (s.teams.some((t) => NO_SUNDAY.has(t)) && sundayRegion(site ?? REGIONALS.find((x) => x.region === regions[r]!.name) ?? null)) cost += 5000;
       });
       if (ok && cost < bestCost) { bestCost = cost; best = perm; }
     }
@@ -222,12 +236,24 @@ export function buildBracket(slots: Slot[], ctx: BracketCtx): Bracket {
       const podIdx = PODS.findIndex((p) => p[0] === s.line);
       const podTeams = PODS[podIdx]!.flatMap((ln) => reg.byLine[ln - 1]?.teams ?? []);
       const p = slotLL(s);
-      const open = POD_SITES.filter((x) => (used.get(x.key) ?? 0) < 2 && !podTeams.some((t) => x.hosts.includes(t)));
+      const noSun = podTeams.some((t) => NO_SUNDAY.has(t));
+      const open = POD_SITES.filter((x) => (used.get(x.key) ?? 0) < 2 && !podTeams.some((t) => x.hosts.includes(t)) && !(noSun && x.days.includes("Sun")));
       const pool = open.length ? open : POD_SITES.filter((x) => (used.get(x.key) ?? 0) < 2);
       const pick = p ? pool.reduce((a, b) => (milesBetween(p, [a.lat, a.lon]) <= milesBetween(p, [b.lat, b.lon]) ? a : b)) : pool[0]!;
       used.set(pick.key, (used.get(pick.key) ?? 0) + 1);
       reg.pods[podIdx] = pick;
     }
+  }
+
+  // Sunday rule check (reported, not hidden).
+  for (const id of NO_SUNDAY) {
+    const r = regionOf.get(id);
+    if (r === undefined) continue;
+    const reg = regions[r]!;
+    const line = slots.find((s) => s.teams.includes(id))?.line ?? 0;
+    const pod = reg.pods[PODS.findIndex((p) => p.includes(line))];
+    const regSite = reg.site ?? REGIONALS.find((x) => x.region === reg.name) ?? null;
+    if (sundayRegion(regSite) || pod?.days.includes("Sun")) issues.push(`${byId.get(id)?.name} can't play on Sunday but is in a Sunday ${pod?.days.includes("Sun") ? "pod" : "regional"} (${reg.name}).`);
   }
 
   // Opening Round games: Tuesday feeds Thursday pods, Wednesday feeds Friday pods.
@@ -251,7 +277,13 @@ export function buildBracket(slots: Slot[], ctx: BracketCtx): Bracket {
     opening.push({ key: `OR-${s.slot}`, slot: s, region: r, site, date });
   }
 
-  return { regions, semis: [[0, 3], [1, 2]], opening, issues, regionOf };
+  // Final Four pairings follow the bracket halves when the region names allow it.
+  const idxOf = (n: string) => regions.findIndex((r) => r.name === n);
+  const byName = FF_HALVES.map((h) => h.map(idxOf));
+  const semis: [number, number][] = byName.every((h) => h.every((x) => x >= 0))
+    ? byName.map((h) => [Math.min(h[0]!, h[1]!), Math.max(h[0]!, h[1]!)] as [number, number]).sort((a, b) => a[0] - b[0])
+    : [[0, 3], [1, 2]];
+  return { regions, semis, opening, issues, regionOf };
 }
 
 // --------------------------------------------------------------------------- games + picks

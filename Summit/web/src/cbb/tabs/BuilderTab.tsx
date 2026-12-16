@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Ctx, SeasonKey } from "../CbbApp";
 import { allGameIds, gameSides, matchup, prunePicks, seedLines, type Picks } from "../bracket";
 import { BracketView } from "../BracketView";
+import { SeedGrid } from "../SeedGrid";
 import { gradeBracket, makeBracket, type UserBracket } from "../grade";
 import type { LiveTeam, Sheet, Universe } from "../types";
 import { Logo, RankChip, TeamTag, Toggle, pct, rec, sgn } from "../ui";
@@ -288,6 +289,7 @@ function SeedStep({ u, state, order, save, onOpen }: StepProps) {
         })}
       </div>
       <p className="center"><button className="btn big" onClick={() => save({ ...state, order, step: "bracket" })}>Seeds set. Bracket it →</button></p>
+      <SeedGrid u={u} slots={slots} autos={champs} title={`My ${u.live ? "" : `${u.season} `}seed list`} />
     </div>
   );
 }
@@ -317,7 +319,7 @@ function BracketStep({ u, state, order, save, onOpen }: StepProps) {
         {Object.keys(state.overrides).length > 0 && <button className="btn ghost small" onClick={() => save({ ...state, order, overrides: {}, picks: {} })}>Reset regions</button>}
       </div>
       {b.issues.length > 0 && <div className="issues">{b.issues.map((x, i) => <div key={i}>⚠ {x}</div>)}</div>}
-      <BracketView u={u} b={b} onTeam={onOpen} showProbs />
+      <BracketView u={u} b={b} onTeam={onOpen} showProbs title="My bracket" />
       <p className="center"><button className="btn big" onClick={() => save({ ...state, order, step: "picks" })}>Looks right. Fill it out →</button></p>
     </div>
   );

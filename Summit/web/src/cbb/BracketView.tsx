@@ -1,6 +1,6 @@
-import { Fragment } from "react";
+import { useRef } from "react";
 import { gameSides, matchup, regionGameId, type Bracket, type Picks } from "./bracket";
-import { FINAL_FOUR, ROUND_NAMES } from "./format";
+import { FINAL_FOUR } from "./format";
 import type { Sheet, Universe } from "./types";
 import { Logo, pct } from "./ui";
 
@@ -15,6 +15,8 @@ interface Props {
   /** extra line under a team (e.g. bid odds) */
   note?: (id: string) => string | null;
   onTeam?: (id: string) => void;
+  /** heading printed on the bracket (for screenshots) */
+  title?: string;
 }
 
 function roundOf(id: string) {
@@ -24,7 +26,8 @@ function roundOf(id: string) {
   return Number(id.split("-")[1]);
 }
 
-export function BracketView({ u, b, picks = {}, onPick, showProbs, results, note, onTeam }: Props) {
+export function BracketView({ u, b, picks = {}, onPick, showProbs, results, note, onTeam, title }: Props) {
+  const shotRef = useRef<HTMLDivElement>(null);
   const seedOf = new Map<string, number>();
   b.regions.forEach((r) => r.byLine.forEach((s) => s?.teams.forEach((t) => seedOf.set(t, s.line))));
 
@@ -86,6 +89,35 @@ export function BracketView({ u, b, picks = {}, onPick, showProbs, results, note
     );
   };
 
+  const Region = ({ r }: { r: number }) => {
+    const reg = b.regions[r]!;
+    return (
+      <section className="region">
+        <header className="region-head">
+          <span className="region-name">{reg.name}</span>
+          {reg.site && <span className="region-site">{reg.site.city.split(",")[0]} · {reg.site.days} {reg.site.dates[0]}</span>}
+        </header>
+        <div className="region-rounds">
+          {[1, 2, 3, 4].map((k) => (
+            <div key={k} className={`rcol r${k}`}>
+              <div className="rcol-games">
+                {Array.from({ length: 8 >> (k - 1) }, (_, i) => {
+                  const pod = k === 1 && i % 2 === 0 ? reg.pods[i / 2] : null;
+                  return (
+                    <div key={i} className="gwrap">
+                      {pod && <div className="pod-tag">{pod.city.split(",")[0]} · {pod.days}</div>}
+                      <Game gid={regionGameId(r, k, i)} />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  };
+
   const semiLabel = (i: number) => b.semis[i]!.map((r) => b.regions[r]!.name).join(" vs ");
   const champ = picks["CH"] ? u.byId.get(picks["CH"]) : undefined;
 
@@ -103,49 +135,29 @@ export function BracketView({ u, b, picks = {}, onPick, showProbs, results, note
         </section>
       )}
 
-      <div className="regions">
-        {b.regions.map((reg, r) => (
-          <section key={reg.name} className="region">
-            <header className="region-head">
-              <span className="region-name">{reg.name}</span>
-              {reg.site && <span className="region-site">{reg.site.city} · {reg.site.arena} · {reg.site.dates.join(" & ")}</span>}
-            </header>
-            <div className="region-rounds">
-              {[1, 2, 3, 4].map((k) => (
-                <div key={k} className={`rcol r${k}`}>
-                  <div className="rcol-head">{ROUND_NAMES[k - 1]}</div>
-                  <div className="rcol-games">
-                    {Array.from({ length: 8 >> (k - 1) }, (_, i) => {
-                      const pod = k === 1 && i % 2 === 0 ? reg.pods[i / 2] : null;
-                      return (
-                        <Fragment key={i}>
-                          {pod && <div className="pod-tag">{pod.city.split(",")[0]} · {pod.days} {pod.dates[0]}</div>}
-                          <Game gid={regionGameId(r, k, i)} />
-                        </Fragment>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+      <div className="fullbracket-wrap">
+        <div className="fullbracket" ref={shotRef}>
+          <div className="fb-title">
+            <span>{title ?? "Summit Bracketology"}</span>
+            {u.live && <span className="muted"> · {FINAL_FOUR.arena}, {FINAL_FOUR.city}</span>}
+          </div>
+          {[0, 1].map((side) => (
+            <div key={side} className={`fb-side ${side ? "rtl" : "ltr"}`}>
+              {b.semis[side]!.map((r) => <Region key={r} r={r} />)}
             </div>
-          </section>
-        ))}
-      </div>
-
-      <section className="finalfour">
-        <h3>Final Four{u.live && <span className="muted"> · {FINAL_FOUR.arena}, {FINAL_FOUR.city} · {FINAL_FOUR.semis} & {FINAL_FOUR.title}</span>}</h3>
-        <div className="ff-grid">
-          <Game gid="FF-0" label={semiLabel(0)} />
-          <div className="ff-center">
-            <Game gid="CH" label="National Championship" />
+          ))}
+          <div className="fb-center">
+            <div className="ff-label">Final Four{u.live && <span className="muted"> · {FINAL_FOUR.semis}</span>}</div>
+            <Game gid="FF-0" label={semiLabel(0)} />
             <div className="champion">
               <div className="champ-label">Champion</div>
               {champ ? <><Logo t={champ} size={56} /><div className="champ-name">{champ.name}</div></> : <div className="muted">{onPick ? "Pick your way here" : "—"}</div>}
             </div>
+            <Game gid="CH" label={`National Championship${u.live ? ` · ${FINAL_FOUR.title}` : ""}`} />
+            <Game gid="FF-1" label={semiLabel(1)} />
           </div>
-          <Game gid="FF-1" label={semiLabel(1)} />
         </div>
-      </section>
+      </div>
     </div>
   );
 }

@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from summit.cbb import conferences as C
 from summit.cbb import history as H
 from summit.cbb import model as M
 from summit.cbb import project as P
@@ -195,8 +196,7 @@ def build_live(season: int, S, model, espn_map, n_sims: int) -> None:
     order_today = M.build_field(sc, autos, FORMAT_76["at_large"])
 
     done = g.done.sum()
-    total = len(g) + 32 * 7  # remaining + conference tournaments (rough)
-    sim = P.simulate(g, t, model, hca, sd, n_sims=n_sims, season_progress=min(0.95, done / max(total, 1)))
+    sim = P.simulate(g, t, model, hca, sd, n_sims=n_sims)
     pj = sim["teams"]
     # Projected Selection Sunday résumé (average over sims) → projected scores + field.
     proj_t = t.copy()
@@ -237,7 +237,11 @@ def build_live(season: int, S, model, espn_map, n_sims: int) -> None:
                      "w": _r(p.proj_w, 1), "l": _r(p.proj_l, 1), "wab": _r(p.proj_wab, 2),
                      "q1w": _r(p.proj_q1w, 1), "q1l": _r(p.proj_q1l, 1), "net": _r(p.proj_net, 1),
                      "sel": _r(proj_sc.sel[tid]), "seed": _r(proj_sc.seed[tid]),
-                     "z": [_r(v, 2) for v in PZ.loc[tid]]},
+                     "z": [_r(v, 2) for v in PZ.loc[tid]], "emEnd": _r(p.em_end, 2), "emSd": _r(p.em_end_sd, 2)},
+            "co": {"pw": _r(p.conf_pw, 2), "pl": _r(p.conf_pl, 2), "first": _r(p.conf_first), "top": _r(p.conf_top),
+                   "avgSeed": _r(p.conf_avg_seed, 2),
+                   "seeds": [_r(v) for v in sim["seed_dist"][tid][: int((teams.conf == r.conf).sum())]],
+                   "reach": [_r(v) for v in sim["reach"].get(tid, [])]},
         })
     game_rows = [{"id": r.game_id, "d": r.date, "h": r.home_id, "a": r.away_id,
                   "hn": r.home_name, "an": r.away_name, "hs": _r(r.home_pts), "as": _r(r.away_pts),
@@ -249,6 +253,8 @@ def build_live(season: int, S, model, espn_map, n_sims: int) -> None:
         "format": FORMAT_76, "hca": hca, "sd": sd, "sims": n_sims,
         "gamesPlayed": int(done), "gamesLeft": int((~g.done).sum()),
         "teams": team_rows, "games": game_rows,
+        "conferences": {c: {**{k: v for k, v in f.items()}, "rounds": [{"enter": r_["enter"], "games": r_["games"]} for r_ in C.rounds(f["tiers"])]}
+                        for c, f in sim["formats"].items()},
         "today": {"order": order_today, "autos": autos},
         "projected": {"order": order_proj, "autos": proj_autos,
                       "champOdds": {c: {k: _r(v) for k, v in odds.head(5).items()} for c, odds in sim["champ_odds"].items()}},

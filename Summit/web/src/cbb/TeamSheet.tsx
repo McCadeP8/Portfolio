@@ -85,7 +85,7 @@ export function TeamSheet({ u, id, onCompare, onTeam, inCompare }: {
           <div><span className="muted">Avg seed</span> <b>{live.proj.avgSeed ? live.proj.avgSeed.toFixed(1) : "–"}</b></div>
           <div><span className="muted">Opening Round</span> <b>{pct(live.proj.playin)}</b></div>
           <div><span className="muted">Projected</span> <b>{rec(live.proj.w, live.proj.l)}</b> · Q1 {rec(live.proj.q1w, live.proj.q1l)}</div>
-          <div className="ts-dist"><span className="muted">Seed line odds</span><SeedDist lines={live.proj.lines} bid={live.proj.bid} /></div>
+          <div className="ts-dist"><span className="muted">Seed line odds <span className="small">(click to enlarge)</span></span><SeedDist lines={live.proj.lines} bid={live.proj.bid} team={live} /></div>
         </div>
       )}
 

@@ -80,7 +80,7 @@ const VIEWS: Record<"resume" | "efficiency" | "factors" | "projection", Col[]> =
     { key: "pin", label: "Opening Rd", v: (t) => (t as LiveTeam).proj.playin, show: (t) => pct((t as LiveTeam).proj.playin) },
     { key: "prec", label: "Proj W-L", v: (t) => (t as LiveTeam).proj.w - (t as LiveTeam).proj.l, show: (t) => rec((t as LiveTeam).proj.w, (t as LiveTeam).proj.l) },
     { key: "pwab", label: "Proj WAB", v: (t) => (t as LiveTeam).proj.wab, show: (t) => sgn((t as LiveTeam).proj.wab, 1) },
-    { key: "dist", label: "Seed odds", v: (t) => (t as LiveTeam).proj.bid, show: (t) => <SeedDist lines={(t as LiveTeam).proj.lines} bid={(t as LiveTeam).proj.bid} /> },
+    { key: "dist", label: "Seed odds", v: (t) => (t as LiveTeam).proj.bid, show: (t) => <SeedDist lines={(t as LiveTeam).proj.lines} bid={(t as LiveTeam).proj.bid} team={t} /> },
   ],
 };
 

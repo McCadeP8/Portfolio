@@ -28,7 +28,16 @@ export interface LiveTeam extends Sheet {
     bid: number; auto: number; playin: number; avgSeed: number | null; lines: number[];
     w: number; l: number; wab: number; q1w: number; q1l: number; net: number;
     sel: number; seed: number; z: number[];
+    /** expected rating at Selection Sunday and its spread across sims */
+    emEnd: number; emSd: number;
   };
+  /** conference outlook: projected conference record, first-place share, tournament seed odds, round-by-round odds */
+  co: { pw: number; pl: number; first: number; top: number; avgSeed: number; seeds: number[]; reach: number[] };
+}
+
+export interface ConfFormat {
+  tiers: number[]; campus: number; reseed: boolean; site: string; note?: string; est?: boolean; n: number;
+  rounds: { enter: number[]; games: [number, number][] }[];
 }
 
 export interface LiveGame {
@@ -47,6 +56,7 @@ export interface LiveData {
   teams: LiveTeam[]; games: LiveGame[];
   today: FieldPick;
   projected: FieldPick & { champOdds: Record<string, Record<string, number>> };
+  conferences: Record<string, ConfFormat>;
 }
 
 export interface HistTeam extends Sheet {
