@@ -218,3 +218,59 @@ CFB live first, with CBB right behind it (the March Madness payoff comes in Marc
 ## Out of scope (for now)
 
 Women's basketball, FCS, player-level data, live in-game updates, betting advice.
+
+---
+
+## Phase B — Bracketology (built 2026-12-15, now the focus)
+
+Men's basketball is the lead sport. The site opens on **#cbb/bracketology**; football lives at **#cfb/...**.
+
+**Format: 2027 is the first 76-team field.** 32 auto bids + 44 at-larges. The 12 lowest-seeded champions and 12
+lowest-seeded at-larges play 12 Opening Round games (Dayton + Wichita, Mar 16-17), paired with their neighbor
+on the seed list. Selection Sunday Mar 14. Pods: Pittsburgh, Omaha, Fort Worth, Spokane (Thu/Sat);
+Charlotte, Minneapolis, Louisville, Sacramento (Fri/Sun). Regionals: South San Antonio, West Los Angeles
+(Mar 25/27); Midwest Kansas City, East New York (Mar 26/28). Final Four: Detroit, Apr 3 & 5. All in
+`web/src/cbb/format.ts`.
+
+**Pipeline** (`python -m summit.cbb.build`, also run nightly by `summit.pipeline`):
+- `summit/ingest/espn_cbb.py`: ESPN scoreboard by date (Nov 1 to Mar 15) + box scores. Non-D-I opponents become `NONDI`
+- `summit/cbb/ratings.py`: opponent-adjusted efficiency (ridge, prior = last season regressed 50%, worth ~4 games),
+  Bradley-Terry win rating, **Summit NET** (70/30), quadrants, WAB (bubble = 50th), SOR, SOS, four factors
+- `summit/cbb/history.py`: Kaggle data for 2022-2026 rebuilt to Selection Sunday (DayNum 132) + the real field,
+  seeds, regions and results (2026 results from ESPN, which the Kaggle file predates)
+- `summit/cbb/model.py`: the **Summit Committee**. Two pairwise logistic models (selection, seeding) on 13
+  team-sheet features, with sign constraints. Leave-one-season-out: ~293/340 Bracket Matrix pts and 34-36 of
+  36-37 at-larges per year, vs ~263 for a pure-NET robot
+- `summit/cbb/project.py`: 1,000 Monte Carlo seasons (rating drift, remaining games, conference tournaments),
+  with the model picking a field in each → bid %, auto-bid %, seed-line odds
+
+**Site tabs:** Bracketology (projected + as-of-today bracket, bubble, S-curve, auto-bid races) · Team Sheets
+(résumé / efficiency / four factors / projection, past seasons too) · Compare Résumés (up to 4, blind mode,
+model verdict + what separates them, head to head, common opponents) · Bracket Lab (pick the field → seed →
+bracket with rules → picks → grade; live season or a Time Machine for 2022-2026) · The Model (weights, backtest, format).
+
+**Grading:** Bracket Matrix points (3/team, +2 exact, +1 within one) → percentile vs 400 simulated bracketologists
+→ letter grade + "Committee IQ"; sub-grades for Selection, Seeding, Protected seeds, Bracketing, Picks (ESPN
+10-20-40-80-160-320, when results exist); badges. Live season grades against the model until the real bracket exists.
+
+**Next:** load the real 2027 bracket on Selection Sunday (add `actual` to `cbb_2027.json` so the live Lab regrades
+against it), official NCAA NET if a stable source turns up, ineligible (reclassifying) teams list, share links.
+
+## Phase C — Football rebuilt to match (2026-12-16)
+
+The old football résumé-rankings UI (`web/src/tabs`, `engine`, `components`) is gone. `#cfb` is now a CFP
+committee app with the same five-tab shape as basketball:
+
+- **Data** (`summit/cfb/`): `history.py` pulls every FBS game for 2021-2026 plus the committee's weekly CFP
+  rankings (ESPN core ranking 21), the official seeds (ranking 22) and playoff results. `ratings.py` covers power
+  (capped-margin ridge), Summit Index (60% power / 40% wins-only), quadrants scaled to 136 teams, WAB vs the
+  12th team, SOR, SOS and box-score yards/play. `model.py` is a pairwise committee model on the final top 25
+  with a head-to-head term, plus the CFP field rules (2024 and 2025+). `build.py` writes `cfb_2026.json`,
+  `cfb_model.json` and `cfb_hist_{2021..2025}.json`. The nightly `summit.pipeline` calls it.
+- **Backtest:** the model averages 81.4 of 110 Committee Points against 74.6 for an Index-only sort. On the live
+  2026 field it got 11 of 12 without seeing the committee's ranking.
+- **Site** (`web/src/cfb/`): Playoff Projection (real bracket / model bracket / in-season projection; title odds
+  from 8k bracket sims), Team Résumés, Compare Résumés, Committee Lab (rank a top 25 → rules build the field →
+  picks → graded vs the real committee across 2021-2026) and The Model.
+- **Next:** once the 2026 playoff finishes, the nightly run fills in results, so Lab picks get scored and
+  `hasResults` flips on. Next season the in-season Monte Carlo (`simulate`) lights up the Projection mode.

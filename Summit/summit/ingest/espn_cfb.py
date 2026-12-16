@@ -61,9 +61,9 @@ def get_json(url: str, params: dict | None = None, cache: Path | None = None,
 # --------------------------------------------------------------------------- teams
 
 
-def fetch_fbs_teams(season: int) -> pd.DataFrame:
+def fetch_fbs_teams(season: int, cache: Path | None = None) -> pd.DataFrame:
     """FBS teams with conference (and division where one exists) from the standings tree."""
-    data = get_json(f"{WEB}/standings", {"group": FBS_GROUP, "season": season})
+    data = get_json(f"{WEB}/standings", {"group": FBS_GROUP, "season": season}, cache=cache)
     rows: list[dict] = []
 
     def walk(node: dict, conf: dict | None, division: str | None) -> None:

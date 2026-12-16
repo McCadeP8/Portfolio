@@ -1,11 +1,23 @@
 {
-  "run_at": "2026-12-13T05:01:52",
+  "run_at": "2026-12-16T08:39:09",
   "season": 2026,
   "fbs_teams": 138,
-  "games_total": 902,
-  "games_final": 902,
-  "games_vs_fcs": 127,
-  "final_with_close_spread": 902,
-  "final_with_box_stats": 902,
-  "last_final": "2026-12-12T20:00Z"
+  "games": 904,
+  "final": 904,
+  "box_scores": 904,
+  "selected": true,
+  "model_field": [
+    "Georgia",
+    "Utah",
+    "Notre Dame",
+    "Texas",
+    "Wake Forest",
+    "Tennessee",
+    "Texas Tech",
+    "Miami",
+    "Indiana",
+    "Iowa",
+    "Alabama",
+    "Boise St"
+  ]
 }
