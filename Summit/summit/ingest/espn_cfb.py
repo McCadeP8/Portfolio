@@ -323,7 +323,32 @@ def apply_line_overrides(games_df: pd.DataFrame, path: Path = OVERRIDES) -> pd.D
 # --------------------------------------------------------------------------- pipeline
 
 
-def collect_season(season: int, raw_dir: Path, workers: int = 8, log=print):
+ODDS_COLS = ["line_provider"] + [f"{k}_{w}" for w in ("open", "close")
+                                  for k in ("spread_home", "total", "ml_home", "ml_away")]
+
+
+def _reuse(known: tuple[pd.DataFrame, pd.DataFrame] | None) -> dict[str, tuple[dict, list[dict]]]:
+    """Odds and box rows for games already final in last run's parquet files, so a fresh
+    machine (the nightly GitHub job, with no raw cache) only pulls games that are new."""
+    if known is None:
+        return {}
+    games, team_games = known
+    if games.empty or "completed" not in games:
+        return {}
+    done = games[games.completed.fillna(False).astype(bool)]
+    box = {gid: grp.drop(columns=["season", "opponent_id"], errors="ignore").to_dict("records")
+           for gid, grp in team_games.groupby("game_id")} if not team_games.empty else {}
+    cols = [c for c in ODDS_COLS if c in done]
+    out = {}
+    for r in done.to_dict("records"):
+        if r["game_id"] in box:
+            odds = {c: r[c] for c in cols if pd.notna(r[c])}
+            out[r["game_id"]] = (odds, box[r["game_id"]])
+    return out
+
+
+def collect_season(season: int, raw_dir: Path, workers: int = 8, log=print,
+                   known: tuple[pd.DataFrame, pd.DataFrame] | None = None):
     teams = fetch_fbs_teams(season)
     fbs_ids = set(teams.loc[teams.is_fbs, "team_id"])
     log(f"{season}: {len(fbs_ids)} FBS teams across {teams.loc[teams.is_fbs, 'conference'].nunique()} conferences")
@@ -340,8 +365,11 @@ def collect_season(season: int, raw_dir: Path, workers: int = 8, log=print):
     games_df = games_df[~future_post].reset_index(drop=True)
     log(f"  dropped {int(future_post.sum())} unplayed postseason games")
 
+    reuse = _reuse(known)
+    log(f"  reusing {sum(g in reuse for g in games_df.game_id)} finished games from the last run")
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        details = list(pool.map(lambda g: fetch_game_detail(g, raw_dir, fbs_ids),
+        details = list(pool.map(lambda g: reuse[g["game_id"]] if g["completed"] and g["game_id"] in reuse
+                                else fetch_game_detail(g, raw_dir, fbs_ids),
                                 games_df.to_dict("records")))
     odds_df = pd.DataFrame([{"game_id": g, **o} for g, (o, _) in zip(games_df.game_id, details) if o])
     if not odds_df.empty:

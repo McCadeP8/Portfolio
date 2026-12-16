@@ -13,6 +13,8 @@ Outputs in web/public/data/:
 from __future__ import annotations
 
 import argparse
+import gzip
+import pickle
 import datetime as dt
 import json
 import math
@@ -327,7 +329,9 @@ def last_season_prior(S: dict[int, dict]) -> pd.Series:
 
 def build_live(season: int, S, model, sims: int) -> None:
     raw = DATA / "raw" / "espn_cfb"
-    teams, games, team_games = espn_cfb.collect_season(season, raw)
+    prev = [DATA / f"{n}_cfb_{season}.parquet" for n in ("games", "team_games")]
+    known = tuple(pd.read_parquet(f) for f in prev) if all(f.exists() for f in prev) else None
+    teams, games, team_games = espn_cfb.collect_season(season, raw, known=known)
     teams.to_parquet(DATA / f"teams_cfb_{season}.parquet", index=False)
     games.to_parquet(DATA / f"games_cfb_{season}.parquet", index=False)
     team_games.to_parquet(DATA / f"team_games_cfb_{season}.parquet", index=False)
@@ -438,12 +442,22 @@ def build_live(season: int, S, model, sims: int) -> None:
 
 def run(season: int | None = None, history: bool = False, sims: int = 400) -> None:
     season = season or current_season()
-    S = history_seasons()
-    model, report, loo = fit_and_backtest(S)
+    snap = DATA / "trained_cfb.pkl.gz"
+    hist_files = all((SITE / f"cfb_hist_{s}.json").exists() for s in H.SEASONS)
+    if snap.exists() and hist_files and not history:
+        # Past seasons and the fitted committee model only change once a year: reuse the snapshot,
+        # so the nightly job doesn't re-pull five seasons from ESPN.
+        with gzip.open(snap, "rb") as fh:
+            S, model, report = pickle.load(fh)
+    else:
+        S = history_seasons()
+        model, report, loo = fit_and_backtest(S)
+        if history or not hist_files:
+            export_history(S, model, loo)
+        with gzip.open(snap, "wb") as fh:
+            pickle.dump(({k: {"teams": v["teams"]} for k, v in S.items()}, model, report), fh)
     _write("cfb_model.json", {**model.to_json(), "backtest": report, "trainedOn": list(S),
                               "updated": dt.date.today().isoformat()})
-    if history or not all((SITE / f"cfb_hist_{s}.json").exists() for s in S):
-        export_history(S, model, loo)
     build_live(season, S, model, sims)
 
 

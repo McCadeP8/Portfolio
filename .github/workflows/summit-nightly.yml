@@ -1,0 +1,76 @@
+name: Summit nightly
+
+# Pulls the night's college basketball and football results from ESPN, reruns the
+# bracketology and playoff-committee simulations, rebuilds the web app into
+# docs/summit (served by GitHub Pages), and commits the result.
+#
+# No raw ESPN cache is kept here: finished games are reused from last night's
+# committed parquet files, and past seasons plus the fitted committee models come
+# from data/trained_{cbb,cfb}.pkl.gz. Refit those locally once a year with
+#   python -m summit.cbb.build --history   /   python -m summit.cfb.build --history
+on:
+  schedule:
+    - cron: "50 10 * * *"   # 10:50 UTC = 3:50 AM Mountain, after late West Coast tips
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: summit-nightly
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Summit
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # Same pandas/numpy as the machine that wrote the model snapshots, so they unpickle cleanly.
+      - name: Install Python dependencies
+        run: pip install "pandas==2.3.3" "numpy==2.5.5" "pyarrow==26.0.1" "requests>=2.31"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Summit/web/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: Summit/web
+        run: npm ci
+
+      - name: Pull results and rerun the models
+        env:
+          PYTHONPATH: .
+          PYTHONIOENCODING: utf-8
+        run: python -X utf8 -W ignore -m summit.pipeline
+
+      - name: Test and rebuild the site
+        working-directory: Summit/web
+        run: |
+          npx vitest run
+          npm run deploy
+
+      - name: Commit updated data and site
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Summit/data Summit/web/public/data docs/summit
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Summit: nightly data refresh ($(date -u +%Y-%m-%d))"
+          # no [skip ci]: it would also stop GitHub Pages from redeploying docs/summit
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
+            echo "Push attempt $attempt failed; retrying"; sleep 10
+          done
+          exit 1

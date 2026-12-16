@@ -12,6 +12,8 @@ Outputs in web/public/data/:
 from __future__ import annotations
 
 import argparse
+import gzip
+import pickle
 import datetime as dt
 import json
 import math
@@ -179,7 +181,8 @@ def today_autos(t: pd.DataFrame, sc: pd.DataFrame) -> dict[str, str]:
 
 def build_live(season: int, S, model, espn_map, n_sims: int) -> None:
     raw = DATA / "raw" / "espn_cbb"
-    teams, games, box = espn_cbb.collect_season(season, raw)
+    prev = DATA / f"box_cbb_{season}.parquet"
+    teams, games, box = espn_cbb.collect_season(season, raw, pd.read_parquet(prev) if prev.exists() else None)
     d1 = set(teams.team_id)
     teams["conf"] = teams.conf_name.map(H.conf_short)
     for name, df in (("teams", teams), ("games", games), ("box", box)):
@@ -279,15 +282,25 @@ def main() -> None:
 def run(season: int | None = None, history: bool = False, sims: int = 1000) -> None:
     season = season or current_season()
 
-    S = history_seasons()
-    model, report, loo = fit_and_backtest(S)
-    espn_teams = pd.read_parquet(DATA / f"teams_cbb_{season}.parquet") if (DATA / f"teams_cbb_{season}.parquet").exists() \
-        else espn_cbb.fetch_teams(season)
-    espn_map = H.espn_id_map(espn_teams)
+    snap = DATA / "trained_cbb.pkl.gz"
+    hist_files = all((SITE / f"cbb_hist_{s}.json").exists() for s in H.SEASONS)
+    if snap.exists() and hist_files and not history:
+        # Past seasons and the fitted committee model only change once a year: reuse the snapshot,
+        # so the nightly job needs neither the Kaggle files nor a refit.
+        with gzip.open(snap, "rb") as fh:
+            S, model, report, espn_map = pickle.load(fh)
+    else:
+        S = history_seasons()
+        model, report, loo = fit_and_backtest(S)
+        espn_teams = pd.read_parquet(DATA / f"teams_cbb_{season}.parquet") if (DATA / f"teams_cbb_{season}.parquet").exists() \
+            else espn_cbb.fetch_teams(season)
+        espn_map = H.espn_id_map(espn_teams)
+        if history or not hist_files:
+            export_history(S, model, loo, espn_map)
+        with gzip.open(snap, "wb") as fh:
+            pickle.dump(({k: {"teams": v["teams"]} for k, v in S.items()}, model, report, espn_map), fh)
     _write("cbb_model.json", {**model.to_json(), **report,
                               "trainedOn": list(S), "updated": dt.date.today().isoformat()})
-    if history or not all((SITE / f"cbb_hist_{s}.json").exists() for s in S):
-        export_history(S, model, loo, espn_map)
     build_live(season, S, model, espn_map, sims)
 
 

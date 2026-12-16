@@ -115,7 +115,13 @@ _ONE = {"offensiveRebounds": "orb", "defensiveRebounds": "drb", "assists": "ast"
         "blocks": "blk", "totalTurnovers": "tov", "fouls": "pf"}
 
 
-def fetch_box(game_ids: list[str], raw: Path) -> pd.DataFrame:
+def fetch_box(game_ids: list[str], raw: Path, known: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Box rows for finished games. Games already in `known` (last run's parquet) are not re-pulled."""
+    if known is not None and not known.empty:
+        have = known[known.game_id.isin(game_ids)]
+        new = fetch_box([g for g in game_ids if g not in set(have.game_id)], raw)
+        return pd.concat([have, new], ignore_index=True) if not new.empty else have.reset_index(drop=True)
+
     def one(gid: str) -> list[dict]:
         try:
             data = get_json(f"{SITE}/summary", {"event": gid}, cache=raw / "summary" / f"{gid}.json")
@@ -143,12 +149,13 @@ def fetch_box(game_ids: list[str], raw: Path) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def collect_season(season: int, raw: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def collect_season(season: int, raw: Path, known_box: pd.DataFrame | None = None
+                   ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     teams = fetch_teams(season)
     d1 = set(teams.team_id)
     games = fetch_games(season, raw, d1)
     done = games[games.completed & (games.home_id != NON_D1) & (games.away_id != NON_D1)]
-    box = fetch_box(done.game_id.tolist(), raw)
+    box = fetch_box(done.game_id.tolist(), raw, known_box)
 
     # Home state: where a team plays most of its true home games.
     home = games[~games.neutral & games.venue_state.notna()]
