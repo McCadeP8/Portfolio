@@ -1,6 +1,6 @@
 {
- "built": "2026-12-15T20:56:11",
- "code": "2da7faf6189e9e2f5918d3410241650b",
+ "built": "2026-12-16T19:38:20",
+ "code": "75a0f08ccedc3a4ece8bcbe46e8f56d2",
  "seasons": {
   "2017-18": {
    "season": "2017-18",
@@ -177,25 +177,25 @@
   },
   "2026-27": {
    "season": "2026-27",
-   "games": 380,
+   "games": 382,
    "skipped": [
     "401910021"
    ],
-   "sideout_n": 4030,
-   "sideout_pts": 4460,
+   "sideout_n": 4053,
+   "sideout_pts": 4477,
    "forced_pen": 7,
    "missing_ft": 17,
    "lineup_flags": 88,
-   "bonus_trips": 1885,
-   "last_game_date": "2026-12-15",
-   "reg_games": 380
+   "bonus_trips": 1902,
+   "last_game_date": "2026-12-16",
+   "reg_games": 382
   }
  },
  "fit": {
-  "wins_per_point": 0.028246697696262056,
-  "points_per_win": 35.40236847340679,
-  "intercept": 40.99600812320515,
-  "r": 0.9638533065656294,
+  "wins_per_point": 0.02824669769626205,
+  "points_per_win": 35.402368473406796,
+  "intercept": 40.99600812320514,
+  "r": 0.9638533065656284,
   "team_seasons": 270
  }
 }
