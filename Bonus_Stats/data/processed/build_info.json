@@ -1,0 +1,201 @@
+{
+ "built": "2026-12-15T20:56:11",
+ "code": "2da7faf6189e9e2f5918d3410241650b",
+ "seasons": {
+  "2017-18": {
+   "season": "2017-18",
+   "games": 1292,
+   "skipped": [
+    "400974769",
+    "400974772",
+    "400974773",
+    "400974444",
+    "400974777",
+    "400974793",
+    "400974828",
+    "400975008",
+    "400975026",
+    "400975166",
+    "400975223",
+    "400975250",
+    "400975328",
+    "400975463",
+    "400975614",
+    "400975617",
+    "400975670",
+    "400975672",
+    "400975746",
+    "400975760"
+   ],
+   "sideout_n": 13679,
+   "sideout_pts": 14401,
+   "forced_pen": 215,
+   "missing_ft": 152,
+   "lineup_flags": 430,
+   "bonus_trips": 5387,
+   "last_game_date": "2018-06-09",
+   "reg_games": 1210
+  },
+  "2018-19": {
+   "season": "2018-19",
+   "games": 1306,
+   "skipped": [
+    "401070968",
+    "401071054",
+    "401071226",
+    "401071626",
+    "401071629",
+    "401126832"
+   ],
+   "sideout_n": 14340,
+   "sideout_pts": 15097,
+   "forced_pen": 20,
+   "missing_ft": 114,
+   "lineup_flags": 358,
+   "bonus_trips": 6299,
+   "last_game_date": "2019-06-14",
+   "reg_games": 1225
+  },
+  "2019-20": {
+   "season": "2019-20",
+   "games": 1142,
+   "skipped": [
+    "401161419"
+   ],
+   "sideout_n": 11792,
+   "sideout_pts": 12295,
+   "forced_pen": 25,
+   "missing_ft": 80,
+   "lineup_flags": 314,
+   "bonus_trips": 5281,
+   "last_game_date": "2020-10-11",
+   "reg_games": 1058
+  },
+  "2020-21": {
+   "season": "2020-21",
+   "games": 1171,
+   "skipped": [],
+   "sideout_n": 10761,
+   "sideout_pts": 11713,
+   "forced_pen": 31,
+   "missing_ft": 103,
+   "lineup_flags": 343,
+   "bonus_trips": 4527,
+   "last_game_date": "2021-07-21",
+   "reg_games": 1080
+  },
+  "2021-22": {
+   "season": "2021-22",
+   "games": 1320,
+   "skipped": [
+    "401359840",
+    "401360093",
+    "401360543"
+   ],
+   "sideout_n": 12283,
+   "sideout_pts": 13010,
+   "forced_pen": 22,
+   "missing_ft": 115,
+   "lineup_flags": 326,
+   "bonus_trips": 5452,
+   "last_game_date": "2022-06-17",
+   "reg_games": 1227
+  },
+  "2022-23": {
+   "season": "2022-23",
+   "games": 1314,
+   "skipped": [
+    "401468281",
+    "401468511",
+    "401468786",
+    "401469046",
+    "401469149",
+    "401469200"
+   ],
+   "sideout_n": 11334,
+   "sideout_pts": 12262,
+   "forced_pen": 30,
+   "missing_ft": 104,
+   "lineup_flags": 339,
+   "bonus_trips": 5017,
+   "last_game_date": "2023-06-13",
+   "reg_games": 1224
+  },
+  "2023-24": {
+   "season": "2023-24",
+   "games": 1312,
+   "skipped": [
+    "401584717",
+    "401616465",
+    "401585363",
+    "401585387",
+    "401585411",
+    "401585412",
+    "401585413"
+   ],
+   "sideout_n": 11696,
+   "sideout_pts": 12787,
+   "forced_pen": 27,
+   "missing_ft": 108,
+   "lineup_flags": 343,
+   "bonus_trips": 4424,
+   "last_game_date": "2024-06-18",
+   "reg_games": 1224
+  },
+  "2024-25": {
+   "season": "2024-25",
+   "games": 1319,
+   "skipped": [
+    "401704638",
+    "401704805"
+   ],
+   "sideout_n": 11814,
+   "sideout_pts": 12941,
+   "forced_pen": 21,
+   "missing_ft": 95,
+   "lineup_flags": 427,
+   "bonus_trips": 4477,
+   "last_game_date": "2025-06-23",
+   "reg_games": 1229
+  },
+  "2025-26": {
+   "season": "2025-26",
+   "games": 1319,
+   "skipped": [
+    "401810087",
+    "401810102",
+    "401810469"
+   ],
+   "sideout_n": 12141,
+   "sideout_pts": 13367,
+   "forced_pen": 35,
+   "missing_ft": 124,
+   "lineup_flags": 401,
+   "bonus_trips": 5189,
+   "last_game_date": "2026-06-14",
+   "reg_games": 1228
+  },
+  "2026-27": {
+   "season": "2026-27",
+   "games": 380,
+   "skipped": [
+    "401910021"
+   ],
+   "sideout_n": 4030,
+   "sideout_pts": 4460,
+   "forced_pen": 7,
+   "missing_ft": 17,
+   "lineup_flags": 88,
+   "bonus_trips": 1885,
+   "last_game_date": "2026-12-15",
+   "reg_games": 380
+  }
+ },
+ "fit": {
+  "wins_per_point": 0.028246697696262056,
+  "points_per_win": 35.40236847340679,
+  "intercept": 40.99600812320515,
+  "r": 0.9638533065656294,
+  "team_seasons": 270
+ }
+}
