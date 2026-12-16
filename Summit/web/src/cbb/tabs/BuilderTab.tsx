@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Ctx, SeasonKey } from "../CbbApp";
-import { allGameIds, gameSides, matchup, prunePicks, seedLines, type Picks } from "../bracket";
+import { FF_PAIRINGS, allGameIds, gameSides, matchup, prunePicks, seedLines, type Picks } from "../bracket";
 import { BracketView } from "../BracketView";
 import { SeedGrid } from "../SeedGrid";
 import { gradeBracket, makeBracket, type UserBracket } from "../grade";
@@ -297,7 +297,7 @@ function SeedStep({ u, state, order, save, onOpen }: StepProps) {
 // --------------------------------------------------------------------------- 3. bracket
 
 function BracketStep({ u, state, order, save, onOpen }: StepProps) {
-  const b = useMemo(() => makeBracket(u, order, state.autos, state.overrides), [u, order, state.autos, state.overrides]);
+  const b = useMemo(() => makeBracket(u, order, state.autos, state.overrides, { oneSeeds: state.oneSeeds, ff: state.ff }), [u, order, state.autos, state.overrides, state.oneSeeds, state.ff]);
   const [mv, setMv] = useState("");
   const slots = seedLines(order, new Set(Object.values(state.autos)), u.format.play_auto, u.format.play_al);
   const slotOf = (id: string) => slots.find((s) => s.teams.includes(id));
@@ -316,7 +316,37 @@ function BracketStep({ u, state, order, save, onOpen }: StepProps) {
           <button key={r.name} className={`btn small ${b.regionOf.get(mv) === i ? "on" : ""}`}
             onClick={() => save({ ...state, order, overrides: { ...state.overrides, [slotOf(mv)!.slot]: i }, picks: {} })}>{r.name}</button>
         ))}
-        {Object.keys(state.overrides).length > 0 && <button className="btn ghost small" onClick={() => save({ ...state, order, overrides: {}, picks: {} })}>Reset regions</button>}
+        {(Object.keys(state.overrides).length > 0 || state.oneSeeds || state.ff) && <button className="btn ghost small" onClick={() => save({ ...state, order, overrides: {}, oneSeeds: undefined, ff: undefined, picks: {} })}>Reset regions</button>}
+      </div>
+      <div className="controls ones">
+        <span className="muted">1 seeds:</span>
+        {b.regions.map((r, rank) => {
+          const id = r.byLine[0]?.teams[0];
+          const t = id ? u.byId.get(id) : undefined;
+          return (
+            <label key={rank} className="one-pick">
+              <span className="muted small">#{rank + 1}</span> <Logo t={t} size={18} /> {t?.name}
+              <select value={r.name} onChange={(e) => {
+                const want = e.target.value;
+                const cur: Record<number, string> = Object.fromEntries(b.regions.map((x, i) => [i, x.name]));
+                const other = Object.entries(cur).find(([, n]) => n === want)?.[0];
+                if (other !== undefined) cur[Number(other)] = r.name;
+                cur[rank] = want;
+                save({ ...state, order, oneSeeds: cur, picks: {} });
+              }}>
+                {u.regions.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+          );
+        })}
+      </div>
+      <div className="controls ones">
+        <span className="muted">Final Four pairings:</span>
+        {FF_PAIRINGS.map((pr, i) => pr.flat().every((n) => u.regions.includes(n)) && (
+          <button key={i} className={`btn small ${(state.ff ?? 0) === i ? "on" : ""}`} onClick={() => save({ ...state, order, ff: i, picks: {} })}>
+            {pr.map((h) => h.join(" v ")).join("  ·  ")}
+          </button>
+        ))}
       </div>
       {b.issues.length > 0 && <div className="issues">{b.issues.map((x, i) => <div key={i}>⚠ {x}</div>)}</div>}
       <BracketView u={u} b={b} onTeam={onOpen} showProbs title="My bracket" />
@@ -328,7 +358,7 @@ function BracketStep({ u, state, order, save, onOpen }: StepProps) {
 // --------------------------------------------------------------------------- 4. picks
 
 function PicksStep({ u, state, order, save }: Omit<StepProps, "onOpen">) {
-  const b = useMemo(() => makeBracket(u, order, state.autos, state.overrides), [u, order, state.autos, state.overrides]);
+  const b = useMemo(() => makeBracket(u, order, state.autos, state.overrides, { oneSeeds: state.oneSeeds, ff: state.ff }), [u, order, state.autos, state.overrides, state.oneSeeds, state.ff]);
   const picks = state.picks;
   const setPicks = (p: Picks) => save({ ...state, order, picks: prunePicks(b, p) });
   const pick = (gid: string, team: string) => {
@@ -369,7 +399,7 @@ function PicksStep({ u, state, order, save }: Omit<StepProps, "onOpen">) {
 
 function GradeStep({ u, ub, state }: { u: Universe; ub: UserBracket; state: Saved }) {
   const report = useMemo(() => {
-    const b = makeBracket(u, ub.order, ub.autos, ub.overrides);
+    const b = makeBracket(u, ub.order, ub.autos, ub.overrides, { oneSeeds: ub.oneSeeds, ff: ub.ff });
     const champs = new Set(Object.values(u.autos));
     const robotAl = u.teams.filter((t) => !champs.has(t.id)).sort((a, c) => a.net - c.net).slice(0, u.format.at_large).map((t) => t.id);
     const robot = netOrder(u, [...champs, ...robotAl]);

@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-16T08:39:09",
+  "run_at": "2026-12-16T13:17:14",
   "season": 2026,
   "fbs_teams": 138,
   "games": 904,
@@ -18,6 +18,18 @@
     "Indiana",
     "Iowa",
     "Alabama",
+    "BYU",
+    "USC",
+    "Oklahoma",
+    "Florida",
+    "Ole Miss",
+    "UCLA",
+    "Ohio State",
+    "Houston",
+    "Auburn",
+    "Kentucky",
+    "Oregon",
+    "Arizona",
     "Boise St"
   ]
 }

@@ -28,8 +28,49 @@ function GameRow({ g, u, onTeam }: { g: LogGame; u: Universe; onTeam?: (id: stri
       {o ? <span className="ts-opp" onClick={() => onTeam?.(o.id)}><Logo t={o} size={14} />{o.name} <span className="muted">{o.idx}</span></span>
         : <span className="ts-opp muted">{g.oppName}</span>}
       <span className="ts-res">
-        {g.done ? `${g.win ? "W" : "L"} ${g.pf}-${g.pa}` : g.winProb != null ? pct(g.winProb) : dateFmt(g.date)}
+        {g.done ? `${g.win ? "W" : "L"} ${g.pf}-${g.pa}` : g.winProb != null ? `${dateFmt(g.date)} · ${pct(g.winProb)}` : dateFmt(g.date)}
       </span>
+    </div>
+  );
+}
+
+/** The next game, big, plus the few after it. */
+function NextUp({ g, after, u, onTeam }: { g: LogGame; after: LogGame[]; u: Universe; onTeam?: (id: string) => void }) {
+  const o = g.opp ? u.byId.get(g.opp) : undefined;
+  const where = g.loc === "H" ? "Home" : g.loc === "A" ? "Away" : "Neutral site";
+  return (
+    <div className="nextup">
+      <div className="nu-main">
+        <div className="nu-label">Next up</div>
+        <div className="nu-game" onClick={() => o && onTeam?.(o.id)}>
+          <span className="nu-date">{new Date(g.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span>
+          <span className="nu-vs">{g.loc === "A" ? "at" : "vs"}</span>
+          <Logo t={o} size={40} />
+          <span className="nu-opp">
+            <b>{o?.name ?? g.oppName}</b>
+            <span className="muted small">{o ? <>Summit Index {o.idx} · {rec(o.w, o.l)} · </> : null}{where}{g.note ? ` · ${g.note}` : ""}</span>
+          </span>
+          <span className={`nu-quad q${g.quad}`}>Q{g.quad}</span>
+          {g.winProb != null && <span className="nu-prob"><b>{pct(g.winProb)}</b><span className="muted small">to win</span></span>}
+        </div>
+      </div>
+      {after.length > 0 && (
+        <div className="nu-after">
+          <div className="nu-label">After that</div>
+          {after.map((x, i) => {
+            const oo = x.opp ? u.byId.get(x.opp) : undefined;
+            return (
+              <div key={i} className="nu-row" onClick={() => oo && onTeam?.(oo.id)}>
+                <span className="muted">{dateFmt(x.date)}</span>
+                <span>{x.loc === "A" ? "@" : x.loc === "N" ? "N" : "vs"}</span>
+                <Logo t={oo} size={16} /><span className="nu-row-name">{oo?.name ?? x.oppName}</span>
+                <span className={`nu-quad sm q${x.quad}`}>Q{x.quad}</span>
+                {x.winProb != null && <b>{pct(x.winProb)}</b>}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -42,9 +83,11 @@ export function TeamSheet({ u, id, weeks, onCompare, onTeam, inCompare }: {
   const rank = useRanks(u);
   const log = useMemo(() => u.log(id), [u, id]);
   const played = log.filter((g) => g.done && !g.post);
-  const post = log.filter((g) => g.post);
-  const upcoming = log.filter((g) => !g.done && !g.post);
+  const post = log.filter((g) => g.post && g.done);
+  const future = log.filter((g) => !g.done).sort((a, b) => a.date.localeCompare(b.date));
   const byQ = [1, 2, 3, 4].map((q) => played.filter((g) => g.quad === q));
+  const futQ = [1, 2, 3, 4].map((q) => future.filter((g) => g.quad === q));
+  const next = future[0];
   const n = u.teams.length;
   const seed = u.actual?.seeds.get(id);
   const champ = Object.entries(u.champs).find(([, x]) => x === id)?.[0];
@@ -125,22 +168,25 @@ export function TeamSheet({ u, id, weeks, onCompare, onTeam, inCompare }: {
       </div>
 
       <div className="ts-quads">
-        {byQ.map((gs, i) => (
-          <div key={i} className={`quad q${i + 1}`}>
-            <div className="quad-head">Quadrant {i + 1} <b>{rec(gs.filter((g) => g.win).length, gs.filter((g) => !g.win).length)}</b></div>
-            {gs.map((g, j) => <GameRow key={j} g={g} u={u} onTeam={onTeam} />)}
-          </div>
-        ))}
-        {(post.length > 0 || upcoming.length > 0) && (
+        {byQ.map((gs, i) => {
+          const fut = futQ[i]!;
+          const exp = fut.reduce((a, g) => a + (g.winProb ?? 0), 0);
+          return (
+            <div key={i} className={`quad q${i + 1}`}>
+              <div className="quad-head">Quadrant {i + 1} <b>{rec(gs.filter((g) => g.win).length, gs.filter((g) => !g.win).length)}</b></div>
+              {gs.map((g, j) => <GameRow key={j} g={g} u={u} onTeam={onTeam} />)}
+              {fut.length > 0 && <>
+                <div className="quad-sub">Still to play · {fut.length} <span className="muted">(≈{exp.toFixed(1)} wins)</span></div>
+                {fut.map((g, j) => <GameRow key={`f${j}`} g={g} u={u} onTeam={onTeam} />)}
+              </>}
+            </div>
+          );
+        })}
+        {(next || post.length > 0) && (
           <div className="quad other">
-            {upcoming.length > 0 && <>
-              <div className="quad-head">Still to play <span className="muted">(win odds)</span></div>
-              {upcoming.map((g, j) => <GameRow key={j} g={g} u={u} onTeam={onTeam} />)}
-            </>}
-            {post.length > 0 && <>
-              <div className="quad-head">After selection</div>
-              {post.map((g, j) => <GameRow key={j} g={g} u={u} onTeam={onTeam} />)}
-            </>}
+            {next && <NextUp g={next} after={future.slice(1, 8)} u={u} onTeam={onTeam} />}
+            {post.length > 0 && <div className="quad-head nu-sep">After selection</div>}
+            {post.map((g, j) => <GameRow key={j} g={g} u={u} onTeam={onTeam} />)}
           </div>
         )}
       </div>

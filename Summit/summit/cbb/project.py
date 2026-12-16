@@ -88,6 +88,46 @@ def play_season(f: pd.DataFrame, em0: np.ndarray, tempo: np.ndarray, gp: np.ndar
     return home_win, em
 
 
+def _play_fixed(order: np.ndarray, f: dict, em: np.ndarray, tempo: np.ndarray, hca: float, sd: float,
+                rng: np.random.Generator):
+    """A fixed bracket, played straight off its slot structure (C.rounds_of): same returns as play_conference."""
+    S, k = order.shape
+    n = f["n"]
+    rows = np.arange(S)[:, None]
+    played = []
+    at: dict[int, np.ndarray] = {}   # slot -> seed currently holding it (S,)
+    rs = C.rounds_of(f)
+    entry = np.zeros(n + 1, dtype=int)
+    last = np.zeros((S, n), dtype=int)       # last round index each seed was still alive in (byes included)
+    for r, rd in enumerate(rs):
+        if rd.get("reseed"):
+            held = np.sort(np.stack(list(at.values()), 1), axis=1)
+            at = {j + 1: held[:, j] for j in range(held.shape[1])}
+        for x in rd["enter"]:
+            at[x] = np.full(S, x)
+            entry[x] = r
+        for v in at.values():
+            last[np.arange(S), v - 1] = r
+        a_sd = np.stack([at[a] for a, _ in rd["games"]], 1)
+        b_sd = np.stack([at[b] for _, b in rd["games"]], 1)
+        ta = np.take_along_axis(order, a_sd - 1, 1)
+        tb = np.take_along_axis(order, b_sd - 1, 1)
+        edge = np.where(a_sd < b_sd, hca, -hca) if r < f["campus"] else np.zeros(a_sd.shape)
+        mu = (em[rows, ta] - em[rows, tb]) * (tempo[ta] + tempo[tb]) / 200 + edge
+        aw = rng.random(mu.shape) < R.win_prob(mu, sd)
+        w_sd = np.where(aw, a_sd, b_sd)
+        played.append((np.where(aw, ta, tb), np.where(aw, tb, ta), np.where(aw, edge, -edge)))
+        for j, (a, b) in enumerate(rd["games"]):
+            at.pop(a); at.pop(b)
+            at[min(a, b)] = w_sd[:, j]
+    (champ_seed,) = at.values()
+    last[np.arange(S), champ_seed - 1] = len(rs)
+    # "wins" here = rounds advanced past the entry round (a reseed bye counts), which is what reach needs
+    wins = (last - entry[1:][None, :]).astype(float)
+    champ = order[np.arange(S), champ_seed - 1]
+    return champ, wins, played
+
+
 def play_conference(order: np.ndarray, f: dict, em: np.ndarray, tempo: np.ndarray, hca: float, sd: float,
                     rng: np.random.Generator):
     """One conference tournament in every sim. order: S x k team indexes by seed (best first).
@@ -95,6 +135,8 @@ def play_conference(order: np.ndarray, f: dict, em: np.ndarray, tempo: np.ndarra
     Returns (champion S, wins S x k by seed position, games list of (winner S x m, loser S x m, home_edge S x m)).
     """
     S, k = order.shape
+    if not f["reseed"]:
+        return _play_fixed(order, f, em, tempo, hca, sd, rng)
     tiers, reseed, campus = f["tiers"], f["reseed"], f["campus"]
     n = sum(tiers)
     seed_no = np.arange(1, n + 1)
@@ -269,13 +311,13 @@ def simulate(g: pd.DataFrame, t: pd.DataFrame, model: M.CommitteeModel, hca: flo
     seed_dist = {teams[i]: np.bincount(tseed[:, i], minlength=19)[1:].astype(float) / S for i in range(n)}
     reach = {}
     for conf, f_ in conf_out.items():
-        nr = len(C.rounds(f_["tiers"]))
+        nr = len(C.rounds_of(f_))
         for x in t.index[t.conf == conf]:
             i = ti[x]
             qual = (tseed[:, i] >= 1) & (tseed[:, i] <= f_["n"])
             # entry round of each seed, then rounds reached = entry + wins
             ent_round = {}
-            for r_, rd in enumerate(C.rounds(f_["tiers"])):
+            for r_, rd in enumerate(C.rounds_of(f_)):
                 for sd_ in rd["enter"]:
                     ent_round[sd_] = r_
             entry = np.array([ent_round.get(int(v), nr) for v in tseed[:, i]])

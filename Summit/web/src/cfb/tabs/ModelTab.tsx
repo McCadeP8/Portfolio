@@ -1,5 +1,5 @@
 import type { Ctx } from "../CfbApp";
-import { bowlName } from "../playoff";
+import { FIRST_24_TEAM_SEASON, bowlName } from "../playoff";
 import { useMemo } from "react";
 import { liveUniverse } from "../data";
 import { fieldOf, points, referenceFor } from "../grade";
@@ -38,7 +38,7 @@ export function ModelTab({ ctx }: { ctx: Ctx }) {
             <li><b>One pairwise model.</b> It learns from every pair of ranked teams and every (ranked, unranked contender) pair: P(A ahead of B) = σ(w · (A − B) + h · head-to-head). Weights are sign-constrained so a worse résumé can never help.</li>
             <li><b>Head-to-head.</b> The committee says it uses head-to-head "when teams are comparable." After sorting by score, a team that beat the team just above it jumps it when their scores are within the fitted head-to-head weight.</li>
             <li><b>Apply the CFP rules.</b> The five highest-ranked conference champions plus the seven highest-ranked others, seeded straight down the ranking (2025 on), top four with byes.</li>
-            {live.sims > 0 && <li><b>Project.</b> The rest of the season and the title games are simulated {live.sims.toLocaleString()} times; the model picks a field in each.</li>}
+            {live.sims > 0 && <li><b>Project.</b> {live.format?.titleGames === false ? "The rest of the season is" : "The rest of the season and the title games are"} simulated {live.sims.toLocaleString()} times; the model picks a field in each.</li>}
           </ol>
         </div>
         <div className="panel">
@@ -103,7 +103,8 @@ export function ModelTab({ ctx }: { ctx: Ctx }) {
         </div>
         <div className="panel">
           <h3>The {live.season} playoff</h3>
-          <p>12 teams: the five highest-ranked conference champions plus the seven highest-ranked others, seeded straight down the committee's ranking. Seeds 1-4 get byes. First-round games are on campus; the quarterfinals and semifinals are New Year's Six bowls.</p>
+          <p>Through {FIRST_24_TEAM_SEASON - 1}, 12 teams: the five highest-ranked conference champions plus the seven highest-ranked others, seeded straight down the committee's ranking. Seeds 1-4 get byes. First-round games are on campus; the quarterfinals and semifinals are New Year's Six bowls.</p>
+          <p>From {FIRST_24_TEAM_SEASON}, 24 teams: still the five highest-ranked champions, now plus 19 at-large. Seeds 1-8 get byes; seeds 9-24 play a campus first round (9 v 24, 10 v 23 ... 16 v 17), then a fixed bracket (1 v 16/17, 8 v 9/24 ...) through the quarterfinals, semifinals and title game. Conference championship games go away the same year: each conference's champion is its regular-season standings leader, and the projections stop simulating title games. Every season picks its format automatically, and the Playoff and Lab tabs can preview either one.</p>
           <table className="field-table sites">
             <tbody>
               {live.sites.map((s, i) => (

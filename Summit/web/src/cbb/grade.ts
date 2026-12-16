@@ -25,6 +25,9 @@ export interface UserBracket {
   autos: Record<string, string>;
   /** slot number -> region index (manual moves) */
   overrides: Record<number, number>;
+  /** overall rank (0-3) -> region name for the 1 seeds, and the Final Four pairing */
+  oneSeeds?: Record<number, string>;
+  ff?: number;
   picks: Picks;
 }
 
@@ -69,9 +72,10 @@ export function userSeeds(u: Universe, order: string[], autos: Record<string, st
   return seedMap(seedLines(order, champs, u.format.play_auto, u.format.play_al));
 }
 
-export function makeBracket(u: Universe, order: string[], autos: Record<string, string>, overrides: Record<number, number> = {}): Bracket {
+export function makeBracket(u: Universe, order: string[], autos: Record<string, string>, overrides: Record<number, number> = {},
+  opts: { oneSeeds?: Record<number, string>; ff?: number } = {}): Bracket {
   const slots = seedLines(order, new Set(Object.values(autos)), u.format.play_auto, u.format.play_al);
-  return buildBracket(slots, { byId: u.byId, regionNames: u.regions, geo: u.live, stateOf: stateOfFn(u), overrides });
+  return buildBracket(slots, { byId: u.byId, regionNames: u.regions, geo: u.live, stateOf: stateOfFn(u), overrides, ...opts });
 }
 
 export function referenceFor(u: Universe): Reference {

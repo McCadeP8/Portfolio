@@ -1,3 +1,4 @@
+import type { CfpFormat } from "./playoff";
 /** Résumé numbers shared by the live season and past seasons. */
 export interface Sheet {
   id: string; name: string; full: string; conf: string;
@@ -37,7 +38,7 @@ export interface Site {
 export interface FieldPick { order: string[]; field: string[]; champs: Record<string, string> }
 
 export interface LiveData {
-  season: number; updated: string; hca: number; sd: number; fcs: number; sims: number;
+  season: number; updated: string; format?: CfpFormat; hca: number; sd: number; fcs: number; sims: number;
   gamesPlayed: number; gamesLeft: number; selected: boolean; selection: string | null; hasResults: boolean;
   weeks: number[]; champs: Record<string, string>;
   teams: LiveTeam[]; games: LiveGame[]; sites: Site[];
@@ -74,6 +75,8 @@ export interface LogGame {
 
 export interface Universe {
   season: number; label: string; live: boolean; rules: Rules;
+  /** playoff format for this season (12 teams through 2026, 24 after) */
+  fmt: CfpFormat;
   hca: number; sd: number; fcs: number;
   teams: Sheet[]; byId: Map<string, Sheet>;
   /** conference -> champion (fixed once the title games are played) */

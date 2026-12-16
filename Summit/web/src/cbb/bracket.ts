@@ -92,12 +92,23 @@ export interface BracketCtx {
   stateOf: (id: string) => string | null;
   /** user moves: slot number -> region index */
   overrides?: Record<number, number>;
+  /** user choice of region for the 1 seeds: overall rank (0-3) -> region name */
+  oneSeeds?: Record<number, string>;
+  /** which of FF_PAIRINGS (default 0) */
+  ff?: number;
 }
 
 const posOf = (line: number) => BRACKET_ORDER.indexOf(line);
 
-/** Final Four halves: the left side of the printed bracket, then the right side (drawn right to left). */
-export const FF_HALVES: string[][] = [["East", "Midwest"], ["South", "West"]];
+/**
+ * The three possible Final Four pairings. Each is [left half, right half] of the printed bracket
+ * (the right half is drawn right to left). The committee picks one; the default puts South and West together.
+ */
+export const FF_PAIRINGS: string[][][] = [
+  [["East", "Midwest"], ["South", "West"]],
+  [["East", "South"], ["Midwest", "West"]],
+  [["East", "West"], ["Midwest", "South"]],
+];
 
 /** Schools that can't play on Sunday (BYU): Thu/Sat pods and a Thu/Sat regional only. */
 export const NO_SUNDAY = new Set(["252"]);
@@ -133,29 +144,37 @@ export function buildBracket(slots: Slot[], ctx: BracketCtx): Bracket {
   const regionSites: (RegionSite | null)[] = [null, null, null, null];
   const names = [...ctx.regionNames];
   const top = slots.slice(0, 4);
+  const halves = FF_PAIRINGS[ctx.ff ?? 0] ?? FF_PAIRINGS[0]!;
+  const halfOf = (name: string) => halves.findIndex((h) => h.includes(name));
+  const chosen = new Map<number, string>();
+  for (const [k, v] of Object.entries(ctx.oneSeeds ?? {})) {
+    if ([...chosen.values()].includes(v) || !names.includes(v)) continue;
+    chosen.set(Number(k), v);
+  }
   if (geo) {
-    const left = [...REGIONALS];
-    const halfOf = (name: string) => FF_HALVES.findIndex((h) => h.includes(name));
-    let firstHalf = -1;
+    const left = REGIONALS.filter((r) => ![...chosen.values()].includes(r.region));
+    let firstHalf = chosen.has(0) ? halfOf(chosen.get(0)!) : -1;
     top.forEach((s, i) => {
-      // #1 and #2 overall in opposite halves of the bracket; #1 meets #4 and #2 meets #3 in the semis.
-      const wantHalf = i === 0 ? -1 : i === 3 ? firstHalf : 1 - firstHalf;
-      const inHalf = (r: RegionSite) => wantHalf < 0 || halfOf(r.region) === wantHalf;
-      const forced = ctx.overrides?.[s.slot];
       let pick: RegionSite;
-      if (forced !== undefined && left.find((r) => r.region === REGIONALS[forced]!.region)) {
-        pick = left.find((r) => r.region === REGIONALS[forced]!.region)!;
+      if (chosen.has(i)) {
+        pick = REGIONALS.find((r) => r.region === chosen.get(i))!;
       } else {
+        // #1 and #2 overall in opposite halves of the bracket; #1 meets #4 and #2 meets #3 in the semis.
+        const wantHalf = i === 0 || firstHalf < 0 ? -1 : i === 3 ? firstHalf : 1 - firstHalf;
+        const inHalf = (r: RegionSite) => wantHalf < 0 || halfOf(r.region) === wantHalf;
         const p = slotLL(s);
         const ok = left.filter((r) => inHalf(r) && !s.teams.some((t) => r.hosts.includes(t)) && !(s.teams.some((t) => NO_SUNDAY.has(t)) && sundayRegion(r)));
         const pool = ok.length ? ok : left.filter(inHalf).length ? left.filter(inHalf) : left;
         pick = p ? pool.reduce((a, b) => (milesBetween(p, [a.lat, a.lon]) <= milesBetween(p, [b.lat, b.lon]) ? a : b)) : pool[0]!;
+        left.splice(left.indexOf(pick), 1);
       }
-      left.splice(left.indexOf(pick), 1);
       if (i === 0) firstHalf = halfOf(pick.region);
       regionSites[i] = pick;
       names[i] = pick.region;
     });
+  } else if (chosen.size) {
+    const rest = names.filter((n) => ![...chosen.values()].includes(n));
+    for (let i = 0; i < 4; i++) names[i] = chosen.get(i) ?? rest.shift()!;
   }
   // region index i = the region of the i-th best 1 seed ("rank")
   const regions: RegionOut[] = names.map((name, i) => ({ name, site: regionSites[i] ?? null, byLine: [], pods: [null, null, null, null] }));
@@ -279,10 +298,11 @@ export function buildBracket(slots: Slot[], ctx: BracketCtx): Bracket {
 
   // Final Four pairings follow the bracket halves when the region names allow it.
   const idxOf = (n: string) => regions.findIndex((r) => r.name === n);
-  const byName = FF_HALVES.map((h) => h.map(idxOf));
+  const byName = halves.map((h) => h.map(idxOf));
   const semis: [number, number][] = byName.every((h) => h.every((x) => x >= 0))
-    ? byName.map((h) => [Math.min(h[0]!, h[1]!), Math.max(h[0]!, h[1]!)] as [number, number]).sort((a, b) => a[0] - b[0])
+    ? byName.map((h) => [Math.min(h[0]!, h[1]!), Math.max(h[0]!, h[1]!)] as [number, number])
     : [[0, 3], [1, 2]];
+  if (semis.some(([a, c]) => (a === 0 && c === 1))) issues.push("The top two overall seeds could meet in the Final Four (the committee keeps them apart).");
   return { regions, semis, opening, issues, regionOf };
 }
 

@@ -43,13 +43,42 @@ function propagate(f: ConfFormat, seedTeam: (s: number) => LiveTeam | undefined,
       }
       return { a, b, la, lb, win, campus };
     });
-    const next = new Map<number, Dist>();
+    // slots that sat this round out (a bye after a reseed) carry over
+    const next = new Map<number, Dist>([...winners].filter(([lab]) => !rd.games.some(([a, b]) => a === lab || b === lab)));
     games.forEach((g) => next.set(Math.min(g.la, g.lb), g.win));
     winners = next;
     out.push(games);
   });
   return out;
 }
+
+/**
+ * Tree layout: walk back from the final so each game sits level with the games that feed it.
+ * Games with no feeder take the next row in bracket order; any other game sits at the average of its feeders.
+ */
+export function bracketLayout(f: ConfFormat): { y: number[][]; rows: number } {
+  const y: number[][] = f.rounds.map((rd) => rd.games.map(() => 0));
+  let next = 0;
+  const place = (r: number, i: number): number => {
+    const [la, lb] = f.rounds[r]!.games[i]!;
+    const feeders: number[] = [];
+    for (const lab of [la, lb]) {
+      if (r === 0 || f.rounds[r]!.enter.includes(lab)) continue;
+      // the latest earlier game that left this slot (a slot can skip a round on a bye)
+      for (let q = r - 1; q >= 0; q--) {
+        const j = f.rounds[q]!.games.findIndex(([a, b]) => Math.min(a, b) === lab);
+        if (j >= 0) { feeders.push(place(q, j)); break; }
+      }
+    }
+    const v = feeders.length ? feeders.reduce((a, b) => a + b, 0) / feeders.length : next++;
+    y[r]![i] = v;
+    return v;
+  };
+  place(f.rounds.length - 1, 0);
+  return { y, rows: Math.max(next, 1) };
+}
+
+const ROW = 64;
 
 const top = (d: Dist): [string, number] | null => {
   let best: [string, number] | null = null;
@@ -72,6 +101,14 @@ export function ConferencesTab({ ctx }: { ctx: Ctx }) {
   const [open, setOpen] = useState<string | null>(null);
   const [view, setView] = useState<"standings" | "outlook">("standings");
   useEffect(() => { ctx.go("conferences", `c=${encodeURIComponent(conf)}`); }, [conf]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const on = () => {
+      const c = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("c");
+      if (c && live.conferences[c]) setConf(c);
+    };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, [live]);
 
   const f = live.conferences[conf]!;
   const teams = members.get(conf) ?? [];
@@ -88,6 +125,7 @@ export function ConferencesTab({ ctx }: { ctx: Ctx }) {
   const projected = [...teams].sort((a, b) => a.co.avgSeed - b.co.avgSeed);
   const seedOf = new Map(projected.map((t, i) => [t.id, i + 1]));
   const bracket = useMemo(() => propagate(f, (s) => projected[s - 1], u, seedOf), [f, conf, live]); // eslint-disable-line react-hooks/exhaustive-deps
+  const layout = useMemo(() => bracketLayout(f), [f]);
   const champ = [...teams].sort((a, b) => (b.co.reach.at(-1) ?? 0) - (a.co.reach.at(-1) ?? 0));
   const winProbLeft = (id: string) => left(id).reduce((a, g) => {
     const me = u.byId.get(id)!, o = u.byId.get(g.h === id ? g.a : g.h)!;
@@ -189,7 +227,7 @@ export function ConferencesTab({ ctx }: { ctx: Ctx }) {
                   <td className="num">{t.co.avgSeed.toFixed(1)}</td>
                   <td className="left">
                     <span className="seed-heat" title={t.co.seeds.map((p, k) => `${k + 1}: ${pct(p)}`).join(" · ")}>
-                      {t.co.seeds.map((p, k) => <i key={k} className={k + 1 > f.n ? "dnq" : ""} style={{ background: heat(p) }}>{p >= 0.1 ? Math.round(p * 100) : ""}</i>)}
+                      {t.co.seeds.map((p, k) => <i key={k} className={k + 1 > f.n ? "dnq" : ""} style={{ background: heat(p) }}>{p >= 0.005 ? Math.round(p * 100) : ""}</i>)}
                     </span>
                   </td>
                   {roundNames.map((_, r) => <td key={r} className="num">{pct(t.co.reach[r])}</td>)}
@@ -199,20 +237,29 @@ export function ConferencesTab({ ctx }: { ctx: Ctx }) {
               ))}
             </tbody>
           </table>
-          <p className="muted small">Seed odds cells run 1 to {teams.length} (numbers are % when 10%+); dimmed cells miss the tournament. The line under seed {f.n} marks the cut.</p>
+          <p className="muted small">Seed odds cells run 1 to {teams.length} (numbers are %; blank means under 1%); dimmed cells miss the tournament. The line under seed {f.n} marks the cut.</p>
         </div>
       )}
 
       <div className="panel mt">
-        <h3>Bracket outlook <span className="muted small">· seeded by projected finish · each slot shows the likeliest team and its chance to be there</span></h3>
+        <h3>Bracket outlook <span className="muted small">· seeded by projected finish · each game shows the likeliest matchup and the head-to-head odds if those two met (hover for each team's chance to be there)</span></h3>
         <div className="conf-bracket" style={{ gridTemplateColumns: `repeat(${f.rounds.length + 1}, minmax(170px, 1fr))` }}>
           {bracket.map((games, r) => (
             <div key={r} className="cb-col">
-              <div className="rcol-head">{roundNames[r]}{games[0]?.campus ? " · campus" : ""}</div>
-              <div className="cb-games">
-                {games.map((g, i) => (
-                  <div key={i} className="bgame">
-                    {[[g.la, g.a], [g.lb, g.b]].map(([lab, d]) => {
+              <div className="rcol-head">{roundNames[r]}{games[0]?.campus ? " · campus" : ""}{f.rounds[r]?.reseed ? " · reseeded" : ""}</div>
+              <div className="cb-games" style={{ height: layout.rows * ROW }}>
+                {games.map((g, i) => {
+                  // head-to-head odds between the two likeliest teams in this game
+                  const ta = top(g.a), tb = top(g.b);
+                  const A = ta ? u.byId.get(ta[0]) : undefined, B = tb ? u.byId.get(tb[0]) : undefined;
+                  let pA: number | null = null;
+                  if (A && B) {
+                    const edge = g.campus ? ((seedOf.get(A.id) ?? 99) < (seedOf.get(B.id) ?? 99) ? u.hca : -u.hca) : 0;
+                    pA = matchup(A, B, u.sd, edge).p;
+                  }
+                  return (
+                  <div key={i} className="bgame" style={{ top: layout.y[r]![i]! * ROW }}>
+                    {[[g.la, g.a], [g.lb, g.b]].map(([lab, d], side) => {
                       const tp = top(d as Dist);
                       const t = tp ? u.byId.get(tp[0]) : undefined;
                       const entering = f.rounds[r]!.enter.includes(lab as number);
@@ -221,25 +268,25 @@ export function ConferencesTab({ ctx }: { ctx: Ctx }) {
                           <span className="bseed">{entering ? (lab as number) : seedOf.get(tp?.[0] ?? "")}</span>
                           <Logo t={t} size={18} />
                           <span className="bname">{t?.name ?? "—"}</span>
-                          {!entering && tp && <span className="bprob">{pct(tp[1])}</span>}
-                          {entering && tp && <span className="bprob">{pct((g.win.get(tp[0]) ?? 0))}</span>}
+                          {tp && pA != null && <span className="bprob" title={`${pct(tp[1])} to be in this slot · ${pct(g.win.get(tp[0]) ?? 0)} to get here and win`}>{pct(side === 0 ? pA : 1 - pA)}</span>}
                         </div>
                       );
                     })}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           ))}
           <div className="cb-col">
             <div className="rcol-head">Champion</div>
-            <div className="cb-games">
+            <div className="cb-games" style={{ height: layout.rows * ROW }}>
               {(() => {
                 const last = bracket.at(-1)?.[0];
                 const tp = last ? top(last.win) : null;
                 const t = tp ? u.byId.get(tp[0]) : undefined;
                 return (
-                  <div className="cb-champ" onClick={() => t && setOpen(t.id)}>
+                  <div className="cb-champ" style={{ top: Math.max(0, (layout.y.at(-1)?.[0] ?? 0) * ROW - 30) }} onClick={() => t && setOpen(t.id)}>
                     <Logo t={t} size={44} />
                     <div className="champ-name">{t?.name}</div>
                     <div className="muted small">{pct(tp?.[1])} with this seeding</div>

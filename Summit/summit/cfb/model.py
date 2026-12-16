@@ -161,6 +161,21 @@ def build_field(order: list[str], champs: set[str], rules: str = "2025", n: int 
     return field
 
 
+# Playoff formats. The 12-team era (2024-2026), then 24 teams: the five highest-ranked conference
+# champions + 19 at-large, seeds 1-8 get byes, 9-24 play a first round on campus. Conference
+# championship games go away the same year.
+FORMATS = {
+    12: {"teams": 12, "champs": 5, "byes": 4, "titleGames": True},
+    # 2027 on: no conference championship games; the champion is the regular-season standings leader
+    24: {"teams": 24, "champs": 5, "byes": 8, "titleGames": False},
+}
+FIRST_24_TEAM_SEASON = 2027   # change here if the start date moves
+
+
+def format_for(season: int) -> dict:
+    return FORMATS[24 if season >= FIRST_24_TEAM_SEASON else 12]
+
+
 def rules_for(season: int) -> str:
     return "2024" if season == 2024 else "2025"
 

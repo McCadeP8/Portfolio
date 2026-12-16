@@ -23,12 +23,12 @@ export function CfpPath({ path, weeks, w = 92, h = 26 }: { path: (number | null)
   );
 }
 
-/** Seed odds (1..12, then out) as a tiny bar chart. */
+/** Seed odds (1..field size, then out) as a tiny bar chart. */
 export function SeedOdds({ seeds, field }: { seeds: number[]; field: number }) {
   const max = Math.max(...seeds, 1 - field, 0.01);
   return (
     <span className="seeddist" title={seeds.map((p, i) => `${i + 1}: ${pct(p)}`).join(" · ") + ` · out: ${pct(1 - field)}`}>
-      {seeds.map((p, i) => <i key={i} style={{ height: `${(100 * p) / max}%`, background: `hsl(${i < 4 ? 140 : 200 + i * 6}, 65%, ${58 - i}%)` }} />)}
+      {seeds.map((p, i) => <i key={i} style={{ height: `${(100 * p) / max}%`, background: `hsl(${i < (seeds.length >= 24 ? 8 : 4) ? 140 : 200 + i * 6}, 65%, ${58 - i}%)` }} />)}
       <i className="out" style={{ height: `${(100 * (1 - field)) / max}%` }} />
     </span>
   );

@@ -1,3 +1,4 @@
+import { FORMAT_12, formatFor } from "./playoff";
 import type { HistData, LiveData, LogGame, ModelData, Sheet, Universe } from "./types";
 import { loadJson } from "../cbb/data";
 import { matchup } from "./playoff";
@@ -66,7 +67,7 @@ export function liveUniverse(d: LiveData, mode: "projected" | "today"): Universe
   };
   const pick = proj ? d.projected : d.today;
   return {
-    season: d.season, label: `${d.season} (live)`, live: true, rules: "2025", hca: d.hca, sd: d.sd, fcs: d.fcs,
+    season: d.season, label: `${d.season} (live)`, live: true, rules: "2025", fmt: d.format ?? formatFor(d.season), hca: d.hca, sd: d.sd, fcs: d.fcs,
     teams, byId, champs: pick.champs, champsFixed: Object.keys(d.champs).length >= 9,
     modelOrder: pick.order, modelField: pick.field, sites: d.sites, log,
     h2h: h2hFrom(d.games.filter((g) => g.done && !g.post && (!cut || g.d <= cut))),
@@ -88,7 +89,7 @@ export function histUniverse(h: HistData): Universe {
       return { date: g.d, opp: o ? opp : null, oppName: o?.name ?? "FCS opponent", loc, pf, pa, done: true, win: pf > pa, quad: quadOf(o?.idx, loc), conf: g.c };
     });
   return {
-    season: h.season, label: String(h.season), live: false, rules: h.rules, hca: h.hca, sd: h.sd, fcs: -20,
+    season: h.season, label: String(h.season), live: false, rules: h.rules, fmt: FORMAT_12, hca: h.hca, sd: h.sd, fcs: -20,
     teams, byId, champs: h.champs, champsFixed: true, modelOrder: h.model.order, modelField: h.model.field,
     sites: h.sites, log, h2h: h2hFrom(h.games), actual: actualFrom(teams, h.hasResults, h.twelve),
   };

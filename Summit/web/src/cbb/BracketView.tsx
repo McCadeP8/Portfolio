@@ -1,4 +1,19 @@
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
+
+/** Opening Round pairs share one line: fall back to abbreviations when the two names won't fit. */
+const PAIR_CHARS = 17;
+function pairNames(ts: (Sheet & { abbr?: string })[]): [string, string, Sheet][] {
+  const names = ts.map((t) => t?.name ?? "");
+  const len = () => names.reduce((a, n) => a + n.length, 0);
+  // shorten the longest name first, then the next, until the pair fits
+  const order = names.map((n, i) => i).sort((a, b) => names[b]!.length - names[a]!.length);
+  for (const i of order) {
+    if (len() <= PAIR_CHARS) break;
+    const ab = ts[i]?.abbr;
+    if (ab && ab.length < names[i]!.length) names[i] = ab;
+  }
+  return ts.map((t, i) => [t.id, names[i]!, t]);
+}
 import { gameSides, matchup, regionGameId, type Bracket, type Picks } from "./bracket";
 import { FINAL_FOUR } from "./format";
 import type { Sheet, Universe } from "./types";
@@ -50,14 +65,15 @@ export function BracketView({ u, b, picks = {}, onPick, showProbs, results, note
         <div className={`bslot pair ${isLose ? "lose" : ""}`}>
           <span className="bseed">{seedOf.get(first)}</span>
           <span className="bpair">
-            {side.map((id) => {
-              const tt = u.byId.get(id) as Sheet;
-              return (
-                <button key={id} className={`bpair-team ${picked === id ? "on" : ""}`} onClick={() => (onPick ? click(id) : onTeam?.(id))} disabled={!onPick && !onTeam}>
-                  <Logo t={tt} size={16} /> {tt?.name}
+            {pairNames(side.map((id) => u.byId.get(id) as Sheet & { abbr?: string })).map(([id, label, tt], k) => (
+              <Fragment key={id}>
+                {k > 0 && <span className="bpair-sep">/</span>}
+                <button className={`bpair-team ${picked === id ? "on" : ""}`} title={tt?.name}
+                  onClick={() => (onPick ? click(id) : onTeam?.(id))} disabled={!onPick && !onTeam}>
+                  <Logo t={tt} size={16} /> {label}
                 </button>
-              );
-            })}
+              </Fragment>
+            ))}
           </span>
         </div>
       );
@@ -93,16 +109,19 @@ export function BracketView({ u, b, picks = {}, onPick, showProbs, results, note
     const reg = b.regions[r]!;
     return (
       <section className="region">
-        <header className="region-head">
-          <span className="region-name">{reg.name}</span>
-          {reg.site && <span className="region-site">{reg.site.city.split(",")[0]} · {reg.site.days} {reg.site.dates[0]}</span>}
-        </header>
         <div className="region-rounds">
           {[1, 2, 3, 4].map((k) => (
             <div key={k} className={`rcol r${k}`}>
               <div className="rcol-games">
+                {k === 3 && (
+                  <header className="region-head">
+                    <span className="region-name">{reg.name}</span>
+                    {reg.site && <span className="region-site">{reg.site.city.split(",")[0]}</span>}
+                    {reg.site && <span className="region-site">{reg.site.days} · {reg.site.dates[0]}</span>}
+                  </header>
+                )}
                 {Array.from({ length: 8 >> (k - 1) }, (_, i) => {
-                  const pod = k === 1 && i % 2 === 0 ? reg.pods[i / 2] : null;
+                  const pod = k === 1 && i % 2 === 1 ? reg.pods[(i - 1) / 2] : null;
                   return (
                     <div key={i} className="gwrap">
                       {pod && <div className="pod-tag">{pod.city.split(",")[0]} · {pod.days}</div>}

@@ -253,7 +253,7 @@ def build_live(season: int, S, model, espn_map, n_sims: int) -> None:
         "format": FORMAT_76, "hca": hca, "sd": sd, "sims": n_sims,
         "gamesPlayed": int(done), "gamesLeft": int((~g.done).sum()),
         "teams": team_rows, "games": game_rows,
-        "conferences": {c: {**{k: v for k, v in f.items()}, "rounds": [{"enter": r_["enter"], "games": r_["games"]} for r_ in C.rounds(f["tiers"])]}
+        "conferences": {c: {**{k: v for k, v in f.items()}, "rounds": [{"enter": r_["enter"], "games": r_["games"], **({"reseed": True} if r_.get("reseed") else {})} for r_ in C.rounds_of(f)]}
                         for c, f in sim["formats"].items()},
         "today": {"order": order_today, "autos": autos},
         "projected": {"order": order_proj, "autos": proj_autos,

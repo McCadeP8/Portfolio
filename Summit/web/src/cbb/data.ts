@@ -19,7 +19,7 @@ const base = () => import.meta.env.BASE_URL;
 const cache = new Map<string, Promise<unknown>>();
 export function loadJson<T>(name: string): Promise<T> {
   if (!cache.has(name)) {
-    cache.set(name, fetch(`${base()}data/${name}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${name}: HTTP ${r.status}`)))));
+    cache.set(name, fetch(`${base()}data/${name}`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${name}: HTTP ${r.status}`)))));
   }
   return cache.get(name) as Promise<T>;
 }

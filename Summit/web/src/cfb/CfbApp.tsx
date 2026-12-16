@@ -1,3 +1,4 @@
+import { formatFor } from "./playoff";
 import { useCallback, useEffect, useState } from "react";
 import { histUniverse, liveUniverse, loadHist, loadLive, loadModel } from "./data";
 import type { HistData, LiveData, ModelData, Universe } from "./types";
@@ -10,6 +11,7 @@ import "../cbb/cbb.css";
 import "./cfb.css";
 
 export const LIVE_SEASON = 2026;
+export const LIVE_FMT = formatFor(LIVE_SEASON).teams;
 
 const TABS = [
   { id: "playoff", label: "Playoff Projection" },
@@ -92,11 +94,11 @@ export default function CfbApp() {
   return (
     <>
       <header className="masthead">
-        <div className="kicker">College Football · {LIVE_SEASON} season · The 12-team playoff</div>
+        <div className="kicker">College Football · {LIVE_SEASON} season · The {LIVE_FMT}-team playoff</div>
         <h1>Summit Playoff Committee</h1>
         <p className="tagline">
           Résumés, advanced stats and a committee model trained on how the last five College Football Playoff rankings actually
-          came together. Rank your own top 25, build the 12-team bracket, then find out how you'd grade as a committee member.
+          came together. Rank your own top 25, build the {LIVE_FMT}-team bracket, then find out how you'd grade as a committee member.
         </p>
         {live && (
           <p className="meta">

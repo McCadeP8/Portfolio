@@ -29,8 +29,6 @@ from summit.ingest import espn_cfb
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
 SITE = ROOT / "web" / "public" / "data"
-FORMAT = {"teams": 12, "champs": 5, "byes": 4}
-ROUND_POINTS = [10, 20, 40, 80]
 
 
 def current_season(today: dt.date | None = None) -> int:
@@ -216,7 +214,8 @@ def simulate(g: pd.DataFrame, t: pd.DataFrame, log: pd.DataFrame, model: M.Commi
     simulated season the committee model ranks the teams and the CFP rules pick the field."""
     left = g[~g.done & (g.home.isin(t.index) | g.away.isin(t.index))]
     title_confs = _remaining_title_games(g, conf_of, champs)
-    if left.empty and not title_confs:
+    title_games = M.format_for(season)["titleGames"]
+    if left.empty and (not title_confs or not title_games):
         return None
     rng = np.random.default_rng(seed)
     progress = g.done.mean()
@@ -231,7 +230,8 @@ def simulate(g: pd.DataFrame, t: pd.DataFrame, log: pd.DataFrame, model: M.Commi
     cnt = {k: np.zeros((n_sims, len(teams))) for k in ("w", "l", "q1w", "q2w", "q3l", "q4l", "rnw", "cw", "cl", "wab", "sor", "champ")}
     field_n = np.zeros(len(teams))
     bye_n = np.zeros(len(teams))
-    seed_n = np.zeros((len(teams), 12))
+    fmt = M.format_for(season)
+    seed_n = np.zeros((len(teams), fmt["teams"]))
     champ_wins: dict[str, dict[str, int]] = {}
 
     def credit(si, team, opp, loc, won, conf_game):
@@ -273,11 +273,15 @@ def simulate(g: pd.DataFrame, t: pd.DataFrame, log: pd.DataFrame, model: M.Commi
             cl = t.cl.reindex(mem) + cnt["cl"][si, [pos[x] for x in mem]]
             pct = (cw / (cw + cl).replace(0, 1)) + 1e-3 * p_now.reindex(mem)
             a, b = pct.sort_values(ascending=False).index[:2]
-            m = p_now[a] - p_now[b]
-            aw = rng.random() < 0.5 * (1 + math.erf(m / (sd * math.sqrt(2))))
-            win, lose = (a, b) if aw else (b, a)
-            credit(si, win, lose, 0, True, False)
-            credit(si, lose, win, 0, False, False)
+            if title_games:
+                m = p_now[a] - p_now[b]
+                aw = rng.random() < 0.5 * (1 + math.erf(m / (sd * math.sqrt(2))))
+                win, lose = (a, b) if aw else (b, a)
+                credit(si, win, lose, 0, True, False)
+                credit(si, lose, win, 0, False, False)
+            else:
+                # no title game: the standings leader (ties broken by rating, a stand-in for tiebreakers)
+                win = a
             sim_champs[c] = win
             champ_wins.setdefault(c, {})
             champ_wins[c][win] = champ_wins[c].get(win, 0) + 1
@@ -293,12 +297,12 @@ def simulate(g: pd.DataFrame, t: pd.DataFrame, log: pd.DataFrame, model: M.Commi
         st["sor_rank"] = pd.Series(t.sor_raw + cnt["sor"][si], index=t.index).rank(ascending=False, method="min")
         st["champ"] = cnt["champ"][si]
         order = M.order_with_h2h(model.scores(st), h2h, model.w_h2h)
-        field = M.build_field(order, set(sim_champs.values()), "2025")
+        field = M.build_field(order, set(sim_champs.values()), "2025", fmt["teams"], fmt["champs"])
         for k, x in enumerate(field):
             j = pos[x]
             field_n[j] += 1
             seed_n[j, k] += 1
-            if k < 4:
+            if k < fmt["byes"]:
                 bye_n[j] += 1
 
     proj = t.copy()
@@ -361,7 +365,8 @@ def build_live(season: int, S, model, sims: int) -> None:
         if c not in today_champs and c != "Ind" and len(grp) >= 6:
             pct = grp.cw / (grp.cw + grp.cl).replace(0, 1)
             today_champs[c] = (pct + 1e-3 * sc.reindex(grp.index)).idxmax()
-    field_today = M.build_field(order_today, set(today_champs.values()), "2025")
+    fmt = M.format_for(season)
+    field_today = M.build_field(order_today, set(today_champs.values()), "2025", fmt["teams"], fmt["champs"])
 
     sim = simulate(g_all, t, out["log"], model, h2h, hca, sd, out["fcs"], champs, conf_of, season, sims)
     if sim:
@@ -369,7 +374,7 @@ def build_live(season: int, S, model, sims: int) -> None:
         proj_sc = model.scores(proj_t)
         order_proj = M.order_with_h2h(proj_sc, h2h, model.w_h2h)
         proj_champs = sim["projChamps"]
-        field_proj = M.build_field(order_proj, set(proj_champs.values()), "2025")
+        field_proj = M.build_field(order_proj, set(proj_champs.values()), "2025", fmt["teams"], fmt["champs"])
     else:
         proj_t, proj_sc, order_proj, proj_champs, field_proj = t, sc, order_today, today_champs, field_today
 
@@ -390,8 +395,9 @@ def build_live(season: int, S, model, sims: int) -> None:
         tr = t.loc[tid]
         v = venues.loc[tid] if tid in venues.index else None
         j = pos[tid]
-        proj = {"field": 1.0 if tid in field_proj else 0.0, "bye": 1.0 if tid in field_proj[:4] else 0.0,
-                "seeds": [1.0 if field_proj.index(tid) == k else 0.0 for k in range(12)] if tid in field_proj else [0.0] * 12,
+        nt = fmt["teams"]
+        proj = {"field": 1.0 if tid in field_proj else 0.0, "bye": 1.0 if tid in field_proj[: fmt["byes"]] else 0.0,
+                "seeds": [1.0 if field_proj.index(tid) == k else 0.0 for k in range(nt)] if tid in field_proj else [0.0] * nt,
                 "w": _r(tr.w, 1), "l": _r(tr.l, 1)}
         if sim:
             proj = {"field": _r(sim["field"][j]), "bye": _r(sim["bye"][j]), "seeds": [_r(x) for x in sim["seeds"][j]],
@@ -412,10 +418,10 @@ def build_live(season: int, S, model, sims: int) -> None:
                  for r in sched.itertuples() if r.home_id != "TBD" and r.away_id != "TBD"]
     done = int(g.done.sum())
     _write(f"cfb_{season}.json", {
-        "season": season, "updated": dt.datetime.now().isoformat(timespec="minutes"), "format": FORMAT,
+        "season": season, "updated": dt.datetime.now().isoformat(timespec="minutes"), "format": fmt,
         "hca": hca, "sd": sd, "fcs": out["fcs"], "sims": sims if sim else 0,
         "gamesPlayed": done, "gamesLeft": int(len(upcoming)),
-        "selected": selected, "selection": cut, "hasResults": len(wins) >= 12 and sum(wins.values()) >= 11,
+        "selected": selected, "selection": cut, "hasResults": sum(wins.values()) >= fmt["teams"] - 1,
         "weeks": [rk["week"] for rk in rankings], "champs": champs,
         "teams": team_rows, "games": game_rows, "sites": playoff_sites(sched),
         "today": {"order": order_today[:40], "field": field_today, "champs": today_champs},

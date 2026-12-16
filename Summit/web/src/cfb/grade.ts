@@ -12,7 +12,7 @@
  *   Sub-grades         Selection, Seeding, Byes, Top 25, Picks (once the games are played)
  */
 
-import { buildField, fullOrder, GAME_IDS, MAX_PICK_POINTS, ROUND_POINTS, roundOf, roundsWon, type Picks } from "./playoff";
+import { buildField, fullOrder, roundOf, roundsWon, shapeFor, type CfpFormat, type Picks } from "./playoff";
 import type { Universe } from "./types";
 
 export interface Projection { ranked: string[]; champs: Record<string, string>; picks: Picks }
@@ -21,14 +21,16 @@ export interface Reference { name: string; final: Map<string, number>; seeds: Ma
 
 export interface Points { field: number; exact: number; within1: number; fieldPts: number; top25: number; close25: number; rankPts: number; score: number; max: number; byes: number }
 
-export function points(myRanked: string[], myField: string[], ref: Reference): Points {
-  let field = 0, exact = 0, within1 = 0, byes = 0;
+export function points(myRanked: string[], myField: string[], ref: Reference, byes = 4): Points {
+  const nByes = byes;
+  let field = 0, exact = 0, within1 = 0;
+  byes = 0;
   myField.forEach((t, i) => {
     const r = ref.seeds.get(t);
     if (r === undefined) return;
     field++;
     if (r === i + 1) exact++; else if (Math.abs(r - (i + 1)) === 1) within1++;
-    if (r <= 4 && i < 4) byes++;
+    if (r <= nByes && i < nByes) byes++;
   });
   let top25 = 0, close25 = 0;
   myRanked.slice(0, 25).forEach((t, i) => {
@@ -38,21 +40,34 @@ export function points(myRanked: string[], myField: string[], ref: Reference): P
     if (Math.abs(r - (i + 1)) <= 2) close25++;
   });
   const fieldPts = 3 * field + 2 * exact + within1;
-  return { field, exact, within1, fieldPts, top25, close25, rankPts: top25 + close25, score: fieldPts + top25 + close25, max: 110, byes };
+  return { field, exact, within1, fieldPts, top25, close25, rankPts: top25 + close25, score: fieldPts + top25 + close25, max: 5 * Math.max(myField.length, ref.seeds.size) + 50, byes };
 }
 
 export function referenceFor(u: Universe): Reference {
-  if (u.actual) return { name: "the real committee", final: u.actual.final, seeds: u.actual.seeds, wins: u.actual.wins };
+  if (u.actual) {
+    if (u.actual.seeds.size === u.fmt.teams) return { name: "the real committee", final: u.actual.final, seeds: u.actual.seeds, wins: u.actual.wins };
+    // a different format than the real playoff: the field these rules would have made from the real ranking
+    const order = [...u.actual.final.entries()].sort((a, b) => a[1] - b[1]).map(([t]) => t);
+    const field = buildField(fullOrder(order, u.teams), new Set(Object.values(u.champs)), u.rules, u.fmt);
+    return { name: "the real committee", final: u.actual.final, seeds: new Map(field.map((t, i) => [t, i + 1])), wins: null };
+  }
+  const field = u.modelField.length === u.fmt.teams ? u.modelField
+    : buildField(fullOrder(u.modelOrder, u.teams), new Set(Object.values(u.champs)), u.rules, u.fmt);
   return {
     name: "the Summit Committee projection",
     final: new Map(u.modelOrder.slice(0, 25).map((t, i) => [t, i + 1])),
-    seeds: new Map(u.modelField.map((t, i) => [t, i + 1])),
+    seeds: new Map(field.map((t, i) => [t, i + 1])),
     wins: null,
   };
 }
 
+/** The same season under another playoff format (to preview the 24-team field on a 12-team year). */
+export function withFormat(u: Universe, fmt: CfpFormat): Universe {
+  return fmt.teams === u.fmt.teams ? u : { ...u, fmt };
+}
+
 export function fieldOf(u: Universe, ranked: string[], champs: Record<string, string>) {
-  return buildField(fullOrder(ranked, u.teams), new Set(Object.values(champs)), u.rules);
+  return buildField(fullOrder(ranked, u.teams), new Set(Object.values(champs)), u.rules, u.fmt);
 }
 
 // --------------------------------------------------------------------------- crowd
@@ -72,7 +87,7 @@ function gauss(rng: () => number) {
 
 const crowdCache = new Map<string, number[]>();
 export function crowdScores(u: Universe, ref: Reference, n = 400): number[] {
-  const key = `${u.season}|${u.live}|${ref.name}`;
+  const key = `${u.season}|${u.live}|${ref.name}|${u.fmt.teams}`;
   if (crowdCache.has(key)) return crowdCache.get(key)!;
   const rng = mulberry(u.season * 7919);
   const top = [...u.teams].sort((a, b) => b.score - a.score).slice(0, 40);
@@ -83,7 +98,7 @@ export function crowdScores(u: Universe, ref: Reference, n = 400): number[] {
     const sigma = spread * (0.06 + 0.45 * rng() ** 1.5);
     const noisy = u.teams.map((t) => ({ id: t.id, s: t.score + sigma * gauss(rng) })).sort((a, b) => b.s - a.s).map((x) => x.id);
     const ranked = noisy.slice(0, 25);
-    out.push(points(ranked, fieldOf(u, ranked, u.champs), ref).score);
+    out.push(points(ranked, fieldOf(u, ranked, u.champs), ref, u.fmt.byes).score);
   }
   out.sort((a, b) => a - b);
   crowdCache.set(key, out);
@@ -127,28 +142,30 @@ export interface Report {
 export function gradeProjection(u: Universe, p: Projection, benchmarks: { name: string; ranked: string[] }[]): Report {
   const ref = referenceFor(u);
   const field = fieldOf(u, p.ranked, p.champs);
-  const pts = points(p.ranked, field, ref);
+  const pts = points(p.ranked, field, ref, u.fmt.byes);
   const crowd = crowdScores(u, ref);
   const mean = crowd.reduce((a, b) => a + b, 0) / crowd.length;
   const sd = Math.sqrt(crowd.reduce((a, b) => a + (b - mean) ** 2, 0) / crowd.length) || 1;
   const pct = percentile(crowd, pts.score);
   const bench = benchmarks.map((b) => {
-    const s = points(b.ranked, fieldOf(u, b.ranked, u.champs), ref).score;
+    const s = points(b.ranked, fieldOf(u, b.ranked, u.champs), ref, u.fmt.byes).score;
     return { name: b.name, score: s, pct: percentile(crowd, s) };
   });
 
   const refField = [...ref.seeds.entries()].sort((a, b) => a[1] - b[1]).map(([t]) => t);
   const missed = refField.filter((t) => !field.includes(t));
   const extra = field.filter((t) => !ref.seeds.has(t));
-  const selGrade = ["A+", "B+", "C+", "D", "F"][missed.length] ?? "F";
+  const selGrade = ["A+", "B+", "C+", "D", "F"][Math.round((missed.length * 12) / u.fmt.teams)] ?? "F";
 
   const diffs = field.map((t, i) => ({ id: t, mine: i + 1, ref: ref.seeds.get(t) ?? 0 })).filter((d) => d.ref && d.ref !== d.mine)
     .sort((a, b) => Math.abs(b.mine - b.ref) - Math.abs(a.mine - a.ref));
   const seedIdx = pts.field ? (2 * pts.exact + pts.within1) / (2 * pts.field) : 0;
   const seedGrade = scale(seedIdx, [0.2, 0.28, 0.35, 0.42, 0.5, 0.57, 0.64, 0.72, 0.8, 0.9]);
 
-  const byesExact = field.slice(0, 4).filter((t, i) => ref.seeds.get(t) === i + 1).length;
-  const byeGrade = ["D", "C", "B", "A-", "A+"][byesExact] ?? "D";
+  const nb = u.fmt.byes;
+  const byesExact = field.slice(0, nb).filter((t, i) => ref.seeds.get(t) === i + 1).length;
+  const byeGrade = ["D", "C", "B", "A-", "A+"][Math.round((4 * byesExact) / nb)] ?? "D";
+  const sh = shapeFor(u.fmt);
 
   const mine = new Map(p.ranked.slice(0, 25).map((t, i) => [t, i + 1]));
   const misses = [...ref.final.entries()].sort((a, b) => a[1] - b[1]).map(([t]) => t).filter((t) => !mine.has(t));
@@ -159,29 +176,29 @@ export function gradeProjection(u: Universe, p: Projection, benchmarks: { name: 
 
   let picks: Report["picks"] = null;
   if (ref.wins && Object.keys(p.picks).length) {
-    const byRound = ROUND_POINTS.map(() => ({ correct: 0, of: 0 }));
+    const byRound = sh.points.map(() => ({ correct: 0, of: 0 }));
     let got = 0;
-    for (const g of GAME_IDS) {
+    for (const g of sh.ids) {
       const t = p.picks[g];
       if (!t) continue;
-      const r = roundOf(g);
+      const r = roundOf(sh, g);
       byRound[r - 1]!.of++;
       const seed = ref.seeds.get(t);
-      if (seed !== undefined && roundsWon(seed, ref.wins.get(t) ?? 0) >= r) { byRound[r - 1]!.correct++; got += ROUND_POINTS[r - 1]!; }
+      if (seed !== undefined && roundsWon(seed, ref.wins.get(t) ?? 0, nb) >= r) { byRound[r - 1]!.correct++; got += sh.points[r - 1]!; }
     }
-    const chalk = chalkPoints(ref);
+    const chalk = chalkPoints(ref, u.fmt);
     const champion = p.picks.F ?? null;
     picks = {
       grade: scale(got / Math.max(chalk, 1), [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5]),
-      points: got, max: MAX_PICK_POINTS, chalk, byRound, champion,
-      champHit: !!champion && (ref.wins.get(champion) ?? 0) >= (ref.seeds.get(champion)! <= 4 ? 3 : 4),
+      points: got, max: sh.maxPoints, chalk, byRound, champion,
+      champHit: !!champion && roundsWon(ref.seeds.get(champion) ?? 99, ref.wins.get(champion) ?? 0, nb) >= sh.rounds.length,
     };
   }
 
   const badges: Badge[] = [];
-  if (pts.field === 12) badges.push({ icon: "🧩", name: "Perfect Field", text: "All twelve playoff teams. Not one miss.", good: true });
-  if (byesExact === 4) badges.push({ icon: "👑", name: "Bye Week", text: "All four first-round byes, exactly right.", good: true });
-  if (pts.exact >= 9) badges.push({ icon: "🎯", name: "Seed Sniper", text: `${pts.exact} of 12 seeds exact.`, good: true });
+  if (pts.field === u.fmt.teams) badges.push({ icon: "🧩", name: "Perfect Field", text: `All ${u.fmt.teams} playoff teams. Not one miss.`, good: true });
+  if (byesExact === nb) badges.push({ icon: "👑", name: "Bye Week", text: `All ${nb} first-round byes, exactly right.`, good: true });
+  if (pts.exact >= Math.ceil(0.75 * u.fmt.teams)) badges.push({ icon: "🎯", name: "Seed Sniper", text: `${pts.exact} of ${u.fmt.teams} seeds exact.`, good: true });
   if (pts.top25 >= 23) badges.push({ icon: "📋", name: "Committee Clone", text: `${pts.top25} of the committee's 25 in your top 25.`, good: true });
   const lastIn = refField.filter((t) => !Object.values(u.champs).includes(t)).at(-1);
   if (lastIn && field.includes(lastIn)) badges.push({ icon: "🫧", name: "Bubble Whisperer", text: `You had the committee's last at-large, ${u.byId.get(lastIn)?.name}.`, good: true });
@@ -204,14 +221,16 @@ export function gradeProjection(u: Universe, p: Projection, benchmarks: { name: 
 }
 
 /** Points from always picking the better real seed (on the real bracket). */
-function chalkPoints(ref: Reference): number {
+function chalkPoints(ref: Reference, fmt: CfpFormat): number {
+  const sh = shapeFor(fmt);
   const bySeed = [...ref.seeds.entries()].sort((a, b) => a[1] - b[1]);
-  const quota = [8, 4, 2, 1]; // teams that "win" each round under chalk (byes count as wins in round 1)
   let pts = 0;
-  quota.forEach((q, r) => {
-    for (const [t, s] of bySeed.slice(0, q)) {
-      if (r === 0 && s <= 4) continue; // byes aren't picks
-      if (roundsWon(s, ref.wins!.get(t) ?? 0) >= r + 1) pts += ROUND_POINTS[r]!;
+  sh.points.forEach((p, r) => {
+    // teams that "win" round r+1 under chalk (byes count as wins in round 1)
+    const q = fmt.teams / 2 ** (r + 1) + (r === 0 ? fmt.byes / 2 : 0);
+    for (const [t, s] of bySeed.slice(0, Math.round(q))) {
+      if (r === 0 && s <= fmt.byes) continue; // byes aren't picks
+      if (roundsWon(s, ref.wins!.get(t) ?? 0, fmt.byes) >= r + 1) pts += p;
     }
   });
   return pts;

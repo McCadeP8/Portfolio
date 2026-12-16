@@ -37,7 +37,7 @@ export interface LiveTeam extends Sheet {
 
 export interface ConfFormat {
   tiers: number[]; campus: number; reseed: boolean; site: string; note?: string; est?: boolean; n: number;
-  rounds: { enter: number[]; games: [number, number][] }[];
+  rounds: { enter: number[]; games: [number, number][]; reseed?: boolean }[];
 }
 
 export interface LiveGame {

@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import type { Ctx } from "../CfbApp";
 import { liveUniverse } from "../data";
 import { PlayoffBracket } from "../PlayoffBracket";
-import { bracketOdds, realWinners } from "../playoff";
+import { FORMAT_12, FORMAT_24, bracketOdds, buildField, fullOrder, realWinners, shapeFor } from "../playoff";
+import { withFormat } from "../grade";
 import type { LiveTeam } from "../types";
 import { CfpPath, Logo, RankChip, SeedOdds, TeamTag, Toggle, pct, rec, sgn } from "../ui";
 import { TeamModal } from "./SheetsTab";
@@ -19,23 +20,29 @@ export function PlayoffTab({ ctx }: { ctx: Ctx }) {
   const [open, setOpen] = useState<string | null>(null);
   const uProj = ctx.universe("live")!;
   const uToday = useMemo(() => liveUniverse(L, "today"), [L]);
-  const u = mode === "projected" ? uProj : uToday;
+  const native = uToday.fmt.teams as 12 | 24;
+  const [teams, setTeams] = useState<12 | 24>(native);
+  const preview = teams !== native;
+  const u = withFormat(mode === "projected" ? uProj : uToday, teams === 24 ? FORMAT_24 : FORMAT_12);
+  const sh = shapeFor(u.fmt);
   const T = (id: string) => u.byId.get(id) as LiveTeam;
 
-  const field = mode === "committee" ? u.actual!.field : mode === "projected" ? L.projected.field : L.today.field;
   const order = mode === "committee"
     ? [...u.actual!.final.entries()].sort((a, b) => a[1] - b[1]).map(([t]) => t)
     : mode === "projected" ? L.projected.order : L.today.order;
   const champs = mode === "committee" || mode === "model" ? (L.selected ? L.champs : L.today.champs) : L.projected.champs;
   const champSet = new Set(Object.values(champs));
-  const results = useMemo(() => (mode === "committee" ? realWinners(field, u.sites) : {}), [mode, field, u.sites]);
-  const odds = useMemo(() => bracketOdds(field, u.byId, u.sd, u.hca, results), [field, u, results]);
+  const builtField = mode === "committee" ? u.actual!.field : mode === "projected" ? L.projected.field : L.today.field;
+  const field = useMemo(() => (preview ? buildField(fullOrder(order, u.teams), champSet, "2025", u.fmt) : builtField),
+    [preview, order, builtField, u]); // eslint-disable-line react-hooks/exhaustive-deps
+  const results = useMemo(() => (mode === "committee" && !preview ? realWinners(sh, field, u.sites) : {}), [mode, preview, sh, field, u.sites]);
+  const odds = useMemo(() => bracketOdds(sh, field, u.byId, u.sd, u.hca, results), [sh, field, u, results]);
   const modelRank = new Map(L.today.order.map((t, i) => [t, i + 1]));
 
   const autos = order.filter((t) => champSet.has(t)).slice(0, 5);
   const atLarge = field.filter((t) => !autos.includes(t));
   const out = order.filter((t) => !field.includes(t)).slice(0, 4);
-  const byes = field.slice(0, 4);
+  const byes = field.slice(0, u.fmt.byes);
 
   const Col = ({ title, ids, cls, stat }: { title: string; ids: string[]; cls: string; stat: (id: string) => string }) => (
     <div className={`bubble-col ${cls}`}>
@@ -75,12 +82,19 @@ export function PlayoffTab({ ctx }: { ctx: Ctx }) {
       <div className="controls">
         <h2>{mode === "committee" ? `The ${L.season} College Football Playoff` : mode === "projected" ? "Projected playoff field" : L.selected ? "The Summit Committee's bracket" : "If the season ended today"}</h2>
         <Toggle value={mode} onChange={setMode} options={modes} />
+        <Toggle value={String(teams) as "12" | "24"} onChange={(v) => setTeams(Number(v) as 12 | 24)}
+          options={[["12", native === 12 ? "12 teams" : "12 teams (old rules)"], ["24", native === 24 ? "24 teams" : "24 teams (preview)"]]} />
       </div>
+      {preview && <p className="hint">
+        Preview: this season's résumés under the {teams}-team format ({u.fmt.champs} highest-ranked conference champions + {u.fmt.teams - u.fmt.champs} at-large, seeds 1-{u.fmt.byes} get byes).
+        {teams === 24 ? " The field comes straight from the same ranking; campus first round (9 v 24, 10 v 23 ... 16 v 17), byes host nothing and meet the winners in round two. Bowl sites are not set yet." : ""}
+        {mode === "projected" && " Playoff and seed odds in the table are still for the real format."}
+      </p>}
       <p className="hint">
-        {mode === "committee" && <>The committee's final top 25 and the 12-team bracket it produced. Percentages are win odds for each game and title odds from {""}
-          8,000 simulations with Summit power ratings (first round at the higher seed's stadium).{modelHits != null && <> The Summit model, which never saw this ranking, had <b>{modelHits} of 12</b> teams right.</>}</>}
-        {mode === "model" && <>What the Summit Committee model would have done with the same résumés: rank everyone, take the five highest-ranked conference champions plus the seven best others, and seed straight down the ranking.</>}
-        {mode === "projected" && <>The rest of the season and the conference title games played {L.sims.toLocaleString()} times. Each simulated selection day, the committee model ranks the teams and the CFP rules pick the field.</>}
+        {mode === "committee" && <>The committee's final top 25 and the {u.fmt.teams}-team bracket {preview ? "today's ranking would make" : "it produced"}. Percentages are win odds for each game and title odds from {""}
+          8,000 simulations with Summit power ratings (first round at the higher seed's stadium).{modelHits != null && <> The Summit model, which never saw this ranking, had <b>{modelHits} of {native}</b> teams right.</>}</>}
+        {mode === "model" && <>What the Summit Committee model would have done with the same résumés: rank everyone, take the five highest-ranked conference champions plus the {u.fmt.teams - 5} best others, and seed straight down the ranking.</>}
+        {mode === "projected" && <>The rest of the season{uToday.fmt.titleGames === false ? "" : " and the conference title games"} played {L.sims.toLocaleString()} times. Each simulated selection day, the committee model ranks the teams and the CFP rules pick the field.</>}
         {" "}Click any team for its résumé.
       </p>
 
@@ -108,7 +122,7 @@ export function PlayoffTab({ ctx }: { ctx: Ctx }) {
                   const s = field.indexOf(id) + 1;
                   const other = mode === "committee" ? modelRank.get(id) : t.cfp;
                   return (
-                    <tr key={id} className={`team-row ${i === 12 ? "line-break" : ""}`} onClick={() => setOpen(id)}>
+                    <tr key={id} className={`team-row ${i === u.fmt.teams ? "line-break" : ""}`} onClick={() => setOpen(id)}>
                       <td className="num">{i + 1}</td>
                       <td className="num seed-cell">{s > 0 ? s : <span className="muted">–</span>}</td>
                       <td className="team-cell"><TeamTag t={t} sub={<>{t.conf}{champSet.has(id) && <span className="aq"> ★ champ</span>}</>} /></td>
@@ -172,7 +186,7 @@ export function PlayoffTab({ ctx }: { ctx: Ctx }) {
           </div>
           {mode === "projected" && Object.keys(L.projected.champOdds).length > 0 && (
             <div className="panel">
-              <h3>Title-game races</h3>
+              <h3>{uToday.fmt.titleGames === false ? "Conference title races" : "Title-game races"}</h3>
               <div className="races">
                 {Object.entries(L.projected.champOdds).map(([c, o]) => (
                   <div key={c} className="race"><span className="race-conf">{c}</span>

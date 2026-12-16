@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Report } from "../grade";
-import { MAX_PICK_POINTS, ROUND_NAMES } from "../playoff";
+import { shapeFor } from "../playoff";
 import type { Universe } from "../types";
 import { TeamTag, ordinal } from "../ui";
 
@@ -33,7 +33,7 @@ export function ReportCard({ u, r, assisted }: { u: Universe; r: Report; assiste
   const [copied, setCopied] = useState(false);
   const T = (id: string) => u.byId.get(id);
   const tiles: [string, string, string][] = [
-    ["Selection", r.selection.grade, `${r.pts.field}/12 playoff teams`],
+    ["Selection", r.selection.grade, `${r.pts.field}/${u.fmt.teams} playoff teams`],
     ["Seeding", r.seeding.grade, `${r.pts.exact} exact · ${r.pts.within1} one off`],
     ["Byes", r.byes.grade, `${r.byes.exact}/4 bye seeds exact`],
     ["Top 25", r.top25.grade, `${r.pts.top25}/25 teams · ${r.pts.close25} within two spots`],
@@ -41,7 +41,7 @@ export function ReportCard({ u, r, assisted }: { u: Universe; r: Report; assiste
   if (r.picks) tiles.push(["Picks", r.picks.grade, `${r.picks.points} pts (chalk ${r.picks.chalk})`]);
   const share = () => {
     const txt = `My ${u.label} Summit playoff committee grade: ${r.overall} (${ordinal(Math.round(r.crowd.pct))} percentile, Committee IQ ${r.iq}). ` +
-      `${r.pts.score}/110 points, ${r.pts.field}/12 playoff teams, ${r.pts.exact} exact seeds, ${r.pts.top25}/25 in my top 25.` + (r.picks ? ` Picks: ${r.picks.points} pts.` : "");
+      `${r.pts.score}/${r.pts.max} points, ${r.pts.field}/${u.fmt.teams} playoff teams, ${r.pts.exact} exact seeds, ${r.pts.top25}/25 in my top 25.` + (r.picks ? ` Picks: ${r.picks.points} pts.` : "");
     navigator.clipboard?.writeText(txt).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); });
   };
 
@@ -51,7 +51,7 @@ export function ReportCard({ u, r, assisted }: { u: Universe; r: Report; assiste
         <div className="big-grade" style={{ background: `hsla(${gradeHue(r.overall)}, 65%, 40%, 0.35)`, borderColor: `hsl(${gradeHue(r.overall)}, 65%, 50%)` }}>{r.overall}</div>
         <div className="hero-text">
           <div className="hero-kicker">Committee grade · graded against {r.ref.name}{assisted && " · model-assisted"}</div>
-          <div className="hero-line"><b>{r.pts.score}</b> / 110 Committee Points</div>
+          <div className="hero-line"><b>{r.pts.score}</b> / {r.pts.max} Committee Points</div>
           <div className="hero-sub">
             Field {r.pts.fieldPts}/60 · Top 25 {r.pts.rankPts}/50 · better than <b>{Math.round(r.crowd.pct)}%</b> of the simulated crowd
           </div>
@@ -77,7 +77,7 @@ export function ReportCard({ u, r, assisted }: { u: Universe; r: Report; assiste
       <div className="two-col mt">
         <div className="panel">
           <h3>The field</h3>
-          {r.selection.missed.length === 0 ? <p className="pos">Perfect. All twelve teams matched.</p> : (
+          {r.selection.missed.length === 0 ? <p className="pos">Perfect. All {u.fmt.teams} teams matched.</p> : (
             <div className="sel-diff">
               <div><h4>You left out</h4>{r.selection.missed.map((id) => <div key={id}><TeamTag t={T(id)} size={18} sub={`got the ${r.ref.seeds.get(id)} seed`} /></div>)}</div>
               <div><h4>You put in</h4>{r.selection.extra.map((id) => <div key={id}><TeamTag t={T(id)} size={18} sub={T(id)?.cfp ? `CFP #${T(id)?.cfp} · left out` : "unranked · left out"} /></div>)}</div>
@@ -109,18 +109,19 @@ export function ReportCard({ u, r, assisted }: { u: Universe; r: Report; assiste
         <div className="panel mt">
           <h3>Bracket picks vs the real playoff</h3>
           <div className="round-row">
-            {r.picks.byRound.map((x, i) => <div key={i} className="round-cell"><span className="muted small">{ROUND_NAMES[i]}</span><b>{x.correct}/{x.of}</b></div>)}
-            <div className="round-cell"><span className="muted small">Points</span><b>{r.picks.points}</b><span className="muted small">of {MAX_PICK_POINTS}</span></div>
+            {r.picks.byRound.map((x, i) => <div key={i} className="round-cell"><span className="muted small">{shapeFor(u.fmt).rounds[i]?.name}</span><b>{x.correct}/{x.of}</b></div>)}
+            <div className="round-cell"><span className="muted small">Points</span><b>{r.picks.points}</b><span className="muted small">of {r.picks.max}</span></div>
           </div>
           <p className="muted small">Scoring 10-20-40-80 by round. A pick counts when that team really got that far. "Chalk" always takes the better real seed.</p>
         </div>
       )}
       {u.actual && !u.actual.hasResults && u.actual.twelve && <p className="hint mt">The playoff hasn't been played yet{u.live ? "" : " in this data"}, so picks can't be scored. Come back after the title game.</p>}
-      {u.actual && !u.actual.twelve && <p className="hint mt">{u.season} was a 4-team playoff. The field and seeds you're graded on are the 12 teams today's rules would have taken from the committee's real final ranking.</p>}
+      {u.actual && !u.actual.twelve && <p className="hint mt">{u.season} was a 4-team playoff. The field and seeds you're graded on are the {u.fmt.teams} teams today's rules would have taken from the committee's real final ranking.</p>}
+      {u.actual && u.actual.twelve && u.actual.seeds.size !== u.fmt.teams && <p className="hint mt">You built a {u.fmt.teams}-team field; the real playoff had {u.actual.seeds.size}. You're graded on the {u.fmt.teams} teams the {u.fmt.teams}-team rules would have taken from the committee's real final ranking, and picks aren't scored.</p>}
 
       <div className="panel mt how">
         <h3>How the grade works</h3>
-        <p><b>Committee Points (110):</b> the field is worth 60 (3 per playoff team, +2 for the exact seed, +1 one seed off) and the top 25 is worth 50 (1 per team the committee also ranked, +1 if within two spots).</p>
+        <p><b>Committee Points ({r.pts.max}):</b> the field is worth {r.pts.max - 50} (3 per playoff team, +2 for the exact seed, +1 one seed off) and the top 25 is worth 50 (1 per team the committee also ranked, +1 if within two spots).</p>
         <p><b>Letter grade + percentile:</b> your score against 400 simulated committee members, each the Summit model plus its own amount of noise, from sharp to sloppy. A+ is the top 3%, C+ is the median.</p>
         <p><b>Committee IQ:</b> 100 is the crowd average and 15 points is one standard deviation.</p>
       </div>

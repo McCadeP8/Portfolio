@@ -30,3 +30,7 @@
 .your-rank .seed-row { grid-template-columns: 18px 46px minmax(0, 1fr) auto auto; }
 .seed-row.top12 { border-left: 3px solid var(--pos); }
 @media (max-width: 1000px) { .lab-rank { grid-template-columns: 1fr; } .your-rank { position: static; } }
+/* 24-team bracket: five rounds + champion; first round is 8 games, so give it room */
+.cfp-bracket.r5 { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(140px, 0.7fr); gap: 10px; }
+.cfp-bracket.r5 .cfp-games { gap: 6px; }
+.cfp-bracket.r5 .bslot { height: 24px; }

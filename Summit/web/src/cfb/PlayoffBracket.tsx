@@ -1,14 +1,7 @@
 import { useMemo } from "react";
-import { gameProb, siteMap, sides, type GameId, type Picks } from "./playoff";
+import { gameProb, shapeFor, siteMap, sides, type GameId, type Odds, type Picks } from "./playoff";
 import type { Universe } from "./types";
 import { Logo, pct } from "./ui";
-
-const COLS: { title: string; games: GameId[] }[] = [
-  { title: "First Round", games: ["R1-8", "R1-5", "R1-7", "R1-6"] },
-  { title: "Quarterfinals", games: ["QF-1", "QF-4", "QF-2", "QF-3"] },
-  { title: "Semifinals", games: ["SF-1", "SF-2"] },
-  { title: "Championship", games: ["F"] },
-];
 
 const dfmt = (s: string | null) => (s ? new Date(s).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
 
@@ -16,10 +9,11 @@ export function PlayoffBracket({ u, field, picks, onPick, results, showProbs, od
   u: Universe; field: string[]; picks?: Picks; onPick?: (g: GameId, team: string) => void;
   /** real winners, to mark picks right/wrong */
   results?: Picks; showProbs?: boolean;
-  odds?: Map<string, { qf: number; sf: number; final: number; title: number }>;
+  odds?: Map<string, Odds>;
   onTeam?: (id: string) => void;
 }) {
-  const sites = useMemo(() => siteMap(field, u.sites, u.byId), [field, u]);
+  const sh = shapeFor(u.fmt);
+  const sites = useMemo(() => siteMap(sh, field, u.sites, u.byId), [sh, field, u]);
   const winners: Picks = picks ?? results ?? {};
   const champ = winners.F;
 
@@ -43,16 +37,16 @@ export function PlayoffBracket({ u, field, picks, onPick, results, showProbs, od
   };
 
   return (
-    <div className="cfp-bracket">
-      {COLS.map((c) => (
-        <div key={c.title} className="cfp-col">
-          <div className="rcol-head">{c.title}</div>
+    <div className={`cfp-bracket r${sh.rounds.length}`}>
+      {sh.rounds.map((c) => (
+        <div key={c.name} className="cfp-col">
+          <div className="rcol-head">{c.name}</div>
           <div className="cfp-games">
             {c.games.map((g) => {
-              const s = sides(field, g, winners);
+              const s = sides(sh, field, g, winners);
               const site = sites.get(g);
-              const pa = showProbs ? gameProb(field, g, s, u.byId, u.sd, u.hca) : null;
-              const bye = g.startsWith("QF");
+              const pa = showProbs ? gameProb(sh, g, s, u.byId, u.sd, u.hca) : null;
+              const bye = sh.round[g] === 2;
               return (
                 <div key={g} className={`bgame cfp-game ${g === "F" ? "title-game" : ""}`}>
                   {site && <div className="bgame-tag" title={site.place}>{site.name} · {dfmt(site.date)}</div>}

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Ctx, SeasonKey } from "../CfbApp";
 import { PlayoffBracket } from "../PlayoffBracket";
-import { GAME_IDS, gameProb, prunePicks, realWinners, sides, type GameId, type Picks } from "../playoff";
-import { fieldOf, gradeProjection, type Projection } from "../grade";
+import { FORMAT_12, FORMAT_24, gameProb, prunePicks, realWinners, shapeFor, sides, type GameId, type Picks } from "../playoff";
+import { fieldOf, gradeProjection, withFormat, type Projection } from "../grade";
 import type { Sheet, Universe } from "../types";
 import { Logo, RankChip, TeamTag, rec, sgn, POWER5 } from "../ui";
 import { SeasonPicker, TeamModal } from "./SheetsTab";
@@ -10,7 +10,7 @@ import { METRICS } from "./CompareTab";
 import { ReportCard } from "./ReportCard";
 
 type Step = "rank" | "field" | "picks" | "grade";
-interface Saved extends Projection { assisted: boolean; step: Step; blind: boolean }
+interface Saved extends Projection { assisted: boolean; step: Step; blind: boolean; teams?: 12 | 24 }
 const KEY = (k: SeasonKey) => `summit-cfb-lab-${k}`;
 
 function fresh(u: Universe, start: "model" | "index" | "blank"): Saved {
@@ -21,18 +21,19 @@ function fresh(u: Universe, start: "model" | "index" | "blank"): Saved {
 
 export function LabTab({ ctx }: { ctx: Ctx }) {
   const [season, setSeason] = useState<SeasonKey>("live");
-  const u = ctx.universe(season);
+  const base = ctx.universe(season);
   const [state, setState] = useState<Saved | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
+  const u = base && state ? withFormat(base, state.teams === 24 ? FORMAT_24 : state.teams === 12 ? FORMAT_12 : base.fmt) : base;
   useEffect(() => {
-    if (!u) return;
+    if (!base) return;
     try {
       const raw = localStorage.getItem(KEY(season));
       if (raw) { setState(JSON.parse(raw)); return; }
     } catch { /* ignore */ }
-    setState(fresh(u, "index"));
-  }, [u, season]);
+    setState(fresh(base, "index"));
+  }, [base, season]);
 
   const save = (s: Saved) => { setState(s); localStorage.setItem(KEY(season), JSON.stringify(s)); };
   if (!u || !state) return <div><div className="controls"><h2>Committee Lab</h2><SeasonPicker value={season} onChange={setSeason} ctx={ctx} /></div><p className="meta">Loading season…</p></div>;
@@ -50,11 +51,17 @@ export function LabTab({ ctx }: { ctx: Ctx }) {
         <button className="btn small" onClick={() => save(fresh(u, "blank"))}>Blank</button>
         <button className="btn small" onClick={() => save(fresh(u, "index"))}>Summit Index</button>
         <button className="btn small" onClick={() => save(fresh(u, "model"))}>{u.live && !u.actual ? "Summit projection" : "Summit model (assisted)"}</button>
+        <span className="muted">Format:</span>
+        <span className="toggle">
+          {([12, 24] as const).map((n) => (
+            <button key={n} className={u.fmt.teams === n ? "on" : ""} onClick={() => save({ ...state, teams: n, picks: {} })}>{n} teams</button>
+          ))}
+        </span>
       </div>
       <p className="hint">
         {u.live
-          ? <>You're on the committee for {u.season}. Rank the top 25 from every résumé, and the CFP rules turn your ranking into the 12-team bracket. You're graded against {reference}{u.actual?.hasResults ? ", and your picks against the real playoff" : u.actual ? "; picks get scored once the games are played" : ""}.</>
-          : <>Time machine: it's selection day {u.season}. You see every résumé exactly as the committee did. Rank the top 25; the conference champions are locked in. Then get graded against the committee's real final ranking{u.actual?.twelve ? " and bracket" : " (and the 12-team field today's rules would have made from it)"}.</>}
+          ? <>You're on the committee for {u.season}. Rank the top 25 from every résumé, and the CFP rules turn your ranking into the {u.fmt.teams}-team bracket. You're graded against {reference}{u.actual?.hasResults ? ", and your picks against the real playoff" : u.actual ? "; picks get scored once the games are played" : ""}.</>
+          : <>Time machine: it's selection day {u.season}. You see every résumé exactly as the committee did. Rank the top 25; the conference champions are locked in. Then get graded against the committee's real final ranking{u.actual?.twelve && u.fmt.teams === 12 ? " and bracket" : ` (and the ${u.fmt.teams}-team field ${u.fmt.teams === 24 ? "the 24-team rules" : "today's rules"} would have made from it)`}.</>}
       </p>
       <nav className="steps">
         {steps.map(([s, l]) => <button key={s} className={state.step === s ? "on" : ""} disabled={s !== "rank" && !complete} onClick={() => save({ ...state, step: s })}>{l}</button>)}
@@ -161,7 +168,7 @@ function RankStep({ u, state, save, onOpen }: StepProps) {
           {ranked.map((id, i) => {
             const t = u.byId.get(id)!;
             return (
-              <div key={id} className={`seed-row ${drag === i ? "dragging" : ""} ${i < 12 ? "top12" : ""}`} draggable
+              <div key={id} className={`seed-row ${drag === i ? "dragging" : ""} ${i < u.fmt.teams ? "top12" : ""}`} draggable
                 onDragStart={() => setDrag(i)} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag !== null) move(drag, i); setDrag(null); }}>
                 <span className="grip">⋮⋮</span>
                 <input className="pos-input" type="number" min={1} max={ranked.length} defaultValue={i + 1} key={`${id}-${i}`}
@@ -186,7 +193,7 @@ function RankStep({ u, state, save, onOpen }: StepProps) {
           {confs.map((c) => {
             const id = state.champs[c];
             const t = id ? u.byId.get(id) : undefined;
-            if (u.champsFixed) return <div key={c} className="champ-row"><span className="race-conf">{c}</span>{t ? <TeamTag t={t} size={18} /> : <span className="muted">no title game</span>}</div>;
+            if (u.champsFixed) return <div key={c} className="champ-row"><span className="race-conf">{c}</span>{t ? <TeamTag t={t} size={18} /> : <span className="muted">no champion</span>}</div>;
             const opts = u.teams.filter((x) => x.conf === c).sort((a, b) => b.cw - b.cl - (a.cw - a.cl) || a.idx - b.idx);
             return (
               <div key={c} className="champ-row">
@@ -212,13 +219,14 @@ function FieldStep({ u, state, save, onOpen }: StepProps) {
   const autos = [...state.ranked, ...u.teams.filter((t) => !state.ranked.includes(t.id)).sort((a, b) => a.idx - b.idx).map((t) => t.id)]
     .filter((t) => champs.has(t)).slice(0, 5);
   const rank = (id: string) => { const i = state.ranked.indexOf(id); return i < 0 ? "NR" : `#${i + 1}`; };
-  const bumped = state.ranked.slice(0, 12).filter((t) => !field.includes(t));
-  const next = state.ranked.slice(12).filter((t) => !field.includes(t)).slice(0, 3);
+  const nT = u.fmt.teams, nB = u.fmt.byes;
+  const bumped = state.ranked.slice(0, nT).filter((t) => !field.includes(t));
+  const next = state.ranked.slice(nT).filter((t) => !field.includes(t)).slice(0, 3);
   return (
     <div>
       <p className="hint">
-        The CFP rules applied to your ranking: the five highest-ranked conference champions get in, then the seven highest-ranked other teams.
-        {u.rules === "2024" ? " In 2024 the four highest-ranked champions also took seeds 1-4 and the byes." : " Seeds follow your ranking straight down; the top four get first-round byes."} Want a different field? Go back and re-rank.
+        The CFP rules applied to your ranking: the five highest-ranked conference champions get in, then the {nT - 5} highest-ranked other teams.
+        {u.rules === "2024" ? " In 2024 the four highest-ranked champions also took seeds 1-4 and the byes." : ` Seeds follow your ranking straight down; the top ${nB} get first-round byes.`} Want a different field? Go back and re-rank.
       </p>
       <div className="two-col">
         <div className="panel">
@@ -227,8 +235,8 @@ function FieldStep({ u, state, save, onOpen }: StepProps) {
             <thead><tr><th>Seed</th><th className="left">Team</th><th>Your rank</th><th>How</th><th>W-L</th></tr></thead>
             <tbody>
               {field.map((id, i) => (
-                <tr key={id} className={`team-row ${i === 4 ? "line-break" : ""}`} onClick={() => onOpen(id)}>
-                  <td className="num seed-cell">{i + 1}{i < 4 && <sup title="First-round bye">BYE</sup>}</td>
+                <tr key={id} className={`team-row ${i === nB ? "line-break" : ""}`} onClick={() => onOpen(id)}>
+                  <td className="num seed-cell">{i + 1}{i < nB && <sup title="First-round bye">BYE</sup>}</td>
                   <td className="team-cell"><TeamTag t={u.byId.get(id)} sub={u.byId.get(id)?.conf} /></td>
                   <td className="num">{rank(id)}</td>
                   <td className="left">{autos.includes(id) ? <span className="aq">★ champion</span> : "at-large"}</td>
@@ -260,24 +268,25 @@ function FieldStep({ u, state, save, onOpen }: StepProps) {
 
 function PicksStep({ u, state, save }: Omit<StepProps, "onOpen">) {
   const field = fieldOf(u, state.ranked, state.champs);
-  const picks = prunePicks(field, state.picks);
-  const setPicks = (p: Picks) => save({ ...state, picks: prunePicks(field, p) });
+  const sh = shapeFor(u.fmt);
+  const picks = prunePicks(sh, field, state.picks);
+  const setPicks = (p: Picks) => save({ ...state, picks: prunePicks(sh, field, p) });
   const auto = (random: boolean) => {
     const p: Picks = {};
-    for (const g of GAME_IDS) {
-      const s = sides(field, g, p);
+    for (const g of sh.ids) {
+      const s = sides(sh, field, g, p);
       if (!s.a || !s.b) continue;
-      const pa = gameProb(field, g, s, u.byId, u.sd, u.hca) ?? 0.5;
+      const pa = gameProb(sh, g, s, u.byId, u.sd, u.hca) ?? 0.5;
       p[g] = (random ? Math.random() < pa : pa >= 0.5) ? s.a : s.b;
     }
     setPicks(p);
   };
-  const isReal = u.actual && field.every((t, i) => u.actual!.seeds.get(t) === i + 1);
-  const results = isReal ? realWinners(field, u.sites) : undefined;
+  const isReal = u.actual && u.actual.seeds.size === field.length && field.every((t, i) => u.actual!.seeds.get(t) === i + 1);
+  const results = isReal ? realWinners(sh, field, u.sites) : undefined;
   return (
     <div>
       <div className="controls">
-        <span className="muted">{Object.keys(picks).length}/11 games picked</span>
+        <span className="muted">{Object.keys(picks).length}/{sh.ids.length} games picked</span>
         <button className="btn small" onClick={() => auto(false)}>Pick every favorite</button>
         <button className="btn small" onClick={() => auto(true)}>Simulate (by the odds)</button>
         <button className="btn ghost small" onClick={() => setPicks({})}>Clear</button>
