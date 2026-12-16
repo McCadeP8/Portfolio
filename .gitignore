@@ -50,3 +50,8 @@ Traffic_App/data/traffic_data.sqlite
 
 # Private interview kits: never published
 _private/
+
+# NFL Play Sim: raw nflverse downloads
+NFL_Play_Sim/data/raw/
+NFL_Play_Sim/data/pbp_trim.parquet
+NFL_Play_Sim/web/logos/

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL Play Sim</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">McCade's Fantasy Football · Play Sim</div>
+  <div class="controls">
+    <select id="mode" aria-label="Slate"></select>
+    <span id="customCtl" class="ctl">
+      <span class="lbl">Games</span>
+      <div class="seg" id="count" role="group" aria-label="Number of games"></div>
+      <span id="pick">
+        <select id="away" aria-label="Away team"></select>
+        <span class="at">@</span>
+        <select id="home" aria-label="Home team"></select>
+      </span>
+      <button id="reshuffle" hidden>New slate</button>
+    </span>
+    <button id="start" class="primary">Kick off</button>
+    <button id="pause" disabled>Pause</button>
+    <div class="seg speed" role="group" aria-label="Speed">
+      <button data-ms="5000" class="on">5s</button>
+      <button data-ms="2000">2s</button>
+      <button data-ms="700">0.7s</button>
+      <button data-ms="150">Fast</button>
+    </div>
+    <button id="skip" disabled>Skip to end</button>
+    <button id="simWeek" hidden>Sim rest of week</button>
+  </div>
+</header>
+
+<main>
+  <nav id="windows" class="windows" hidden aria-label="Game windows this week"></nav>
+  <div id="status" class="status" aria-live="polite"></div>
+  <div id="games" class="games"></div>
+  <div class="legend">
+    <span><i class="sw run"></i>Run</span><span><i class="sw pass"></i>Pass</span><span><i class="sw inc"></i>Incomplete</span>
+    <span><i class="sw neg"></i>Sack / turnover</span><span><i class="sw kick"></i>Kick</span><span><i class="sw td"></i>Score</span>
+  </div>
+  <section id="results" class="panel results" hidden></section>
+  <section class="panel">
+    <h2><span id="fTitle">Fantasy scoreboard</span> <small>PPR</small></h2>
+    <div id="fantasy" class="fantasy"></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

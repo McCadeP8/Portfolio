@@ -1,0 +1,3894 @@
+{
+ "season": 2026,
+ "tz": "America/New_York",
+ "games": [
+  {
+   "id": "2026_01_NE_SEA",
+   "week": 1,
+   "date": "2026-09-09",
+   "weekday": "Wednesday",
+   "time_et": "20:20",
+   "away": "NE",
+   "home": "SEA",
+   "neutral": false,
+   "stadium": "Lumen Field",
+   "actual": {
+    "away": 10,
+    "home": 13
+   }
+  },
+  {
+   "id": "2026_01_SF_LA",
+   "week": 1,
+   "date": "2026-09-10",
+   "weekday": "Thursday",
+   "time_et": "20:35",
+   "away": "SF",
+   "home": "LA",
+   "neutral": true,
+   "stadium": "Melbourne Cricket Ground",
+   "actual": {
+    "away": 27,
+    "home": 7
+   }
+  },
+  {
+   "id": "2026_01_ATL_PIT",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "ATL",
+   "home": "PIT",
+   "neutral": false,
+   "stadium": "Acrisure Stadium",
+   "actual": {
+    "away": 13,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_01_BAL_IND",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "BAL",
+   "home": "IND",
+   "neutral": false,
+   "stadium": "Lucas Oil Stadium",
+   "actual": {
+    "away": 41,
+    "home": 23
+   }
+  },
+  {
+   "id": "2026_01_BUF_HOU",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "BUF",
+   "home": "HOU",
+   "neutral": false,
+   "stadium": "Reliant Stadium",
+   "actual": {
+    "away": 36,
+    "home": 31
+   }
+  },
+  {
+   "id": "2026_01_CHI_CAR",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CHI",
+   "home": "CAR",
+   "neutral": false,
+   "stadium": "Bank of America Stadium",
+   "actual": {
+    "away": 59,
+    "home": 37
+   }
+  },
+  {
+   "id": "2026_01_CLE_JAX",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CLE",
+   "home": "JAX",
+   "neutral": false,
+   "stadium": "EverBank Stadium",
+   "actual": {
+    "away": 10,
+    "home": 34
+   }
+  },
+  {
+   "id": "2026_01_NO_DET",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NO",
+   "home": "DET",
+   "neutral": false,
+   "stadium": "Ford Field",
+   "actual": {
+    "away": 30,
+    "home": 31
+   }
+  },
+  {
+   "id": "2026_01_NYJ_TEN",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NYJ",
+   "home": "TEN",
+   "neutral": false,
+   "stadium": "Nissan Stadium",
+   "actual": {
+    "away": 23,
+    "home": 10
+   }
+  },
+  {
+   "id": "2026_01_TB_CIN",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TB",
+   "home": "CIN",
+   "neutral": false,
+   "stadium": "Paycor Stadium",
+   "actual": {
+    "away": 27,
+    "home": 33
+   }
+  },
+  {
+   "id": "2026_01_ARI_LAC",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "ARI",
+   "home": "LAC",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": {
+    "away": 26,
+    "home": 14
+   }
+  },
+  {
+   "id": "2026_01_GB_MIN",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "GB",
+   "home": "MIN",
+   "neutral": false,
+   "stadium": "U.S. Bank Stadium",
+   "actual": {
+    "away": 22,
+    "home": 39
+   }
+  },
+  {
+   "id": "2026_01_MIA_LV",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "MIA",
+   "home": "LV",
+   "neutral": false,
+   "stadium": "Allegiant Stadium",
+   "actual": {
+    "away": 13,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_01_WAS_PHI",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "WAS",
+   "home": "PHI",
+   "neutral": false,
+   "stadium": "Lincoln Financial Field",
+   "actual": {
+    "away": 22,
+    "home": 24
+   }
+  },
+  {
+   "id": "2026_01_DAL_NYG",
+   "week": 1,
+   "date": "2026-09-13",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "DAL",
+   "home": "NYG",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 20,
+    "home": 28
+   }
+  },
+  {
+   "id": "2026_01_DEN_KC",
+   "week": 1,
+   "date": "2026-09-14",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "DEN",
+   "home": "KC",
+   "neutral": false,
+   "stadium": "GEHA Field at Arrowhead Stadium",
+   "actual": {
+    "away": 10,
+    "home": 31
+   }
+  },
+  {
+   "id": "2026_02_DET_BUF",
+   "week": 2,
+   "date": "2026-09-17",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "DET",
+   "home": "BUF",
+   "neutral": false,
+   "stadium": "Highmark Stadium",
+   "actual": {
+    "away": 31,
+    "home": 41
+   }
+  },
+  {
+   "id": "2026_02_CAR_ATL",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CAR",
+   "home": "ATL",
+   "neutral": false,
+   "stadium": "Mercedes-Benz Stadium",
+   "actual": {
+    "away": 34,
+    "home": 3
+   }
+  },
+  {
+   "id": "2026_02_CIN_HOU",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CIN",
+   "home": "HOU",
+   "neutral": false,
+   "stadium": "Reliant Stadium",
+   "actual": {
+    "away": 20,
+    "home": 6
+   }
+  },
+  {
+   "id": "2026_02_CLE_TB",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CLE",
+   "home": "TB",
+   "neutral": false,
+   "stadium": "Raymond James Stadium",
+   "actual": {
+    "away": 23,
+    "home": 19
+   }
+  },
+  {
+   "id": "2026_02_GB_NYJ",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "GB",
+   "home": "NYJ",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 20,
+    "home": 17
+   }
+  },
+  {
+   "id": "2026_02_MIN_CHI",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "MIN",
+   "home": "CHI",
+   "neutral": false,
+   "stadium": "Soldier Field",
+   "actual": {
+    "away": 9,
+    "home": 3
+   }
+  },
+  {
+   "id": "2026_02_NO_BAL",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NO",
+   "home": "BAL",
+   "neutral": false,
+   "stadium": "M&T Bank Stadium",
+   "actual": {
+    "away": 24,
+    "home": 17
+   }
+  },
+  {
+   "id": "2026_02_PHI_TEN",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "PHI",
+   "home": "TEN",
+   "neutral": false,
+   "stadium": "Nissan Stadium",
+   "actual": {
+    "away": 24,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_02_PIT_NE",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "PIT",
+   "home": "NE",
+   "neutral": false,
+   "stadium": "Gillette Stadium",
+   "actual": {
+    "away": 3,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_02_JAX_DEN",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "JAX",
+   "home": "DEN",
+   "neutral": false,
+   "stadium": "Empower Field at Mile High",
+   "actual": {
+    "away": 13,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_02_LV_LAC",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "LV",
+   "home": "LAC",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": {
+    "away": 26,
+    "home": 14
+   }
+  },
+  {
+   "id": "2026_02_MIA_SF",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "MIA",
+   "home": "SF",
+   "neutral": false,
+   "stadium": "Levi's Stadium",
+   "actual": {
+    "away": 13,
+    "home": 35
+   }
+  },
+  {
+   "id": "2026_02_SEA_ARI",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "SEA",
+   "home": "ARI",
+   "neutral": false,
+   "stadium": "State Farm Stadium",
+   "actual": {
+    "away": 31,
+    "home": 7
+   }
+  },
+  {
+   "id": "2026_02_WAS_DAL",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "WAS",
+   "home": "DAL",
+   "neutral": false,
+   "stadium": "AT&T Stadium",
+   "actual": {
+    "away": 20,
+    "home": 37
+   }
+  },
+  {
+   "id": "2026_02_IND_KC",
+   "week": 2,
+   "date": "2026-09-20",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "IND",
+   "home": "KC",
+   "neutral": false,
+   "stadium": "GEHA Field at Arrowhead Stadium",
+   "actual": {
+    "away": 30,
+    "home": 33
+   }
+  },
+  {
+   "id": "2026_02_NYG_LA",
+   "week": 2,
+   "date": "2026-09-21",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "NYG",
+   "home": "LA",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": {
+    "away": 6,
+    "home": 28
+   }
+  },
+  {
+   "id": "2026_03_ATL_GB",
+   "week": 3,
+   "date": "2026-09-24",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "ATL",
+   "home": "GB",
+   "neutral": false,
+   "stadium": "Lambeau Field",
+   "actual": {
+    "away": 35,
+    "home": 14
+   }
+  },
+  {
+   "id": "2026_03_CAR_CLE",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CAR",
+   "home": "CLE",
+   "neutral": false,
+   "stadium": "Huntington Bank Field",
+   "actual": {
+    "away": 18,
+    "home": 21
+   }
+  },
+  {
+   "id": "2026_03_CIN_PIT",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CIN",
+   "home": "PIT",
+   "neutral": false,
+   "stadium": "Acrisure Stadium",
+   "actual": {
+    "away": 27,
+    "home": 30
+   }
+  },
+  {
+   "id": "2026_03_HOU_IND",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "HOU",
+   "home": "IND",
+   "neutral": false,
+   "stadium": "Lucas Oil Stadium",
+   "actual": {
+    "away": 17,
+    "home": 19
+   }
+  },
+  {
+   "id": "2026_03_KC_MIA",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "KC",
+   "home": "MIA",
+   "neutral": false,
+   "stadium": "Hard Rock Stadium",
+   "actual": {
+    "away": 24,
+    "home": 10
+   }
+  },
+  {
+   "id": "2026_03_LAC_BUF",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "LAC",
+   "home": "BUF",
+   "neutral": false,
+   "stadium": "Highmark Stadium",
+   "actual": {
+    "away": 16,
+    "home": 24
+   }
+  },
+  {
+   "id": "2026_03_NE_JAX",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NE",
+   "home": "JAX",
+   "neutral": false,
+   "stadium": "EverBank Stadium",
+   "actual": {
+    "away": 6,
+    "home": 35
+   }
+  },
+  {
+   "id": "2026_03_NYJ_DET",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NYJ",
+   "home": "DET",
+   "neutral": false,
+   "stadium": "Ford Field",
+   "actual": {
+    "away": 24,
+    "home": 31
+   }
+  },
+  {
+   "id": "2026_03_SEA_WAS",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "SEA",
+   "home": "WAS",
+   "neutral": false,
+   "stadium": "Northwest Stadium",
+   "actual": {
+    "away": 31,
+    "home": 33
+   }
+  },
+  {
+   "id": "2026_03_TEN_NYG",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TEN",
+   "home": "NYG",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 7,
+    "home": 12
+   }
+  },
+  {
+   "id": "2026_03_ARI_SF",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "ARI",
+   "home": "SF",
+   "neutral": false,
+   "stadium": "Levi's Stadium",
+   "actual": {
+    "away": 30,
+    "home": 36
+   }
+  },
+  {
+   "id": "2026_03_MIN_TB",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "MIN",
+   "home": "TB",
+   "neutral": false,
+   "stadium": "Raymond James Stadium",
+   "actual": {
+    "away": 23,
+    "home": 16
+   }
+  },
+  {
+   "id": "2026_03_BAL_DAL",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "BAL",
+   "home": "DAL",
+   "neutral": true,
+   "stadium": "Maracana Stadium",
+   "actual": {
+    "away": 34,
+    "home": 31
+   }
+  },
+  {
+   "id": "2026_03_LV_NO",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "LV",
+   "home": "NO",
+   "neutral": false,
+   "stadium": "Caesars Superdome",
+   "actual": {
+    "away": 35,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_03_LA_DEN",
+   "week": 3,
+   "date": "2026-09-27",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "LA",
+   "home": "DEN",
+   "neutral": false,
+   "stadium": "Empower Field at Mile High",
+   "actual": {
+    "away": 26,
+    "home": 30
+   }
+  },
+  {
+   "id": "2026_03_PHI_CHI",
+   "week": 3,
+   "date": "2026-09-28",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "PHI",
+   "home": "CHI",
+   "neutral": false,
+   "stadium": "Soldier Field",
+   "actual": {
+    "away": 7,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_04_PIT_CLE",
+   "week": 4,
+   "date": "2026-10-01",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "PIT",
+   "home": "CLE",
+   "neutral": false,
+   "stadium": "Huntington Bank Field",
+   "actual": {
+    "away": 24,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_04_IND_WAS",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "09:30",
+   "away": "IND",
+   "home": "WAS",
+   "neutral": true,
+   "stadium": "Tottenham Hotspur Stadium",
+   "actual": {
+    "away": 30,
+    "home": 13
+   }
+  },
+  {
+   "id": "2026_04_ARI_NYG",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "ARI",
+   "home": "NYG",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 24,
+    "home": 36
+   }
+  },
+  {
+   "id": "2026_04_DAL_HOU",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "DAL",
+   "home": "HOU",
+   "neutral": false,
+   "stadium": "Reliant Stadium",
+   "actual": {
+    "away": 34,
+    "home": 30
+   }
+  },
+  {
+   "id": "2026_04_GB_TB",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "GB",
+   "home": "TB",
+   "neutral": false,
+   "stadium": "Raymond James Stadium",
+   "actual": {
+    "away": 17,
+    "home": 14
+   }
+  },
+  {
+   "id": "2026_04_JAX_CIN",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "JAX",
+   "home": "CIN",
+   "neutral": false,
+   "stadium": "Paycor Stadium",
+   "actual": {
+    "away": 22,
+    "home": 17
+   }
+  },
+  {
+   "id": "2026_04_LA_PHI",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "LA",
+   "home": "PHI",
+   "neutral": false,
+   "stadium": "Lincoln Financial Field",
+   "actual": {
+    "away": 24,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_04_NE_BUF",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NE",
+   "home": "BUF",
+   "neutral": false,
+   "stadium": "Highmark Stadium",
+   "actual": {
+    "away": 29,
+    "home": 26
+   }
+  },
+  {
+   "id": "2026_04_NYJ_CHI",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NYJ",
+   "home": "CHI",
+   "neutral": false,
+   "stadium": "Soldier Field",
+   "actual": {
+    "away": 12,
+    "home": 23
+   }
+  },
+  {
+   "id": "2026_04_TEN_BAL",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TEN",
+   "home": "BAL",
+   "neutral": false,
+   "stadium": "M&T Bank Stadium",
+   "actual": {
+    "away": 18,
+    "home": 24
+   }
+  },
+  {
+   "id": "2026_04_MIA_MIN",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "MIA",
+   "home": "MIN",
+   "neutral": false,
+   "stadium": "U.S. Bank Stadium",
+   "actual": {
+    "away": 10,
+    "home": 15
+   }
+  },
+  {
+   "id": "2026_04_DEN_SF",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "DEN",
+   "home": "SF",
+   "neutral": false,
+   "stadium": "Levi's Stadium",
+   "actual": {
+    "away": 14,
+    "home": 24
+   }
+  },
+  {
+   "id": "2026_04_KC_LV",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "KC",
+   "home": "LV",
+   "neutral": false,
+   "stadium": "Allegiant Stadium",
+   "actual": {
+    "away": 30,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_04_LAC_SEA",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "LAC",
+   "home": "SEA",
+   "neutral": false,
+   "stadium": "Lumen Field",
+   "actual": {
+    "away": 23,
+    "home": 30
+   }
+  },
+  {
+   "id": "2026_04_DET_CAR",
+   "week": 4,
+   "date": "2026-10-04",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "DET",
+   "home": "CAR",
+   "neutral": false,
+   "stadium": "Bank of America Stadium",
+   "actual": {
+    "away": 26,
+    "home": 32
+   }
+  },
+  {
+   "id": "2026_04_ATL_NO",
+   "week": 4,
+   "date": "2026-10-05",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "ATL",
+   "home": "NO",
+   "neutral": false,
+   "stadium": "Caesars Superdome",
+   "actual": {
+    "away": 45,
+    "home": 24
+   }
+  },
+  {
+   "id": "2026_05_TB_DAL",
+   "week": 5,
+   "date": "2026-10-08",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "TB",
+   "home": "DAL",
+   "neutral": false,
+   "stadium": "AT&T Stadium",
+   "actual": {
+    "away": 24,
+    "home": 16
+   }
+  },
+  {
+   "id": "2026_05_PHI_JAX",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "09:30",
+   "away": "PHI",
+   "home": "JAX",
+   "neutral": true,
+   "stadium": "Tottenham Hotspur Stadium",
+   "actual": {
+    "away": 17,
+    "home": 19
+   }
+  },
+  {
+   "id": "2026_05_CHI_GB",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CHI",
+   "home": "GB",
+   "neutral": false,
+   "stadium": "Lambeau Field",
+   "actual": {
+    "away": 7,
+    "home": 31
+   }
+  },
+  {
+   "id": "2026_05_CIN_MIA",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CIN",
+   "home": "MIA",
+   "neutral": false,
+   "stadium": "Hard Rock Stadium",
+   "actual": {
+    "away": 31,
+    "home": 24
+   }
+  },
+  {
+   "id": "2026_05_CLE_NYJ",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CLE",
+   "home": "NYJ",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 12,
+    "home": 17
+   }
+  },
+  {
+   "id": "2026_05_HOU_TEN",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "HOU",
+   "home": "TEN",
+   "neutral": false,
+   "stadium": "Nissan Stadium",
+   "actual": {
+    "away": 26,
+    "home": 3
+   }
+  },
+  {
+   "id": "2026_05_IND_PIT",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "IND",
+   "home": "PIT",
+   "neutral": false,
+   "stadium": "Acrisure Stadium",
+   "actual": {
+    "away": 22,
+    "home": 34
+   }
+  },
+  {
+   "id": "2026_05_LV_NE",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "LV",
+   "home": "NE",
+   "neutral": false,
+   "stadium": "Gillette Stadium",
+   "actual": {
+    "away": 17,
+    "home": 45
+   }
+  },
+  {
+   "id": "2026_05_MIN_NO",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "MIN",
+   "home": "NO",
+   "neutral": false,
+   "stadium": "Caesars Superdome",
+   "actual": {
+    "away": 23,
+    "home": 13
+   }
+  },
+  {
+   "id": "2026_05_NYG_WAS",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NYG",
+   "home": "WAS",
+   "neutral": false,
+   "stadium": "Northwest Stadium",
+   "actual": {
+    "away": 27,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_05_DEN_LAC",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "DEN",
+   "home": "LAC",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": {
+    "away": 23,
+    "home": 17
+   }
+  },
+  {
+   "id": "2026_05_DET_ARI",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "DET",
+   "home": "ARI",
+   "neutral": false,
+   "stadium": "State Farm Stadium",
+   "actual": {
+    "away": 45,
+    "home": 21
+   }
+  },
+  {
+   "id": "2026_05_SF_SEA",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "SF",
+   "home": "SEA",
+   "neutral": false,
+   "stadium": "Lumen Field",
+   "actual": {
+    "away": 32,
+    "home": 29
+   }
+  },
+  {
+   "id": "2026_05_BAL_ATL",
+   "week": 5,
+   "date": "2026-10-11",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "BAL",
+   "home": "ATL",
+   "neutral": false,
+   "stadium": "Mercedes-Benz Stadium",
+   "actual": {
+    "away": 30,
+    "home": 23
+   }
+  },
+  {
+   "id": "2026_05_BUF_LA",
+   "week": 5,
+   "date": "2026-10-12",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "BUF",
+   "home": "LA",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": {
+    "away": 37,
+    "home": 34
+   }
+  },
+  {
+   "id": "2026_06_SEA_DEN",
+   "week": 6,
+   "date": "2026-10-15",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "SEA",
+   "home": "DEN",
+   "neutral": false,
+   "stadium": "Empower Field at Mile High",
+   "actual": {
+    "away": 14,
+    "home": 17
+   }
+  },
+  {
+   "id": "2026_06_HOU_JAX",
+   "week": 6,
+   "date": "2026-10-18",
+   "weekday": "Sunday",
+   "time_et": "09:30",
+   "away": "HOU",
+   "home": "JAX",
+   "neutral": true,
+   "stadium": "Wembley Stadium",
+   "actual": {
+    "away": 34,
+    "home": 31
+   }
+  },
+  {
+   "id": "2026_06_BAL_CLE",
+   "week": 6,
+   "date": "2026-10-18",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "BAL",
+   "home": "CLE",
+   "neutral": false,
+   "stadium": "Huntington Bank Field",
+   "actual": {
+    "away": 10,
+    "home": 13
+   }
+  },
+  {
+   "id": "2026_06_CAR_PHI",
+   "week": 6,
+   "date": "2026-10-18",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CAR",
+   "home": "PHI",
+   "neutral": false,
+   "stadium": "Lincoln Financial Field",
+   "actual": {
+    "away": 25,
+    "home": 14
+   }
+  },
+  {
+   "id": "2026_06_CHI_ATL",
+   "week": 6,
+   "date": "2026-10-18",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CHI",
+   "home": "ATL",
+   "neutral": false,
+   "stadium": "Mercedes-Benz Stadium",
+   "actual": {
+    "away": 31,
+    "home": 23
+   }
+  },
+  {
+   "id": "2026_06_NO_NYG",
+   "week": 6,
+   "date": "2026-10-18",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NO",
+   "home": "NYG",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 34,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_06_NYJ_NE",
+   "week": 6,
+   "date": "2026-10-18",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NYJ",
+   "home": "NE",
+   "neutral": false,
+   "stadium": "Gillette Stadium",
+   "actual": {
+    "away": 19,
+    "home": 26
+   }
+  },
+  {
+   "id": "2026_06_PIT_TB",
+   "week": 6,
+   "date": "2026-10-18",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "PIT",
+   "home": "TB",
+   "neutral": false,
+   "stadium": "Raymond James Stadium",
+   "actual": {
+    "away": 26,
+    "home": 19
+   }
+  },
+  {
+   "id": "2026_06_TEN_IND",
+   "week": 6,
+   "date": "2026-10-18",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TEN",
+   "home": "IND",
+   "neutral": false,
+   "stadium": "Lucas Oil Stadium",
+   "actual": {
+    "away": 26,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_06_ARI_LA",
+   "week": 6,
+   "date": "2026-10-18",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "ARI",
+   "home": "LA",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": {
+    "away": 18,
+    "home": 16
+   }
+  },
+  {
+   "id": "2026_06_BUF_LV",
+   "week": 6,
+   "date": "2026-10-18",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "BUF",
+   "home": "LV",
+   "neutral": false,
+   "stadium": "Allegiant Stadium",
+   "actual": {
+    "away": 33,
+    "home": 30
+   }
+  },
+  {
+   "id": "2026_06_LAC_KC",
+   "week": 6,
+   "date": "2026-10-18",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "LAC",
+   "home": "KC",
+   "neutral": false,
+   "stadium": "GEHA Field at Arrowhead Stadium",
+   "actual": {
+    "away": 6,
+    "home": 22
+   }
+  },
+  {
+   "id": "2026_06_DAL_GB",
+   "week": 6,
+   "date": "2026-10-18",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "DAL",
+   "home": "GB",
+   "neutral": false,
+   "stadium": "Lambeau Field",
+   "actual": {
+    "away": 13,
+    "home": 23
+   }
+  },
+  {
+   "id": "2026_06_WAS_SF",
+   "week": 6,
+   "date": "2026-10-19",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "WAS",
+   "home": "SF",
+   "neutral": false,
+   "stadium": "Levi's Stadium",
+   "actual": {
+    "away": 17,
+    "home": 23
+   }
+  },
+  {
+   "id": "2026_07_NE_CHI",
+   "week": 7,
+   "date": "2026-10-22",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "NE",
+   "home": "CHI",
+   "neutral": false,
+   "stadium": "Soldier Field",
+   "actual": {
+    "away": 24,
+    "home": 30
+   }
+  },
+  {
+   "id": "2026_07_PIT_NO",
+   "week": 7,
+   "date": "2026-10-25",
+   "weekday": "Sunday",
+   "time_et": "09:30",
+   "away": "PIT",
+   "home": "NO",
+   "neutral": true,
+   "stadium": "Stade de France",
+   "actual": {
+    "away": 16,
+    "home": 10
+   }
+  },
+  {
+   "id": "2026_07_CIN_BAL",
+   "week": 7,
+   "date": "2026-10-25",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CIN",
+   "home": "BAL",
+   "neutral": false,
+   "stadium": "M&T Bank Stadium",
+   "actual": {
+    "away": 35,
+    "home": 13
+   }
+  },
+  {
+   "id": "2026_07_CLE_TEN",
+   "week": 7,
+   "date": "2026-10-25",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CLE",
+   "home": "TEN",
+   "neutral": false,
+   "stadium": "Nissan Stadium",
+   "actual": {
+    "away": 27,
+    "home": 24
+   }
+  },
+  {
+   "id": "2026_07_IND_MIN",
+   "week": 7,
+   "date": "2026-10-25",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "IND",
+   "home": "MIN",
+   "neutral": false,
+   "stadium": "U.S. Bank Stadium",
+   "actual": {
+    "away": 10,
+    "home": 16
+   }
+  },
+  {
+   "id": "2026_07_MIA_NYJ",
+   "week": 7,
+   "date": "2026-10-25",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "MIA",
+   "home": "NYJ",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 28,
+    "home": 25
+   }
+  },
+  {
+   "id": "2026_07_NYG_HOU",
+   "week": 7,
+   "date": "2026-10-25",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NYG",
+   "home": "HOU",
+   "neutral": false,
+   "stadium": "Reliant Stadium",
+   "actual": {
+    "away": 27,
+    "home": 21
+   }
+  },
+  {
+   "id": "2026_07_SF_ATL",
+   "week": 7,
+   "date": "2026-10-25",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "SF",
+   "home": "ATL",
+   "neutral": false,
+   "stadium": "Mercedes-Benz Stadium",
+   "actual": {
+    "away": 20,
+    "home": 29
+   }
+  },
+  {
+   "id": "2026_07_TB_CAR",
+   "week": 7,
+   "date": "2026-10-25",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TB",
+   "home": "CAR",
+   "neutral": false,
+   "stadium": "Bank of America Stadium",
+   "actual": {
+    "away": 43,
+    "home": 13
+   }
+  },
+  {
+   "id": "2026_07_DEN_ARI",
+   "week": 7,
+   "date": "2026-10-25",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "DEN",
+   "home": "ARI",
+   "neutral": false,
+   "stadium": "State Farm Stadium",
+   "actual": {
+    "away": 30,
+    "home": 16
+   }
+  },
+  {
+   "id": "2026_07_GB_DET",
+   "week": 7,
+   "date": "2026-10-25",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "GB",
+   "home": "DET",
+   "neutral": false,
+   "stadium": "Ford Field",
+   "actual": {
+    "away": 17,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_07_LA_LV",
+   "week": 7,
+   "date": "2026-10-25",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "LA",
+   "home": "LV",
+   "neutral": false,
+   "stadium": "Allegiant Stadium",
+   "actual": {
+    "away": 35,
+    "home": 21
+   }
+  },
+  {
+   "id": "2026_07_KC_SEA",
+   "week": 7,
+   "date": "2026-10-25",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "KC",
+   "home": "SEA",
+   "neutral": false,
+   "stadium": "Lumen Field",
+   "actual": {
+    "away": 3,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_07_DAL_PHI",
+   "week": 7,
+   "date": "2026-10-26",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "DAL",
+   "home": "PHI",
+   "neutral": false,
+   "stadium": "Lincoln Financial Field",
+   "actual": {
+    "away": 38,
+    "home": 21
+   }
+  },
+  {
+   "id": "2026_08_CAR_GB",
+   "week": 8,
+   "date": "2026-10-29",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "CAR",
+   "home": "GB",
+   "neutral": false,
+   "stadium": "Lambeau Field",
+   "actual": {
+    "away": 19,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_08_ARI_DAL",
+   "week": 8,
+   "date": "2026-11-01",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "ARI",
+   "home": "DAL",
+   "neutral": false,
+   "stadium": "AT&T Stadium",
+   "actual": {
+    "away": 33,
+    "home": 30
+   }
+  },
+  {
+   "id": "2026_08_ATL_TB",
+   "week": 8,
+   "date": "2026-11-01",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "ATL",
+   "home": "TB",
+   "neutral": false,
+   "stadium": "Raymond James Stadium",
+   "actual": {
+    "away": 0,
+    "home": 16
+   }
+  },
+  {
+   "id": "2026_08_BAL_BUF",
+   "week": 8,
+   "date": "2026-11-01",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "BAL",
+   "home": "BUF",
+   "neutral": false,
+   "stadium": "Highmark Stadium",
+   "actual": {
+    "away": 10,
+    "home": 36
+   }
+  },
+  {
+   "id": "2026_08_CLE_PIT",
+   "week": 8,
+   "date": "2026-11-01",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CLE",
+   "home": "PIT",
+   "neutral": false,
+   "stadium": "Acrisure Stadium",
+   "actual": {
+    "away": 6,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_08_IND_JAX",
+   "week": 8,
+   "date": "2026-11-01",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "IND",
+   "home": "JAX",
+   "neutral": false,
+   "stadium": "EverBank Stadium",
+   "actual": {
+    "away": 7,
+    "home": 42
+   }
+  },
+  {
+   "id": "2026_08_LV_NYJ",
+   "week": 8,
+   "date": "2026-11-01",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "LV",
+   "home": "NYJ",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 38,
+    "home": 33
+   }
+  },
+  {
+   "id": "2026_08_MIN_DET",
+   "week": 8,
+   "date": "2026-11-01",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "MIN",
+   "home": "DET",
+   "neutral": false,
+   "stadium": "Ford Field",
+   "actual": {
+    "away": 15,
+    "home": 19
+   }
+  },
+  {
+   "id": "2026_08_TEN_CIN",
+   "week": 8,
+   "date": "2026-11-01",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TEN",
+   "home": "CIN",
+   "neutral": false,
+   "stadium": "Paycor Stadium",
+   "actual": {
+    "away": 36,
+    "home": 43
+   }
+  },
+  {
+   "id": "2026_08_LAC_LA",
+   "week": 8,
+   "date": "2026-11-01",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "LAC",
+   "home": "LA",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": {
+    "away": 9,
+    "home": 24
+   }
+  },
+  {
+   "id": "2026_08_KC_DEN",
+   "week": 8,
+   "date": "2026-11-01",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "KC",
+   "home": "DEN",
+   "neutral": false,
+   "stadium": "Empower Field at Mile High",
+   "actual": {
+    "away": 24,
+    "home": 28
+   }
+  },
+  {
+   "id": "2026_08_NE_MIA",
+   "week": 8,
+   "date": "2026-11-01",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "NE",
+   "home": "MIA",
+   "neutral": false,
+   "stadium": "Hard Rock Stadium",
+   "actual": {
+    "away": 24,
+    "home": 19
+   }
+  },
+  {
+   "id": "2026_08_PHI_WAS",
+   "week": 8,
+   "date": "2026-11-01",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "PHI",
+   "home": "WAS",
+   "neutral": false,
+   "stadium": "Northwest Stadium",
+   "actual": {
+    "away": 10,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_08_CHI_SEA",
+   "week": 8,
+   "date": "2026-11-02",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "CHI",
+   "home": "SEA",
+   "neutral": false,
+   "stadium": "Lumen Field",
+   "actual": {
+    "away": 34,
+    "home": 17
+   }
+  },
+  {
+   "id": "2026_09_JAX_BAL",
+   "week": 9,
+   "date": "2026-11-05",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "JAX",
+   "home": "BAL",
+   "neutral": false,
+   "stadium": "M&T Bank Stadium",
+   "actual": {
+    "away": 33,
+    "home": 10
+   }
+  },
+  {
+   "id": "2026_09_CIN_ATL",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "09:30",
+   "away": "CIN",
+   "home": "ATL",
+   "neutral": true,
+   "stadium": "Bernabeu",
+   "actual": {
+    "away": 34,
+    "home": 17
+   }
+  },
+  {
+   "id": "2026_09_CLE_NO",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CLE",
+   "home": "NO",
+   "neutral": false,
+   "stadium": "Caesars Superdome",
+   "actual": {
+    "away": 22,
+    "home": 23
+   }
+  },
+  {
+   "id": "2026_09_DAL_IND",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "DAL",
+   "home": "IND",
+   "neutral": false,
+   "stadium": "Lucas Oil Stadium",
+   "actual": {
+    "away": 27,
+    "home": 23
+   }
+  },
+  {
+   "id": "2026_09_DEN_CAR",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "DEN",
+   "home": "CAR",
+   "neutral": false,
+   "stadium": "Bank of America Stadium",
+   "actual": {
+    "away": 26,
+    "home": 21
+   }
+  },
+  {
+   "id": "2026_09_DET_MIA",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "DET",
+   "home": "MIA",
+   "neutral": false,
+   "stadium": "Hard Rock Stadium",
+   "actual": {
+    "away": 19,
+    "home": 9
+   }
+  },
+  {
+   "id": "2026_09_LA_WAS",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "LA",
+   "home": "WAS",
+   "neutral": false,
+   "stadium": "Northwest Stadium",
+   "actual": {
+    "away": 20,
+    "home": 13
+   }
+  },
+  {
+   "id": "2026_09_NYG_PHI",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NYG",
+   "home": "PHI",
+   "neutral": false,
+   "stadium": "Lincoln Financial Field",
+   "actual": {
+    "away": 19,
+    "home": 11
+   }
+  },
+  {
+   "id": "2026_09_NYJ_KC",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NYJ",
+   "home": "KC",
+   "neutral": false,
+   "stadium": "GEHA Field at Arrowhead Stadium",
+   "actual": {
+    "away": 12,
+    "home": 35
+   }
+  },
+  {
+   "id": "2026_09_HOU_LAC",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "HOU",
+   "home": "LAC",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": {
+    "away": 44,
+    "home": 22
+   }
+  },
+  {
+   "id": "2026_09_ARI_SEA",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "ARI",
+   "home": "SEA",
+   "neutral": false,
+   "stadium": "Lumen Field",
+   "actual": {
+    "away": 3,
+    "home": 17
+   }
+  },
+  {
+   "id": "2026_09_GB_NE",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "GB",
+   "home": "NE",
+   "neutral": false,
+   "stadium": "Gillette Stadium",
+   "actual": {
+    "away": 45,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_09_LV_SF",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "LV",
+   "home": "SF",
+   "neutral": false,
+   "stadium": "Levi's Stadium",
+   "actual": {
+    "away": 17,
+    "home": 38
+   }
+  },
+  {
+   "id": "2026_09_TB_CHI",
+   "week": 9,
+   "date": "2026-11-08",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "TB",
+   "home": "CHI",
+   "neutral": false,
+   "stadium": "Soldier Field",
+   "actual": {
+    "away": 24,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_09_BUF_MIN",
+   "week": 9,
+   "date": "2026-11-09",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "BUF",
+   "home": "MIN",
+   "neutral": false,
+   "stadium": "U.S. Bank Stadium",
+   "actual": {
+    "away": 23,
+    "home": 6
+   }
+  },
+  {
+   "id": "2026_10_WAS_NYG",
+   "week": 10,
+   "date": "2026-11-12",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "WAS",
+   "home": "NYG",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 24,
+    "home": 21
+   }
+  },
+  {
+   "id": "2026_10_NE_DET",
+   "week": 10,
+   "date": "2026-11-15",
+   "weekday": "Sunday",
+   "time_et": "09:30",
+   "away": "NE",
+   "home": "DET",
+   "neutral": true,
+   "stadium": "FC Bayern Munich Stadium",
+   "actual": {
+    "away": 10,
+    "home": 35
+   }
+  },
+  {
+   "id": "2026_10_BUF_NYJ",
+   "week": 10,
+   "date": "2026-11-15",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "BUF",
+   "home": "NYJ",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 31,
+    "home": 12
+   }
+  },
+  {
+   "id": "2026_10_CAR_NO",
+   "week": 10,
+   "date": "2026-11-15",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CAR",
+   "home": "NO",
+   "neutral": false,
+   "stadium": "Caesars Superdome",
+   "actual": {
+    "away": 20,
+    "home": 17
+   }
+  },
+  {
+   "id": "2026_10_HOU_CLE",
+   "week": 10,
+   "date": "2026-11-15",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "HOU",
+   "home": "CLE",
+   "neutral": false,
+   "stadium": "Huntington Bank Field",
+   "actual": {
+    "away": 24,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_10_JAX_TEN",
+   "week": 10,
+   "date": "2026-11-15",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "JAX",
+   "home": "TEN",
+   "neutral": false,
+   "stadium": "Nissan Stadium",
+   "actual": {
+    "away": 40,
+    "home": 23
+   }
+  },
+  {
+   "id": "2026_10_KC_ATL",
+   "week": 10,
+   "date": "2026-11-15",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "KC",
+   "home": "ATL",
+   "neutral": false,
+   "stadium": "Mercedes-Benz Stadium",
+   "actual": {
+    "away": 35,
+    "home": 13
+   }
+  },
+  {
+   "id": "2026_10_MIA_IND",
+   "week": 10,
+   "date": "2026-11-15",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "MIA",
+   "home": "IND",
+   "neutral": false,
+   "stadium": "Lucas Oil Stadium",
+   "actual": {
+    "away": 22,
+    "home": 24
+   }
+  },
+  {
+   "id": "2026_10_MIN_GB",
+   "week": 10,
+   "date": "2026-11-15",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "MIN",
+   "home": "GB",
+   "neutral": false,
+   "stadium": "Lambeau Field",
+   "actual": {
+    "away": 30,
+    "home": 10
+   }
+  },
+  {
+   "id": "2026_10_LA_ARI",
+   "week": 10,
+   "date": "2026-11-15",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "LA",
+   "home": "ARI",
+   "neutral": false,
+   "stadium": "State Farm Stadium",
+   "actual": {
+    "away": 34,
+    "home": 6
+   }
+  },
+  {
+   "id": "2026_10_SEA_LV",
+   "week": 10,
+   "date": "2026-11-15",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "SEA",
+   "home": "LV",
+   "neutral": false,
+   "stadium": "Allegiant Stadium",
+   "actual": {
+    "away": 21,
+    "home": 13
+   }
+  },
+  {
+   "id": "2026_10_SF_DAL",
+   "week": 10,
+   "date": "2026-11-15",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "SF",
+   "home": "DAL",
+   "neutral": false,
+   "stadium": "AT&T Stadium",
+   "actual": {
+    "away": 46,
+    "home": 40
+   }
+  },
+  {
+   "id": "2026_10_PIT_CIN",
+   "week": 10,
+   "date": "2026-11-15",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "PIT",
+   "home": "CIN",
+   "neutral": false,
+   "stadium": "Paycor Stadium",
+   "actual": {
+    "away": 18,
+    "home": 38
+   }
+  },
+  {
+   "id": "2026_10_LAC_BAL",
+   "week": 10,
+   "date": "2026-11-16",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "LAC",
+   "home": "BAL",
+   "neutral": false,
+   "stadium": "M&T Bank Stadium",
+   "actual": {
+    "away": 23,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_11_IND_HOU",
+   "week": 11,
+   "date": "2026-11-19",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "IND",
+   "home": "HOU",
+   "neutral": false,
+   "stadium": "Reliant Stadium",
+   "actual": {
+    "away": 3,
+    "home": 26
+   }
+  },
+  {
+   "id": "2026_11_ARI_KC",
+   "week": 11,
+   "date": "2026-11-22",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "ARI",
+   "home": "KC",
+   "neutral": false,
+   "stadium": "GEHA Field at Arrowhead Stadium",
+   "actual": {
+    "away": 7,
+    "home": 34
+   }
+  },
+  {
+   "id": "2026_11_BAL_CAR",
+   "week": 11,
+   "date": "2026-11-22",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "BAL",
+   "home": "CAR",
+   "neutral": false,
+   "stadium": "Bank of America Stadium",
+   "actual": {
+    "away": 33,
+    "home": 35
+   }
+  },
+  {
+   "id": "2026_11_MIA_BUF",
+   "week": 11,
+   "date": "2026-11-22",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "MIA",
+   "home": "BUF",
+   "neutral": false,
+   "stadium": "Highmark Stadium",
+   "actual": {
+    "away": 9,
+    "home": 26
+   }
+  },
+  {
+   "id": "2026_11_NO_CHI",
+   "week": 11,
+   "date": "2026-11-22",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NO",
+   "home": "CHI",
+   "neutral": false,
+   "stadium": "Soldier Field",
+   "actual": {
+    "away": 13,
+    "home": 21
+   }
+  },
+  {
+   "id": "2026_11_PIT_PHI",
+   "week": 11,
+   "date": "2026-11-22",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "PIT",
+   "home": "PHI",
+   "neutral": false,
+   "stadium": "Lincoln Financial Field",
+   "actual": {
+    "away": 16,
+    "home": 19
+   }
+  },
+  {
+   "id": "2026_11_TB_DET",
+   "week": 11,
+   "date": "2026-11-22",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TB",
+   "home": "DET",
+   "neutral": false,
+   "stadium": "Ford Field",
+   "actual": {
+    "away": 21,
+    "home": 31
+   }
+  },
+  {
+   "id": "2026_11_TEN_DAL",
+   "week": 11,
+   "date": "2026-11-22",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TEN",
+   "home": "DAL",
+   "neutral": false,
+   "stadium": "AT&T Stadium",
+   "actual": {
+    "away": 30,
+    "home": 51
+   }
+  },
+  {
+   "id": "2026_11_NYJ_LAC",
+   "week": 11,
+   "date": "2026-11-22",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "NYJ",
+   "home": "LAC",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": {
+    "away": 27,
+    "home": 24
+   }
+  },
+  {
+   "id": "2026_11_JAX_NYG",
+   "week": 11,
+   "date": "2026-11-22",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "JAX",
+   "home": "NYG",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 18,
+    "home": 23
+   }
+  },
+  {
+   "id": "2026_11_LV_DEN",
+   "week": 11,
+   "date": "2026-11-22",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "LV",
+   "home": "DEN",
+   "neutral": false,
+   "stadium": "Empower Field at Mile High",
+   "actual": {
+    "away": 24,
+    "home": 38
+   }
+  },
+  {
+   "id": "2026_11_MIN_SF",
+   "week": 11,
+   "date": "2026-11-22",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "MIN",
+   "home": "SF",
+   "neutral": true,
+   "stadium": "Estadio Banorte",
+   "actual": {
+    "away": 10,
+    "home": 35
+   }
+  },
+  {
+   "id": "2026_11_CIN_WAS",
+   "week": 11,
+   "date": "2026-11-23",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "CIN",
+   "home": "WAS",
+   "neutral": false,
+   "stadium": "Northwest Stadium",
+   "actual": {
+    "away": 20,
+    "home": 22
+   }
+  },
+  {
+   "id": "2026_12_GB_LA",
+   "week": 12,
+   "date": "2026-11-25",
+   "weekday": "Wednesday",
+   "time_et": "20:00",
+   "away": "GB",
+   "home": "LA",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": {
+    "away": 13,
+    "home": 26
+   }
+  },
+  {
+   "id": "2026_12_CHI_DET",
+   "week": 12,
+   "date": "2026-11-26",
+   "weekday": "Thursday",
+   "time_et": "13:00",
+   "away": "CHI",
+   "home": "DET",
+   "neutral": false,
+   "stadium": "Ford Field",
+   "actual": {
+    "away": 39,
+    "home": 35
+   }
+  },
+  {
+   "id": "2026_12_PHI_DAL",
+   "week": 12,
+   "date": "2026-11-26",
+   "weekday": "Thursday",
+   "time_et": "16:30",
+   "away": "PHI",
+   "home": "DAL",
+   "neutral": false,
+   "stadium": "AT&T Stadium",
+   "actual": {
+    "away": 39,
+    "home": 38
+   }
+  },
+  {
+   "id": "2026_12_KC_BUF",
+   "week": 12,
+   "date": "2026-11-26",
+   "weekday": "Thursday",
+   "time_et": "20:20",
+   "away": "KC",
+   "home": "BUF",
+   "neutral": false,
+   "stadium": "Highmark Stadium",
+   "actual": {
+    "away": 10,
+    "home": 13
+   }
+  },
+  {
+   "id": "2026_12_DEN_PIT",
+   "week": 12,
+   "date": "2026-11-27",
+   "weekday": "Friday",
+   "time_et": "15:00",
+   "away": "DEN",
+   "home": "PIT",
+   "neutral": false,
+   "stadium": "Acrisure Stadium",
+   "actual": {
+    "away": 5,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_12_ATL_MIN",
+   "week": 12,
+   "date": "2026-11-29",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "ATL",
+   "home": "MIN",
+   "neutral": false,
+   "stadium": "U.S. Bank Stadium",
+   "actual": {
+    "away": 14,
+    "home": 28
+   }
+  },
+  {
+   "id": "2026_12_BAL_HOU",
+   "week": 12,
+   "date": "2026-11-29",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "BAL",
+   "home": "HOU",
+   "neutral": false,
+   "stadium": "Reliant Stadium",
+   "actual": {
+    "away": 23,
+    "home": 26
+   }
+  },
+  {
+   "id": "2026_12_NO_CIN",
+   "week": 12,
+   "date": "2026-11-29",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NO",
+   "home": "CIN",
+   "neutral": false,
+   "stadium": "Paycor Stadium",
+   "actual": {
+    "away": 9,
+    "home": 19
+   }
+  },
+  {
+   "id": "2026_12_NYG_IND",
+   "week": 12,
+   "date": "2026-11-29",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NYG",
+   "home": "IND",
+   "neutral": false,
+   "stadium": "Lucas Oil Stadium",
+   "actual": {
+    "away": 34,
+    "home": 30
+   }
+  },
+  {
+   "id": "2026_12_NYJ_MIA",
+   "week": 12,
+   "date": "2026-11-29",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NYJ",
+   "home": "MIA",
+   "neutral": false,
+   "stadium": "Hard Rock Stadium",
+   "actual": {
+    "away": 23,
+    "home": 12
+   }
+  },
+  {
+   "id": "2026_12_TEN_JAX",
+   "week": 12,
+   "date": "2026-11-29",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TEN",
+   "home": "JAX",
+   "neutral": false,
+   "stadium": "EverBank Stadium",
+   "actual": {
+    "away": 20,
+    "home": 37
+   }
+  },
+  {
+   "id": "2026_12_NE_LAC",
+   "week": 12,
+   "date": "2026-11-29",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "NE",
+   "home": "LAC",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": {
+    "away": 35,
+    "home": 10
+   }
+  },
+  {
+   "id": "2026_12_SEA_SF",
+   "week": 12,
+   "date": "2026-11-29",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "SEA",
+   "home": "SF",
+   "neutral": false,
+   "stadium": "Levi's Stadium",
+   "actual": {
+    "away": 17,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_12_WAS_ARI",
+   "week": 12,
+   "date": "2026-11-29",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "WAS",
+   "home": "ARI",
+   "neutral": false,
+   "stadium": "State Farm Stadium",
+   "actual": {
+    "away": 27,
+    "home": 17
+   }
+  },
+  {
+   "id": "2026_12_LV_CLE",
+   "week": 12,
+   "date": "2026-11-29",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "LV",
+   "home": "CLE",
+   "neutral": false,
+   "stadium": "Huntington Bank Field",
+   "actual": {
+    "away": 16,
+    "home": 13
+   }
+  },
+  {
+   "id": "2026_12_CAR_TB",
+   "week": 12,
+   "date": "2026-11-30",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "CAR",
+   "home": "TB",
+   "neutral": false,
+   "stadium": "Raymond James Stadium",
+   "actual": {
+    "away": 38,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_13_KC_LA",
+   "week": 13,
+   "date": "2026-12-03",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "KC",
+   "home": "LA",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": {
+    "away": 17,
+    "home": 10
+   }
+  },
+  {
+   "id": "2026_13_CIN_CLE",
+   "week": 13,
+   "date": "2026-12-06",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CIN",
+   "home": "CLE",
+   "neutral": false,
+   "stadium": "Huntington Bank Field",
+   "actual": {
+    "away": 10,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_13_DET_ATL",
+   "week": 13,
+   "date": "2026-12-06",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "DET",
+   "home": "ATL",
+   "neutral": false,
+   "stadium": "Mercedes-Benz Stadium",
+   "actual": {
+    "away": 20,
+    "home": 12
+   }
+  },
+  {
+   "id": "2026_13_GB_NO",
+   "week": 13,
+   "date": "2026-12-06",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "GB",
+   "home": "NO",
+   "neutral": false,
+   "stadium": "Caesars Superdome",
+   "actual": {
+    "away": 33,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_13_JAX_CHI",
+   "week": 13,
+   "date": "2026-12-06",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "JAX",
+   "home": "CHI",
+   "neutral": false,
+   "stadium": "Soldier Field",
+   "actual": {
+    "away": 9,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_13_LAC_TB",
+   "week": 13,
+   "date": "2026-12-06",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "LAC",
+   "home": "TB",
+   "neutral": false,
+   "stadium": "Raymond James Stadium",
+   "actual": {
+    "away": 12,
+    "home": 20
+   }
+  },
+  {
+   "id": "2026_13_SF_NYG",
+   "week": 13,
+   "date": "2026-12-06",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "SF",
+   "home": "NYG",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 33,
+    "home": 23
+   }
+  },
+  {
+   "id": "2026_13_WAS_TEN",
+   "week": 13,
+   "date": "2026-12-06",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "WAS",
+   "home": "TEN",
+   "neutral": false,
+   "stadium": "Nissan Stadium",
+   "actual": {
+    "away": 20,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_13_MIA_DEN",
+   "week": 13,
+   "date": "2026-12-06",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "MIA",
+   "home": "DEN",
+   "neutral": false,
+   "stadium": "Empower Field at Mile High",
+   "actual": {
+    "away": 10,
+    "home": 41
+   }
+  },
+  {
+   "id": "2026_13_PHI_ARI",
+   "week": 13,
+   "date": "2026-12-06",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "PHI",
+   "home": "ARI",
+   "neutral": false,
+   "stadium": "State Farm Stadium",
+   "actual": {
+    "away": 38,
+    "home": 39
+   }
+  },
+  {
+   "id": "2026_13_BUF_NE",
+   "week": 13,
+   "date": "2026-12-06",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "BUF",
+   "home": "NE",
+   "neutral": false,
+   "stadium": "Gillette Stadium",
+   "actual": {
+    "away": 24,
+    "home": 26
+   }
+  },
+  {
+   "id": "2026_13_CAR_MIN",
+   "week": 13,
+   "date": "2026-12-06",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "CAR",
+   "home": "MIN",
+   "neutral": false,
+   "stadium": "U.S. Bank Stadium",
+   "actual": {
+    "away": 17,
+    "home": 30
+   }
+  },
+  {
+   "id": "2026_13_HOU_PIT",
+   "week": 13,
+   "date": "2026-12-06",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "HOU",
+   "home": "PIT",
+   "neutral": false,
+   "stadium": "Acrisure Stadium",
+   "actual": {
+    "away": 10,
+    "home": 13
+   }
+  },
+  {
+   "id": "2026_13_DAL_SEA",
+   "week": 13,
+   "date": "2026-12-07",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "DAL",
+   "home": "SEA",
+   "neutral": false,
+   "stadium": "Lumen Field",
+   "actual": {
+    "away": 10,
+    "home": 36
+   }
+  },
+  {
+   "id": "2026_14_MIN_NE",
+   "week": 14,
+   "date": "2026-12-10",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "MIN",
+   "home": "NE",
+   "neutral": false,
+   "stadium": "Gillette Stadium",
+   "actual": {
+    "away": 10,
+    "home": 9
+   }
+  },
+  {
+   "id": "2026_14_ATL_CLE",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "ATL",
+   "home": "CLE",
+   "neutral": false,
+   "stadium": "Huntington Bank Field",
+   "actual": {
+    "away": 13,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_14_CHI_MIA",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CHI",
+   "home": "MIA",
+   "neutral": false,
+   "stadium": "Hard Rock Stadium",
+   "actual": {
+    "away": 29,
+    "home": 23
+   }
+  },
+  {
+   "id": "2026_14_DEN_NYJ",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "DEN",
+   "home": "NYJ",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": {
+    "away": 24,
+    "home": 22
+   }
+  },
+  {
+   "id": "2026_14_HOU_WAS",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "HOU",
+   "home": "WAS",
+   "neutral": false,
+   "stadium": "Northwest Stadium",
+   "actual": {
+    "away": 19,
+    "home": 22
+   }
+  },
+  {
+   "id": "2026_14_IND_PHI",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "IND",
+   "home": "PHI",
+   "neutral": false,
+   "stadium": "Lincoln Financial Field",
+   "actual": {
+    "away": 27,
+    "home": 0
+   }
+  },
+  {
+   "id": "2026_14_KC_CIN",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "KC",
+   "home": "CIN",
+   "neutral": false,
+   "stadium": "Paycor Stadium",
+   "actual": {
+    "away": 20,
+    "home": 30
+   }
+  },
+  {
+   "id": "2026_14_NO_CAR",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NO",
+   "home": "CAR",
+   "neutral": false,
+   "stadium": "Bank of America Stadium",
+   "actual": {
+    "away": 35,
+    "home": 52
+   }
+  },
+  {
+   "id": "2026_14_TB_BAL",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TB",
+   "home": "BAL",
+   "neutral": false,
+   "stadium": "M&T Bank Stadium",
+   "actual": {
+    "away": 33,
+    "home": 32
+   }
+  },
+  {
+   "id": "2026_14_TEN_DET",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TEN",
+   "home": "DET",
+   "neutral": false,
+   "stadium": "Ford Field",
+   "actual": {
+    "away": 24,
+    "home": 31
+   }
+  },
+  {
+   "id": "2026_14_LAC_LV",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "LAC",
+   "home": "LV",
+   "neutral": false,
+   "stadium": "Allegiant Stadium",
+   "actual": {
+    "away": 41,
+    "home": 18
+   }
+  },
+  {
+   "id": "2026_14_LA_SF",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "LA",
+   "home": "SF",
+   "neutral": false,
+   "stadium": "Levi's Stadium",
+   "actual": {
+    "away": 12,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_14_NYG_SEA",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "NYG",
+   "home": "SEA",
+   "neutral": false,
+   "stadium": "Lumen Field",
+   "actual": {
+    "away": 10,
+    "home": 38
+   }
+  },
+  {
+   "id": "2026_14_BUF_GB",
+   "week": 14,
+   "date": "2026-12-13",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "BUF",
+   "home": "GB",
+   "neutral": false,
+   "stadium": "Lambeau Field",
+   "actual": {
+    "away": 40,
+    "home": 37
+   }
+  },
+  {
+   "id": "2026_14_PIT_JAX",
+   "week": 14,
+   "date": "2026-12-14",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "PIT",
+   "home": "JAX",
+   "neutral": false,
+   "stadium": "EverBank Stadium",
+   "actual": {
+    "away": 9,
+    "home": 27
+   }
+  },
+  {
+   "id": "2026_15_SF_LAC",
+   "week": 15,
+   "date": "2026-12-17",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "SF",
+   "home": "LAC",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_SEA_PHI",
+   "week": 15,
+   "date": "2026-12-19",
+   "weekday": "Saturday",
+   "time_et": "17:00",
+   "away": "SEA",
+   "home": "PHI",
+   "neutral": false,
+   "stadium": "Lincoln Financial Field",
+   "actual": null
+  },
+  {
+   "id": "2026_15_CHI_BUF",
+   "week": 15,
+   "date": "2026-12-19",
+   "weekday": "Saturday",
+   "time_et": "20:20",
+   "away": "CHI",
+   "home": "BUF",
+   "neutral": false,
+   "stadium": "Highmark Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_ATL_WAS",
+   "week": 15,
+   "date": "2026-12-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "ATL",
+   "home": "WAS",
+   "neutral": false,
+   "stadium": "Northwest Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_BAL_PIT",
+   "week": 15,
+   "date": "2026-12-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "BAL",
+   "home": "PIT",
+   "neutral": false,
+   "stadium": "Acrisure Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_CIN_CAR",
+   "week": 15,
+   "date": "2026-12-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CIN",
+   "home": "CAR",
+   "neutral": false,
+   "stadium": "Bank of America Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_CLE_NYG",
+   "week": 15,
+   "date": "2026-12-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CLE",
+   "home": "NYG",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_IND_TEN",
+   "week": 15,
+   "date": "2026-12-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "IND",
+   "home": "TEN",
+   "neutral": false,
+   "stadium": "Nissan Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_JAX_HOU",
+   "week": 15,
+   "date": "2026-12-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "JAX",
+   "home": "HOU",
+   "neutral": false,
+   "stadium": "Reliant Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_MIA_GB",
+   "week": 15,
+   "date": "2026-12-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "MIA",
+   "home": "GB",
+   "neutral": false,
+   "stadium": "Lambeau Field",
+   "actual": null
+  },
+  {
+   "id": "2026_15_NO_TB",
+   "week": 15,
+   "date": "2026-12-20",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NO",
+   "home": "TB",
+   "neutral": false,
+   "stadium": "Raymond James Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_NYJ_ARI",
+   "week": 15,
+   "date": "2026-12-20",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "NYJ",
+   "home": "ARI",
+   "neutral": false,
+   "stadium": "State Farm Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_DAL_LA",
+   "week": 15,
+   "date": "2026-12-20",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "DAL",
+   "home": "LA",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_DEN_LV",
+   "week": 15,
+   "date": "2026-12-20",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "DEN",
+   "home": "LV",
+   "neutral": false,
+   "stadium": "Allegiant Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_DET_MIN",
+   "week": 15,
+   "date": "2026-12-20",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "DET",
+   "home": "MIN",
+   "neutral": false,
+   "stadium": "U.S. Bank Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_15_NE_KC",
+   "week": 15,
+   "date": "2026-12-21",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "NE",
+   "home": "KC",
+   "neutral": false,
+   "stadium": "GEHA Field at Arrowhead Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_16_HOU_PHI",
+   "week": 16,
+   "date": "2026-12-24",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "HOU",
+   "home": "PHI",
+   "neutral": false,
+   "stadium": "Lincoln Financial Field",
+   "actual": null
+  },
+  {
+   "id": "2026_16_GB_CHI",
+   "week": 16,
+   "date": "2026-12-25",
+   "weekday": "Friday",
+   "time_et": "13:00",
+   "away": "GB",
+   "home": "CHI",
+   "neutral": false,
+   "stadium": "Soldier Field",
+   "actual": null
+  },
+  {
+   "id": "2026_16_BUF_DEN",
+   "week": 16,
+   "date": "2026-12-25",
+   "weekday": "Friday",
+   "time_et": "16:30",
+   "away": "BUF",
+   "home": "DEN",
+   "neutral": false,
+   "stadium": "Empower Field at Mile High",
+   "actual": null
+  },
+  {
+   "id": "2026_16_LA_SEA",
+   "week": 16,
+   "date": "2026-12-25",
+   "weekday": "Friday",
+   "time_et": "20:15",
+   "away": "LA",
+   "home": "SEA",
+   "neutral": false,
+   "stadium": "Lumen Field",
+   "actual": null
+  },
+  {
+   "id": "2026_16_CIN_IND",
+   "week": 16,
+   "date": "2026-12-26",
+   "weekday": "Saturday",
+   "time_et": "16:30",
+   "away": "CIN",
+   "home": "IND",
+   "neutral": false,
+   "stadium": "Lucas Oil Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_16_WAS_MIN",
+   "week": 16,
+   "date": "2026-12-26",
+   "weekday": "Saturday",
+   "time_et": "20:00",
+   "away": "WAS",
+   "home": "MIN",
+   "neutral": false,
+   "stadium": "U.S. Bank Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_16_ARI_NO",
+   "week": 16,
+   "date": "2026-12-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "ARI",
+   "home": "NO",
+   "neutral": false,
+   "stadium": "Caesars Superdome",
+   "actual": null
+  },
+  {
+   "id": "2026_16_CAR_PIT",
+   "week": 16,
+   "date": "2026-12-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CAR",
+   "home": "PIT",
+   "neutral": false,
+   "stadium": "Acrisure Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_16_CLE_BAL",
+   "week": 16,
+   "date": "2026-12-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CLE",
+   "home": "BAL",
+   "neutral": false,
+   "stadium": "M&T Bank Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_16_LAC_MIA",
+   "week": 16,
+   "date": "2026-12-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "LAC",
+   "home": "MIA",
+   "neutral": false,
+   "stadium": "Hard Rock Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_16_NE_NYJ",
+   "week": 16,
+   "date": "2026-12-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NE",
+   "home": "NYJ",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_16_TB_ATL",
+   "week": 16,
+   "date": "2026-12-27",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TB",
+   "home": "ATL",
+   "neutral": false,
+   "stadium": "Mercedes-Benz Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_16_TEN_LV",
+   "week": 16,
+   "date": "2026-12-27",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "TEN",
+   "home": "LV",
+   "neutral": false,
+   "stadium": "Allegiant Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_16_SF_KC",
+   "week": 16,
+   "date": "2026-12-27",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "SF",
+   "home": "KC",
+   "neutral": false,
+   "stadium": "GEHA Field at Arrowhead Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_16_JAX_DAL",
+   "week": 16,
+   "date": "2026-12-27",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "JAX",
+   "home": "DAL",
+   "neutral": false,
+   "stadium": "AT&T Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_16_NYG_DET",
+   "week": 16,
+   "date": "2026-12-28",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "NYG",
+   "home": "DET",
+   "neutral": false,
+   "stadium": "Ford Field",
+   "actual": null
+  },
+  {
+   "id": "2026_17_BAL_CIN",
+   "week": 17,
+   "date": "2026-12-31",
+   "weekday": "Thursday",
+   "time_et": "20:15",
+   "away": "BAL",
+   "home": "CIN",
+   "neutral": false,
+   "stadium": "Paycor Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_BUF_MIA",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "BUF",
+   "home": "MIA",
+   "neutral": false,
+   "stadium": "Hard Rock Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_DEN_NE",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "DEN",
+   "home": "NE",
+   "neutral": false,
+   "stadium": "Gillette Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_IND_CLE",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "IND",
+   "home": "CLE",
+   "neutral": false,
+   "stadium": "Huntington Bank Field",
+   "actual": null
+  },
+  {
+   "id": "2026_17_KC_LAC",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "KC",
+   "home": "LAC",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_LA_TB",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "LA",
+   "home": "TB",
+   "neutral": false,
+   "stadium": "Raymond James Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_MIN_NYJ",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "MIN",
+   "home": "NYJ",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_NO_ATL",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NO",
+   "home": "ATL",
+   "neutral": false,
+   "stadium": "Mercedes-Benz Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_NYG_DAL",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NYG",
+   "home": "DAL",
+   "neutral": false,
+   "stadium": "AT&T Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_PIT_TEN",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "PIT",
+   "home": "TEN",
+   "neutral": false,
+   "stadium": "Nissan Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_SEA_CAR",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "SEA",
+   "home": "CAR",
+   "neutral": false,
+   "stadium": "Bank of America Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_WAS_JAX",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "WAS",
+   "home": "JAX",
+   "neutral": false,
+   "stadium": "EverBank Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_LV_ARI",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "16:05",
+   "away": "LV",
+   "home": "ARI",
+   "neutral": false,
+   "stadium": "State Farm Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_DET_CHI",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "16:25",
+   "away": "DET",
+   "home": "CHI",
+   "neutral": false,
+   "stadium": "Soldier Field",
+   "actual": null
+  },
+  {
+   "id": "2026_17_PHI_SF",
+   "week": 17,
+   "date": "2027-01-03",
+   "weekday": "Sunday",
+   "time_et": "20:20",
+   "away": "PHI",
+   "home": "SF",
+   "neutral": false,
+   "stadium": "Levi's Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_17_HOU_GB",
+   "week": 17,
+   "date": "2027-01-04",
+   "weekday": "Monday",
+   "time_et": "20:15",
+   "away": "HOU",
+   "home": "GB",
+   "neutral": false,
+   "stadium": "Lambeau Field",
+   "actual": null
+  },
+  {
+   "id": "2026_18_ATL_CAR",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "ATL",
+   "home": "CAR",
+   "neutral": false,
+   "stadium": "Bank of America Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_18_CHI_MIN",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CHI",
+   "home": "MIN",
+   "neutral": false,
+   "stadium": "U.S. Bank Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_18_CLE_CIN",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "CLE",
+   "home": "CIN",
+   "neutral": false,
+   "stadium": "Paycor Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_18_DAL_WAS",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "DAL",
+   "home": "WAS",
+   "neutral": false,
+   "stadium": "Northwest Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_18_DET_GB",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "DET",
+   "home": "GB",
+   "neutral": false,
+   "stadium": "Lambeau Field",
+   "actual": null
+  },
+  {
+   "id": "2026_18_JAX_IND",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "JAX",
+   "home": "IND",
+   "neutral": false,
+   "stadium": "Lucas Oil Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_18_LAC_DEN",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "LAC",
+   "home": "DEN",
+   "neutral": false,
+   "stadium": "Empower Field at Mile High",
+   "actual": null
+  },
+  {
+   "id": "2026_18_LV_KC",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "LV",
+   "home": "KC",
+   "neutral": false,
+   "stadium": "GEHA Field at Arrowhead Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_18_MIA_NE",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "MIA",
+   "home": "NE",
+   "neutral": false,
+   "stadium": "Gillette Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_18_NYJ_BUF",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "NYJ",
+   "home": "BUF",
+   "neutral": false,
+   "stadium": "Highmark Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_18_PHI_NYG",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "PHI",
+   "home": "NYG",
+   "neutral": false,
+   "stadium": "MetLife Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_18_PIT_BAL",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "PIT",
+   "home": "BAL",
+   "neutral": false,
+   "stadium": "M&T Bank Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_18_SEA_LA",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "SEA",
+   "home": "LA",
+   "neutral": false,
+   "stadium": "SoFi Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_18_SF_ARI",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "SF",
+   "home": "ARI",
+   "neutral": false,
+   "stadium": "State Farm Stadium",
+   "actual": null
+  },
+  {
+   "id": "2026_18_TB_NO",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TB",
+   "home": "NO",
+   "neutral": false,
+   "stadium": "Caesars Superdome",
+   "actual": null
+  },
+  {
+   "id": "2026_18_TEN_HOU",
+   "week": 18,
+   "date": "2027-01-10",
+   "weekday": "Sunday",
+   "time_et": "13:00",
+   "away": "TEN",
+   "home": "HOU",
+   "neutral": false,
+   "stadium": "Reliant Stadium",
+   "actual": null
+  }
+ ]
+}

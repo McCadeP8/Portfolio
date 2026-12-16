@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>End zone check · all 32</title>
+<style>
+  body { margin: 0; background: #0b0e13; color: #e8edf3; font: 13px system-ui, sans-serif; padding: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+  figure { margin: 0; }
+  figcaption { margin: 4px 0 0; color: #8b949e; }
+  figcaption.bad { color: #f85149; font-weight: 700; }
+  .ez { width: 100%; aspect-ratio: 100 / 533; display: block; border-radius: 4px; overflow: hidden; }
+</style>
+</head>
+<body>
+<h1 style="font-size:15px">End zone check: left end zone of every team, with overlap test</h1>
+<div class="grid" id="grid"></div>
+<script type="module">
+import { drawField } from "./field.js";
+const T = await fetch("../params/teams.json").then((r) => r.json());
+const grid = document.getElementById("grid");
+const report = [];
+for (const c of Object.keys(T).sort()) {
+  const fig = document.createElement("figure");
+  fig.innerHTML = `<svg class="ez" viewBox="0 0 100 533"></svg><figcaption>${c} · ${T[c].nick}</figcaption>`;
+  grid.appendChild(fig);
+  const svg = fig.querySelector("svg");
+  drawField(svg, T, c);
+  // overlap test: nickname box vs both logos (left end zone, rotated text runs along y)
+  const text = svg.querySelector("text[transform^='rotate(-90']");
+  const box = text.getBBox(), len = text.getComputedTextLength();
+  const y0 = 266 - len / 2, y1 = 266 + len / 2;
+  const imgs = [...svg.querySelectorAll("image")].slice(0, 2).map((i) => [+i.getAttribute("y"), +i.getAttribute("y") + +i.getAttribute("height")]);
+  const clear = Math.min(y0 - imgs[0][1], imgs[1][0] - y1);
+  const ok = clear >= 6 && box.height <= 100;
+  report.push({ team: c, textLen: Math.round(len), clearance: Math.round(clear), ok });
+  if (!ok) fig.querySelector("figcaption").classList.add("bad");
+}
+window.__report = report;
+</script>
+</body>
+</html>
