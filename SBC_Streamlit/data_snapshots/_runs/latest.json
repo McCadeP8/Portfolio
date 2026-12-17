@@ -1,15 +1,15 @@
 {
-  "finished_at": "2026-12-16T19:07:30.673725+00:00",
+  "finished_at": "2026-12-17T15:21:23.903665+00:00",
   "live_mode": "shadow",
   "results": [
     {
       "details": {
         "message": "Google Sheet snapshots refreshed with stale-cache fallback"
       },
-      "duration_seconds": 7.202,
-      "finished_at": "2026-12-16T19:05:41.230329+00:00",
+      "duration_seconds": 6.558,
+      "finished_at": "2026-12-17T15:19:20.268337+00:00",
       "name": "sheets",
-      "started_at": "2026-12-16T19:05:34.028402+00:00",
+      "started_at": "2026-12-17T15:19:13.710121+00:00",
       "status": "ok"
     },
     {
@@ -23,10 +23,10 @@
           "Corey Camper"
         ]
       },
-      "duration_seconds": 1.301,
-      "finished_at": "2026-12-16T19:05:42.531703+00:00",
+      "duration_seconds": 1.397,
+      "finished_at": "2026-12-17T15:19:21.665170+00:00",
       "name": "pictures",
-      "started_at": "2026-12-16T19:05:41.230390+00:00",
+      "started_at": "2026-12-17T15:19:20.268398+00:00",
       "status": "ok"
     },
     {
@@ -40,23 +40,23 @@
           "update_postseason_brackets"
         ]
       },
-      "duration_seconds": 49.803,
-      "finished_at": "2026-12-16T19:06:32.334981+00:00",
+      "duration_seconds": 50.279,
+      "finished_at": "2026-12-17T15:20:11.944283+00:00",
       "name": "league",
-      "started_at": "2026-12-16T19:05:42.531763+00:00",
+      "started_at": "2026-12-17T15:19:21.665246+00:00",
       "status": "ok"
     },
     {
       "details": {
-        "games": 19,
-        "new_or_updated_rows": 415,
+        "games": 26,
+        "new_or_updated_rows": 588,
         "path": "/home/runner/work/Portfolio/Portfolio/SBC_Streamlit/nba_player_game_boxscores_2021_2026.parquet",
-        "total_rows": 162987
+        "total_rows": 163289
       },
-      "duration_seconds": 1.771,
-      "finished_at": "2026-12-16T19:06:34.106106+00:00",
+      "duration_seconds": 2.187,
+      "finished_at": "2026-12-17T15:20:14.130846+00:00",
       "name": "espn_boxscores",
-      "started_at": "2026-12-16T19:06:32.335048+00:00",
+      "started_at": "2026-12-17T15:20:11.944365+00:00",
       "status": "ok"
     },
     {
@@ -64,134 +64,150 @@
         "archives_changed": true,
         "path": "/home/runner/work/Portfolio/Portfolio/SBC_Streamlit/data_snapshots/shots"
       },
-      "duration_seconds": 0.27,
-      "finished_at": "2026-12-16T19:06:34.375846+00:00",
+      "duration_seconds": 1.249,
+      "finished_at": "2026-12-17T15:20:15.379512+00:00",
       "name": "shots",
-      "started_at": "2026-12-16T19:06:34.106188+00:00",
+      "started_at": "2026-12-17T15:20:14.130952+00:00",
       "status": "ok"
     },
     {
       "details": {
-        "new_or_updated_rows": 14078,
+        "new_or_updated_rows": 19227,
         "path": "/home/runner/work/Portfolio/Portfolio/SBC_Streamlit/data_snapshots/pbp/pbp_stat_events_202627.parquet",
-        "total_rows": 285391
+        "total_rows": 295065
       },
-      "duration_seconds": 4.311,
-      "finished_at": "2026-12-16T19:06:38.686587+00:00",
+      "duration_seconds": 5.72,
+      "finished_at": "2026-12-17T15:20:21.099839+00:00",
       "name": "pbp",
-      "started_at": "2026-12-16T19:06:34.375937+00:00",
+      "started_at": "2026-12-17T15:20:15.379582+00:00",
       "status": "ok"
     },
     {
       "details": {
         "path": "/home/runner/work/Portfolio/Portfolio/SBC_Streamlit/sbc_player_matchup_stats.parquet",
-        "rows": 128779
+        "rows": 128875
       },
-      "duration_seconds": 6.261,
-      "finished_at": "2026-12-16T19:06:44.947595+00:00",
+      "duration_seconds": 6.433,
+      "finished_at": "2026-12-17T15:20:27.533217+00:00",
       "name": "matchups",
-      "started_at": "2026-12-16T19:06:38.686677+00:00",
+      "started_at": "2026-12-17T15:20:21.099946+00:00",
       "status": "ok"
     },
     {
       "details": {
-        "games": 13,
+        "games": 3,
         "mode": "shadow",
         "player_rows": 0,
         "published": false
       },
-      "duration_seconds": 0.005,
-      "finished_at": "2026-12-16T19:06:44.952722+00:00",
+      "duration_seconds": 0.038,
+      "finished_at": "2026-12-17T15:20:27.571374+00:00",
       "name": "live_shadow",
-      "started_at": "2026-12-16T19:06:44.947677+00:00",
+      "started_at": "2026-12-17T15:20:27.533332+00:00",
       "status": "ok"
     },
     {
       "details": {
-        "bytes": 149081012,
+        "bytes": 149276962,
         "datasets": 21,
-        "rows": 7719202,
+        "rows": 7731544,
         "warnings": 0
       },
-      "duration_seconds": 0.152,
-      "finished_at": "2026-12-16T19:06:45.104401+00:00",
+      "duration_seconds": 0.158,
+      "finished_at": "2026-12-17T15:20:27.729758+00:00",
       "name": "validate",
-      "started_at": "2026-12-16T19:06:44.952772+00:00",
+      "started_at": "2026-12-17T15:20:27.571435+00:00",
       "status": "ok"
     },
     {
       "details": {
         "destinations": 2,
-        "period": 16,
-        "period_end": "2026-12-16",
-        "period_start": "2026-12-14",
+        "period": 17,
+        "period_end": "2026-12-19",
+        "period_start": "2026-12-17",
         "planned": [
-          "overnight_scores",
-          "mobile_overnight_scores",
+          "matchup_preview",
+          "mobile_matchup_preview",
+          "standings",
+          "mobile_standings",
           "matchup_recap",
           "mobile_matchup_recap",
           "record_leader"
         ],
         "published": [
           {
-            "bytes": 386402,
+            "bytes": 1036081,
             "delivered": 1,
             "destinations": 1,
-            "filename": "sbcfbl-overnight-scores-2027-p16.png",
-            "kind": "overnight_scores"
+            "filename": "sbcfbl-matchup-preview-2027-p17.png",
+            "kind": "matchup_preview"
           },
           {
-            "bytes": 480092,
+            "bytes": 979081,
             "delivered": 1,
             "destinations": 1,
-            "filename": "sbcfbl-mobile-overnight-scores-2027-p16.png",
-            "kind": "mobile_overnight_scores"
+            "filename": "sbcfbl-mobile-matchup-preview-2027-p17.png",
+            "kind": "mobile_matchup_preview"
           },
           {
-            "bytes": 421757,
+            "bytes": 572492,
             "delivered": 1,
             "destinations": 1,
-            "filename": "sbcfbl-matchup-recap-2027_468.png",
+            "filename": "sbcfbl-standings-2027-p17.png",
+            "kind": "standings"
+          },
+          {
+            "bytes": 371295,
+            "delivered": 1,
+            "destinations": 1,
+            "filename": "sbcfbl-mobile-standings-2027-p17.png",
+            "kind": "mobile_standings"
+          },
+          {
+            "bytes": 602433,
+            "delivered": 1,
+            "destinations": 1,
+            "filename": "sbcfbl-matchup-recap-2027_473.png",
             "kind": "matchup_recap"
           },
           {
-            "bytes": 427606,
+            "bytes": 664371,
             "delivered": 1,
             "destinations": 1,
-            "filename": "sbcfbl-mobile-matchup-recap-2027_468.png",
+            "filename": "sbcfbl-mobile-matchup-recap-2027_473.png",
             "kind": "mobile_matchup_recap"
           },
           {
-            "bytes": 474176,
+            "bytes": 610794,
             "delivered": 1,
             "destinations": 1,
-            "filename": "sbcfbl-matchup-recap-2027_459.png",
+            "filename": "sbcfbl-matchup-recap-2027_1147.png",
             "kind": "matchup_recap"
           },
           {
-            "bytes": 489320,
+            "bytes": 671198,
             "delivered": 1,
             "destinations": 1,
-            "filename": "sbcfbl-mobile-matchup-recap-2027_459.png",
+            "filename": "sbcfbl-mobile-matchup-recap-2027_1147.png",
             "kind": "mobile_matchup_recap"
           }
         ],
-        "publishing_date": "2026-12-16",
+        "publishing_date": "2026-12-17",
         "skipped": [
           "record_leader:no-new-record"
         ],
         "slot": "all",
         "year": 2027
       },
-      "duration_seconds": 45.569,
-      "finished_at": "2026-12-16T19:07:30.673371+00:00",
+      "duration_seconds": 56.173,
+      "finished_at": "2026-12-17T15:21:23.903277+00:00",
       "name": "fantrax_rotation",
-      "started_at": "2026-12-16T19:06:45.104453+00:00",
+      "started_at": "2026-12-17T15:20:27.729815+00:00",
       "status": "ok"
     }
   ],
   "schema_version": 1,
-  "started_at": "2026-12-16T19:05:34.028247+00:00",
+  "started_at": "2026-12-17T15:19:13.709946+00:00",
   "status": "ok",
-  "target_date": "2026-12-16"
+  "target_date": "2026-12-17"
 }
