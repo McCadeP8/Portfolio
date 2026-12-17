@@ -1118,6 +1118,15 @@ snapshot = load_snapshot()
 prefetch_nfl_weeks(int(snapshot.get("current_week", 1)))
 active_week, nfl_season = automatic_active_week(snapshot)
 prefetch_weeks(range(1, active_week + 1))
+try:
+    fantrax_player_directory()  # Cached on success, so this costs nothing normally.
+except Exception as exc:
+    # Without the directory no Vampire player can be matched to a score, which
+    # silently replays the whole season as losses. Say so instead.
+    st.error(
+        "Fantrax isn't answering, so lives, scores and tiers below are out of date "
+        f"until it does. ({exc})"
+    )
 # Local preview only (never set these on Streamlit Cloud):
 # VH_PREVIEW_WEEK=9 jumps the app to that week, and VH_PREVIEW_STAGE_TWO=1
 # treats every realm as having cleared Stage 1 the week before.

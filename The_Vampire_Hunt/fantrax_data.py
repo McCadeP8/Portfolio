@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 import json
+import os
 from pathlib import Path
 import re
 import threading
@@ -27,6 +28,15 @@ BASE_URL = "https://www.fantrax.com/fxea/general"
 PRIVATE_API_URL = "https://www.fantrax.com/fxpa/req"
 SNAPSHOT_PATH = Path(__file__).parent / "data" / "fantrax_snapshot.json"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; VampireHunt/1.0)"}
+
+# Since December 2026 every call to Fantrax's public API (BASE_URL) needs an
+# API key, and a single-league key only answers for its own league. Each
+# league therefore has its own key, kept in Streamlit Secrets (or the
+# environment) and never in code. Player IDs accept either league's key.
+API_KEY_SETTINGS = {
+    LEAGUE_ID: "FANTRAX_API_KEY",
+    STAGE_TWO_LEAGUE_ID: "FANTRAX_STAGE_TWO_API_KEY",
+}
 
 DEFENSE_TEAMS = {
     "20010": ("Buffalo", "BUF"),
@@ -71,15 +81,45 @@ class FantraxUnavailable(RuntimeError):
     pass
 
 
+def _secret(name: str) -> str:
+    value = os.environ.get(name, "")
+    if not value:
+        try:
+            import streamlit as st
+
+            value = st.secrets.get(name, "")
+        except Exception:
+            value = ""
+    return str(value or "").strip()
+
+
+def api_key_for(league_id: str | None = None) -> str:
+    """The key for one league's calls; league-free calls take whichever key is set."""
+    names = [API_KEY_SETTINGS[league_id]] if league_id in API_KEY_SETTINGS else list(API_KEY_SETTINGS.values())
+    return next((key for key in map(_secret, names) if key), "")
+
+
 def _get_json(path: str, **params: Any) -> Any:
+    league_id = params.get("leagueId")
+    api_key = api_key_for(league_id)
+    if not api_key:
+        setting = API_KEY_SETTINGS.get(league_id, " or ".join(API_KEY_SETTINGS.values()))
+        raise FantraxUnavailable(f"Fantrax API key missing: add {setting} to Streamlit Secrets.")
     response = http_session().get(
         f"{BASE_URL}/{path}",
-        params=params,
+        params={**params, "apiKey": api_key},
         headers=HEADERS,
         timeout=8,
     )
     response.raise_for_status()
-    return response.json()
+    payload = response.json()
+    # Fantrax reports refusals (a missing or wrong key, an unknown league) as a
+    # normal 200 reply with an "error" object. Raise, so the reply is never
+    # cached or used as if it were real data.
+    if isinstance(payload, dict) and isinstance(payload.get("error"), dict):
+        message = payload["error"].get("message") or payload["error"].get("code") or "unknown error"
+        raise FantraxUnavailable(f"Fantrax {path} refused the request: {message}")
+    return payload
 
 
 # Fantrax team labels are typed by hand ("Werewolf", "The SIren"); map them to
@@ -461,6 +501,6 @@ def league_data(week: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]], 
     try:
         players = fetch_player_directory()
         return fetch_roster_week(week, players), fetch_standings(), True
-    except (requests.RequestException, ValueError, KeyError):
+    except (requests.RequestException, FantraxUnavailable, ValueError, KeyError):
         snapshot = load_snapshot()
         return snapshot.get("rosters", {}).get(str(week), []), snapshot.get("standings", []), False

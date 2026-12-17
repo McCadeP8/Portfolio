@@ -164,7 +164,11 @@ def get_all_time_rosters_history() -> pd.DataFrame:
     for row in df.itertuples(index=False):
         year = int(row.Year)
         games = int(row.games)
-        df2 = get_fantrax_roster(year, games)
+        try:
+            df2 = get_fantrax_roster(year, games)
+        except Exception as exc:
+            notify(f"Skipped roster snapshot for {year} period {games}: {exc}", alert=True)
+            continue
         if df2 is None or df2.empty:
             notify(f"Skipped roster snapshot for {year} period {games}: Fantrax returned no roster data", alert=True)
             continue

@@ -29,6 +29,53 @@ from sbc_backend.storage import atomic_write_parquet
 from sbc_backend.matchup_progress import starter_game_progress
 from sbc_backend.league_articles import load_league_articles, merge_articles
 
+
+FANTRAX_PUBLIC_API = "https://www.fantrax.com/fxea/general"
+FANTRAX_USER_AGENT = "SBCLeagueOffice/1.0"
+
+
+class FantraxApiError(RuntimeError):
+    pass
+
+
+def fantrax_api_key() -> str:
+    """Fantrax's public API needs a key on every call since December 2026.
+
+    One single-league key for the SBC league; Fantrax keeps it working when
+    the league renews each season. Kept in Streamlit Secrets / the
+    environment as SBC_FANTRAX_API_KEY, never in code.
+    """
+    import os
+
+    key = os.environ.get("SBC_FANTRAX_API_KEY", "")
+    if not key:
+        try:
+            key = st.secrets.get("SBC_FANTRAX_API_KEY", "")
+        except Exception:
+            key = ""
+    return str(key or "").strip()
+
+
+def fantrax_public_json(call: str, timeout: float = 20, **params):
+    """GET one Fantrax public API call. Raises on a missing key or a refusal,
+    which Fantrax sends as a normal reply with an "error" object; raising
+    keeps that reply from being cached or used as real data."""
+    key = fantrax_api_key()
+    if not key:
+        raise FantraxApiError("Fantrax API key missing: add SBC_FANTRAX_API_KEY to the secrets.")
+    response = requests.get(
+        f"{FANTRAX_PUBLIC_API}/{call}",
+        params={**params, "apiKey": key},
+        headers={"User-Agent": FANTRAX_USER_AGENT},
+        timeout=timeout,
+    )
+    response.raise_for_status()
+    payload = response.json()
+    if isinstance(payload, dict) and isinstance(payload.get("error"), dict):
+        error = payload["error"]
+        raise FantraxApiError(f"Fantrax {call} refused the request: {error.get('message') or error.get('code')}")
+    return payload
+
 APP_DIR = Path(__file__).resolve().parent
 BACKEND_SETTINGS = BackendSettings.from_env(APP_DIR)
 DATA_REPOSITORY = get_repository(APP_DIR)
@@ -282,22 +329,18 @@ def get_fantrax_roster(year, period) -> pd.DataFrame:
     if not league_id:
         return pd.DataFrame()
     all_rosters_list = []    
-    roster_url = f"https://www.fantrax.com/fxea/general/getTeamRosters?leagueId={league_id}&period={period}"
-    headers = {'Cookie': 'JSESSIONID='}
-    response = requests.get(roster_url, headers=headers)
-    if response.status_code == 200:
-        roster_json = response.text
-        roster_data = json.loads(roster_json)
-        rosters = roster_data.get('rosters', {})
-        for team_id, roster in rosters.items():
-            team_name = roster.get('teamName')
-            roster_items = roster.get('rosterItems')
-            if roster_items is not None and len(roster_items) > 0:
-                roster_df = pd.DataFrame(roster_items)
-                roster_df['team_name'] = team_name
-                roster_df['period'] = period
-                roster_df['team_id'] = team_id
-                all_rosters_list.append(roster_df)    
+    # Raises when Fantrax refuses, so an empty refusal is never cached as a roster.
+    roster_data = fantrax_public_json("getTeamRosters", leagueId=league_id, period=period)
+    rosters = roster_data.get('rosters', {})
+    for team_id, roster in rosters.items():
+        team_name = roster.get('teamName')
+        roster_items = roster.get('rosterItems')
+        if roster_items is not None and len(roster_items) > 0:
+            roster_df = pd.DataFrame(roster_items)
+            roster_df['team_name'] = team_name
+            roster_df['period'] = period
+            roster_df['team_id'] = team_id
+            all_rosters_list.append(roster_df)    
     if all_rosters_list:
         all_rosters_data = pd.concat(all_rosters_list, ignore_index=True)
     else:
@@ -306,12 +349,9 @@ def get_fantrax_roster(year, period) -> pd.DataFrame:
 
 @st.cache_data()
 def get_fantrax_players() -> pd.DataFrame:
-    roster_url = "https://www.fantrax.com/fxea/general/getPlayerIds?sport=NBA"
-    headers = {'Cookie': 'JSESSIONID='}
-    response = requests.get(roster_url, headers=headers)
     players_df = pd.DataFrame(columns=["name", "fantraxId"])
-    if response.status_code == 200:
-        data = json.loads(response.text)
+    data = fantrax_public_json("getPlayerIds", sport="NBA")
+    if data:
         players_list = []
         for player_id, player_info in data.items():
             player_record = player_info.copy()
@@ -325,8 +365,6 @@ def get_fantrax_players() -> pd.DataFrame:
         players_df.loc[players_df['name'] == 'Tarik Biberovic', 'fantraxId'] = '06cdi'
         players_df = players_df[players_df['fantraxId'] != "067x0"]
         players_df = players_df[players_df['fantraxId'] != "06ps6"]
-    else:
-        print(f"Failed to fetch data - Status code: {response.status_code}")
     return players_df
 
 
@@ -798,15 +836,8 @@ def get_fantrax_matchups(year) -> pd.DataFrame:
     league_id = league_ids.get(year)
     if not league_id:
         return pd.DataFrame()
-    roster_url = f"https://www.fantrax.com/fxea/general/getLeagueInfo?leagueId={league_id}"
-    headers = {'Cookie': 'JSESSIONID='}
-    response = requests.get(roster_url, headers=headers)
-    if response.status_code == 200:
-        Matchups = json.loads(response.text)
-        df = pd.DataFrame(Matchups)
-    else:
-        print(f"Failed to fetch data - Status code: {response.status_code}")
-    return df
+    Matchups = fantrax_public_json("getLeagueInfo", leagueId=league_id)
+    return pd.DataFrame(Matchups)
 
 @st.cache_data()
 def get_draft_history() -> pd.DataFrame:
@@ -2044,9 +2075,7 @@ def get_fantrax_roster_rules(year: int = current_year) -> dict:
     """Lineup limits as configured in the Fantrax league (falls back to the known setup)."""
     league_id = league_ids.get(year)
     try:
-        response = requests.get(f"https://www.fantrax.com/fxea/general/getLeagueInfo?leagueId={league_id}", timeout=20)
-        response.raise_for_status()
-        rules = response.json().get("rosterInfo") or {}
+        rules = fantrax_public_json("getLeagueInfo", leagueId=league_id).get("rosterInfo") or {}
         if rules.get("positionConstraints"):
             return rules
     except Exception:

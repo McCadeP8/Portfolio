@@ -35,6 +35,8 @@ jobs:
       DISCORD_WEBHOOK_URLS: ${{ secrets.DISCORD_WEBHOOK_URLS }}
       DISCORD_WEBHOOK_URL_MOBILE: ${{ secrets.DISCORD_WEBHOOK_URL_MOBILE }}
       DISCORD_WEBHOOK_URL_WEB: ${{ secrets.DISCORD_WEBHOOK_URL_WEB }}
+      # Fantrax's public API needs a key since December 2026 (a single-league key for the SBC league).
+      SBC_FANTRAX_API_KEY: ${{ secrets.SBC_FANTRAX_API_KEY }}
 
     steps:
       - name: Checkout code
