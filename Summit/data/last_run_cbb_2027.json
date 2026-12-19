@@ -1,15 +1,15 @@
 {
-  "run_at": "2026-12-18T16:30:58",
+  "run_at": "2026-12-19T15:37:34",
   "season": 2027,
   "teams": 365,
-  "games": 6072,
-  "final": 2429,
-  "box_scores": 1953,
+  "games": 6071,
+  "final": 2470,
+  "box_scores": 1985,
   "top5_net": [
     "Illinois",
     "Vanderbilt",
     "Houston",
     "Utah State",
-    "Texas"
+    "LSU"
   ]
 }
