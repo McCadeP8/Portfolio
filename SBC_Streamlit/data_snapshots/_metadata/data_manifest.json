@@ -1,45 +1,45 @@
 {
   "datasets": [
     {
-      "bytes": 254998,
+      "bytes": 255017,
       "columns": 24,
-      "modified_at": "2026-12-19T14:30:41.733273+00:00",
+      "modified_at": "2026-12-20T14:46:34.636255+00:00",
       "path": "all_team_stats_history.parquet",
       "row_groups": 1,
       "rows": 8820,
-      "sha256": "2aae64c6c260724d20d1bf2ff3ce55fb8c92ef6950c72f72550357e1290dd86b"
+      "sha256": "e48d91a48dd64ac5d1db2050ecf6f5b030e56fbe9e3ecbefe2d2c58252a0da6f"
     },
     {
-      "bytes": 333374,
+      "bytes": 333425,
       "columns": 7,
-      "modified_at": "2026-12-19T14:30:54.291270+00:00",
+      "modified_at": "2026-12-20T14:46:57.254288+00:00",
       "path": "all_time_rosters_history.parquet",
       "row_groups": 12,
       "rows": 552768,
-      "sha256": "d7ea37a686360dd9d89c59b6293b569f2097d7d55e7db1b64171f2defb237d3b"
+      "sha256": "b9388b20e35eda243132a31a47ebc5af598eaf91a3e72fd7d9fc25027d4ee08a"
     },
     {
-      "bytes": 56031,
+      "bytes": 56029,
       "columns": 14,
-      "modified_at": "2026-12-19T14:30:56.276270+00:00",
+      "modified_at": "2026-12-20T14:46:59.263292+00:00",
       "path": "all_time_scores.parquet",
       "row_groups": 1,
       "rows": 7945,
-      "sha256": "9912a420724298acd667d341172ecd2cd0cc42be09586769b52861e12f3574cc"
+      "sha256": "6194f9b29b5abcf6057091ca49a056e253fa5572e4bdd218d7674cb706c48712"
     },
     {
-      "bytes": 35138,
+      "bytes": 35140,
       "columns": 9,
-      "modified_at": "2026-12-19T14:30:56.676270+00:00",
+      "modified_at": "2026-12-20T14:46:59.609293+00:00",
       "path": "all_time_standings.parquet",
       "row_groups": 1,
       "rows": 7770,
-      "sha256": "7e5b2beef1894f84a5e2f02e982c269e3be76e0f2f42b6f22211ce49c7fe274d"
+      "sha256": "b5b39967803e26d55885e2dcda17e2e9a8ede80afa67a6f0b4f1aba719566da0"
     },
     {
       "bytes": 15511490,
       "columns": 9,
-      "modified_at": "2026-12-19T14:29:25.569256+00:00",
+      "modified_at": "2026-12-20T14:45:13.109090+00:00",
       "path": "data_snapshots/pbp/pbp_stat_events_202021.parquet",
       "row_groups": 1,
       "rows": 766814,
@@ -48,7 +48,7 @@
     {
       "bytes": 17677832,
       "columns": 9,
-      "modified_at": "2026-12-19T14:29:25.671256+00:00",
+      "modified_at": "2026-12-20T14:45:13.211090+00:00",
       "path": "data_snapshots/pbp/pbp_stat_events_202122.parquet",
       "row_groups": 1,
       "rows": 872686,
@@ -57,7 +57,7 @@
     {
       "bytes": 17843382,
       "columns": 9,
-      "modified_at": "2026-12-19T14:29:25.773256+00:00",
+      "modified_at": "2026-12-20T14:45:13.312090+00:00",
       "path": "data_snapshots/pbp/pbp_stat_events_202223.parquet",
       "row_groups": 1,
       "rows": 884971,
@@ -66,7 +66,7 @@
     {
       "bytes": 17846728,
       "columns": 9,
-      "modified_at": "2026-12-19T14:29:25.874256+00:00",
+      "modified_at": "2026-12-20T14:45:13.412091+00:00",
       "path": "data_snapshots/pbp/pbp_stat_events_202324.parquet",
       "row_groups": 1,
       "rows": 885114,
@@ -75,7 +75,7 @@
     {
       "bytes": 17948412,
       "columns": 9,
-      "modified_at": "2026-12-19T14:29:25.975256+00:00",
+      "modified_at": "2026-12-20T14:45:13.513091+00:00",
       "path": "data_snapshots/pbp/pbp_stat_events_202425.parquet",
       "row_groups": 1,
       "rows": 887185,
@@ -84,25 +84,25 @@
     {
       "bytes": 18641503,
       "columns": 9,
-      "modified_at": "2026-12-19T14:29:26.081256+00:00",
+      "modified_at": "2026-12-20T14:45:13.618091+00:00",
       "path": "data_snapshots/pbp/pbp_stat_events_202526.parquet",
       "row_groups": 1,
       "rows": 915437,
       "sha256": "8c775f985c3ace7c9fc8ca67c44d7504faf3e3431bafc4572edaf28f2a983f65"
     },
     {
-      "bytes": 4579481,
+      "bytes": 4623730,
       "columns": 9,
-      "modified_at": "2026-12-19T14:31:06.877271+00:00",
+      "modified_at": "2026-12-20T14:47:08.730313+00:00",
       "path": "data_snapshots/pbp/pbp_stat_events_202627.parquet",
       "row_groups": 7,
-      "rows": 306246,
-      "sha256": "acabd2da633596c0fc1f2267bd03379eb01a241bbe02a2fb1fc858cfb87bd9fd"
+      "rows": 309247,
+      "sha256": "cf22d60a6a69dd85bc63c84a1393243bea8cb42db0e0ea736be76bff198408e2"
     },
     {
       "bytes": 4796701,
       "columns": 14,
-      "modified_at": "2026-12-19T14:29:26.119256+00:00",
+      "modified_at": "2026-12-20T14:45:13.656091+00:00",
       "path": "data_snapshots/shots/nba_shots_202021.parquet",
       "row_groups": 1,
       "rows": 190968,
@@ -111,7 +111,7 @@
     {
       "bytes": 5461604,
       "columns": 14,
-      "modified_at": "2026-12-19T14:29:26.149256+00:00",
+      "modified_at": "2026-12-20T14:45:13.686091+00:00",
       "path": "data_snapshots/shots/nba_shots_202122.parquet",
       "row_groups": 1,
       "rows": 216715,
@@ -120,7 +120,7 @@
     {
       "bytes": 5467617,
       "columns": 14,
-      "modified_at": "2026-12-19T14:29:26.179256+00:00",
+      "modified_at": "2026-12-20T14:45:13.715091+00:00",
       "path": "data_snapshots/shots/nba_shots_202223.parquet",
       "row_groups": 1,
       "rows": 217159,
@@ -129,7 +129,7 @@
     {
       "bytes": 5528640,
       "columns": 14,
-      "modified_at": "2026-12-19T14:29:26.209256+00:00",
+      "modified_at": "2026-12-20T14:45:13.745091+00:00",
       "path": "data_snapshots/shots/nba_shots_202324.parquet",
       "row_groups": 1,
       "rows": 218687,
@@ -138,7 +138,7 @@
     {
       "bytes": 5566628,
       "columns": 14,
-      "modified_at": "2026-12-19T14:29:26.240256+00:00",
+      "modified_at": "2026-12-20T14:45:13.776091+00:00",
       "path": "data_snapshots/shots/nba_shots_202425.parquet",
       "row_groups": 1,
       "rows": 219527,
@@ -147,54 +147,54 @@
     {
       "bytes": 5673269,
       "columns": 14,
-      "modified_at": "2026-12-19T14:29:26.271256+00:00",
+      "modified_at": "2026-12-20T14:45:13.807091+00:00",
       "path": "data_snapshots/shots/nba_shots_202526.parquet",
       "row_groups": 1,
       "rows": 220268,
       "sha256": "57e83ba14716f476ade56963c05d56a4578a681ad89570cf002888a035b55ce3"
     },
     {
-      "bytes": 1407676,
+      "bytes": 1423134,
       "columns": 14,
-      "modified_at": "2026-12-19T14:31:00.599270+00:00",
+      "modified_at": "2026-12-20T14:47:03.448301+00:00",
       "path": "data_snapshots/shots/nba_shots_202627.parquet",
       "row_groups": 2,
-      "rows": 72275,
-      "sha256": "b88d59f39bd85005f10224367452e1b708e3c05cb6215a1b9190faee7f8dde86"
+      "rows": 72976,
+      "sha256": "371d4fbfcc48d174beca14ee629dfc79e2a02e954e0be2f7f66d7c9d0001786e"
     },
     {
       "bytes": 37986,
       "columns": 2,
-      "modified_at": "2026-12-19T14:29:26.276256+00:00",
+      "modified_at": "2026-12-20T14:45:13.812092+00:00",
       "path": "fantrax_players_snapshot.parquet",
       "row_groups": 1,
       "rows": 1814,
       "sha256": "e4c889d9ee5779fc8aea25b5030156ae62944a5b8ffbe359049ca1df4ef08c11"
     },
     {
-      "bytes": 2270321,
+      "bytes": 2271385,
       "columns": 34,
-      "modified_at": "2026-12-19T14:30:59.367270+00:00",
+      "modified_at": "2026-12-20T14:47:02.655300+00:00",
       "path": "nba_player_game_boxscores_2021_2026.parquet",
       "row_groups": 4,
-      "rows": 163599,
-      "sha256": "80cdb21dc155e19d6bd749642997d35ca68d309edcc0e2afe85bcb3796b4d309"
+      "rows": 163678,
+      "sha256": "413170414d0840068ec9152311b49b0407c68ee00e2a945fe88d398b34ee15d4"
     },
     {
-      "bytes": 2564927,
+      "bytes": 2565703,
       "columns": 38,
-      "modified_at": "2026-12-19T14:31:13.395271+00:00",
+      "modified_at": "2026-12-20T14:47:15.179326+00:00",
       "path": "sbc_player_matchup_stats.parquet",
       "row_groups": 3,
-      "rows": 129357,
-      "sha256": "af1bc21732bbff465effbc0f1b16f181e2c7ca427129e0dc692c173d98fb50d5"
+      "rows": 129383,
+      "sha256": "e68c6d3bc80f45f8cec76441a230194d4b27a0cc2c40306ef42a31f2453e78c4"
     }
   ],
-  "generated_at": "2026-12-19T14:31:13.623996+00:00",
+  "generated_at": "2026-12-20T14:47:15.374102+00:00",
   "schema_version": 1,
   "totals": {
-    "bytes": 149503738,
+    "bytes": 149565355,
     "files": 21,
-    "rows": 7746125
+    "rows": 7749932
   }
 }
