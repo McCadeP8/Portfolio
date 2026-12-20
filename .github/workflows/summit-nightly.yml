@@ -10,7 +10,9 @@ name: Summit nightly
 #   python -m summit.cbb.build --history   /   python -m summit.cfb.build --history
 on:
   schedule:
-    - cron: "50 10 * * *"   # 10:50 UTC = 3:50 AM Mountain, after late West Coast tips
+    # 08:17 UTC = 1:17 AM Mountain, after late West Coast finishes. GitHub often starts
+    # scheduled runs hours late, so this leaves room to land by morning.
+    - cron: "17 8 * * *"
   workflow_dispatch:
 
 permissions:
