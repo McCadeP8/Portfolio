@@ -81,6 +81,8 @@ export interface ModelData {
 }
 
 export interface LogGame {
+  /** game id (live season only): opens the game's preview/recap */
+  gid?: string;
   date: string; opp: string | null; oppName: string; loc: "H" | "A" | "N";
   pf: number | null; pa: number | null; done: boolean; win: boolean | null;
   quad: 1 | 2 | 3 | 4; conf: boolean; post?: boolean; note?: string | null; winProb?: number;

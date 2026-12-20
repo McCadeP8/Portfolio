@@ -59,7 +59,7 @@ export function liveUniverse(d: LiveData, mode: "projected" | "today"): Universe
       let winProb: number | undefined;
       if (!g.done && o) winProb = matchup(me, o, d.sd, loc === "H" ? d.hca : loc === "A" ? -d.hca : 0).p;
       return {
-        date: g.d, opp: o ? opp : null, oppName: o?.name ?? (home ? g.an : g.hn), loc, pf, pa, done: g.done,
+        gid: g.id, date: g.d, opp: o ? opp : null, oppName: o?.name ?? (home ? g.an : g.hn), loc, pf, pa, done: g.done,
         win: g.done && pf != null && pa != null ? pf > pa : null, quad: quadOf(o?.idx, loc), conf: g.c,
         post: g.post || (!!cut && g.d > cut), note: g.note, winProb,
       };

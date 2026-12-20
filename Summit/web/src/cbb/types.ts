@@ -93,6 +93,8 @@ export interface ModelData {
 
 /** A game from one team's point of view (team sheets, compare). */
 export interface LogGame {
+  /** game id (live season only): opens the game's preview/recap */
+  gid?: string;
   date: string; opp: string | null; oppName: string; loc: "H" | "A" | "N";
   pf: number | null; pa: number | null; done: boolean; win: boolean | null;
   quad: 1 | 2 | 3 | 4 | null; q1a: boolean; conf: boolean; note?: string | null;

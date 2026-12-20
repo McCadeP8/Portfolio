@@ -89,7 +89,7 @@ export function ScheduleView({ games, filters, detail, intro, onTeam, emptyNote 
   };
   const [day, setDay] = useState<string>(initialDay);
   const [filter, setFilter] = useState<string>("all");
-  const [sort, setSort] = useState<Sort>("time");
+  const [sort, setSort] = useState<Sort>("stakes");
   // ?g=<game id> opens that game (shareable link); ?d=<YYYY-MM-DD> picks the day
   const [open, setOpenState] = useState<SchedGame | null>(() => {
     const id = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("g");
@@ -104,6 +104,16 @@ export function ScheduleView({ games, filters, detail, intro, onTeam, emptyNote 
     history.replaceState(null, "", `#${path}${qs ? `?${qs}` : ""}`);
   };
   useEffect(() => { if (!days.includes(day) && days.length) setDay(initialDay()); }, [days]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a game link (e.g. from a team's game log) while this tab is already showing
+  useEffect(() => {
+    const on = () => {
+      const id = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("g");
+      const gg = id ? games.find((x) => x.id === id) : undefined;
+      if (gg) { setOpenState(gg); setDay(dayKey(gg.date)); }
+    };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, [games]);
 
   const i = days.indexOf(day);
   const strip = days.slice(Math.max(0, i - 3), Math.max(0, i - 3) + 7);
@@ -198,6 +208,8 @@ function GameCard({ g, onOpen }: { g: SchedGame; onOpen: () => void }) {
         {g.note && <span className="gc-note">{g.note}</span>}
         {g.tags.map((t) => <span key={t} className="gc-tag">{t}</span>)}
         {upset && <span className="gc-tag upset">Upset</span>}
+        {g.confGame ? <span className="gc-tag conf gc-corner" title="Conference game">Conf</span>
+          : !g.tags.includes("CFP") && !g.tags.includes("Bowl") && <span className="gc-tag gc-corner" title="Non-conference game">N-Conf</span>}
       </div>
       <CardSide t={g.away} score={g.as} won={hw == null ? null : !hw} p={g.pHome == null ? null : 1 - g.pHome} stake={topStake(g.stakes.a, hw != null)} />
       <CardSide t={g.home} score={g.hs} won={hw} p={g.pHome} stake={topStake(g.stakes.h, hw != null)} />
@@ -490,4 +502,11 @@ export function Form({ games }: { games: { win: boolean | null; label: string }[
       {games.map((g, i) => <i key={i} className={g.win ? "w" : "l"} title={g.label}>{g.win ? "W" : "L"}</i>)}
     </span>
   );
+}
+
+/** Go to a game's preview / recap on the Schedule tab (works from any tab). */
+export function openGame(sport: "cbb" | "cfb", gid: string) {
+  const h = `${sport}/schedule?g=${gid}`;
+  if (window.location.hash.slice(1) === h) window.dispatchEvent(new HashChangeEvent("hashchange"));
+  else window.location.hash = h;
 }

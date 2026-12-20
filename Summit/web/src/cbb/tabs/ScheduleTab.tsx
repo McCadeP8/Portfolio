@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Universe } from "../types";
 import type { Ctx } from "../CbbApp";
 import { matchup } from "../bracket";
@@ -15,6 +15,11 @@ export function ScheduleTab({ ctx }: { ctx: Ctx }) {
   const { live } = ctx;
   const u = ctx.universe("live")!;
   const [open, setOpen] = useState<string | null>(null);
+  useEffect(() => {
+    const on = () => { if (new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("g")) setOpen(null); };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
   const byId = useMemo(() => new Map(live.teams.map((t) => [t.id, t])), [live]);
   const avgO = useMemo(() => live.teams.reduce((a, t) => a + t.adjo, 0) / live.teams.length, [live]);
 

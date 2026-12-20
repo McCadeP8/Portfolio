@@ -78,23 +78,29 @@ export function CompareTab({ ctx }: { ctx: Ctx }) {
 
       {teams.length > 0 && (
         <>
-          <div className="cmp-cards" style={{ gridTemplateColumns: `repeat(${teams.length}, minmax(0, 1fr))` }}>
-            {teams.map((t, i) => (
-              <div key={t.id} className="cmp-card">
-                <button className="cmp-x" onClick={() => setIds(ids.filter((x) => x !== t.id))}>×</button>
-                {hide ? <div className="blind-big">{letter(i)}</div> : <Logo t={t} size={54} />}
-                <div className="cmp-name">{hide ? `Team ${letter(i)}` : t.name}</div>
-                <div className="muted">{hide ? "Conference hidden" : t.conf} · {rec(t.w, t.l)}</div>
-                {u.actual && !hide && <div className="cmp-seed">{u.actual.seeds.has(t.id) ? `Actual: ${u.actual.seeds.get(t.id)} seed` : "Actual: not selected"}</div>}
-                {u.live && <div className="cmp-seed">Bid {pct((t as LiveTeam).proj.bid)} · avg seed {(t as LiveTeam).proj.avgSeed?.toFixed(1) ?? "–"}</div>}
-                {!hide && <button className="link" onClick={() => setOpen(t.id)}>Full team sheet →</button>}
-              </div>
-            ))}
-          </div>
           {blind && !revealed && <p className="center"><button className="btn mt" onClick={() => setRevealed(true)}>Reveal the teams</button></p>}
 
           <div className="table-wrap mt">
             <table className="rankings cmp-table">
+              <colgroup><col className="cmp-labelcol" />{teams.map((t) => <col key={t.id} className="cmp-teamcol" />)}</colgroup>
+              <thead>
+                <tr>
+                  <th />
+                  {teams.map((t, i) => (
+                    <th key={t.id} className="cmp-head">
+                      <div className="cmp-card">
+                        <button className="cmp-x" onClick={() => setIds(ids.filter((x) => x !== t.id))}>×</button>
+                        {hide ? <div className="blind-big">{letter(i)}</div> : <Logo t={t} size={48} />}
+                        <div className="cmp-name">{hide ? `Team ${letter(i)}` : t.name}</div>
+                        <div className="muted small">{hide ? "Conference hidden" : t.conf} · {rec(t.w, t.l)}</div>
+                        {u.actual && !hide && <div className="cmp-seed small">{u.actual.seeds.has(t.id) ? `Actual: ${u.actual.seeds.get(t.id)} seed` : "Actual: not selected"}</div>}
+                        {u.live && <div className="cmp-seed small">Bid {pct((t as LiveTeam).proj.bid)} · avg seed {(t as LiveTeam).proj.avgSeed?.toFixed(1) ?? "–"}</div>}
+                        {!hide && <button className="link small" onClick={() => setOpen(t.id)}>Full team sheet →</button>}
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
               <tbody>
                 {METRICS.map((m, mi) => {
                   const vals = teams.map((t) => m.v(t));
@@ -103,7 +109,7 @@ export function CompareTab({ ctx }: { ctx: Ctx }) {
                   return (
                     <tr key={m.label} className={mi === 0 || METRICS[mi - 1]!.group !== m.group ? "group-start" : ""}>
                       <td className="left cmp-metric"><span className="muted small">{mi === 0 || METRICS[mi - 1]!.group !== m.group ? m.group : ""}</span> {m.label}</td>
-                      {teams.map((t, i) => <td key={t.id} className={`num ${best !== null && vals[i] === best ? "best" : ""}`}>{m.f(t)}</td>)}
+                      {teams.map((t, i) => <td key={t.id} className={`cmp-val ${best !== null && vals[i] === best ? "best" : ""}`}>{m.f(t)}</td>)}
                     </tr>
                   );
                 })}

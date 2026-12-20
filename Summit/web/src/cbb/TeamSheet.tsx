@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { openGame } from "../schedule/Schedule";
 import type { LiveTeam, LogGame, Sheet, Universe } from "./types";
 import { Logo, RankChip, SeedDist, pct, rec, sgn } from "./ui";
 
@@ -23,9 +24,10 @@ const dateFmt = (s: string) => new Date(s).toLocaleDateString("en-US", { month: 
 function GameRow({ g, u, onTeam }: { g: LogGame; u: Universe; onTeam?: (id: string) => void }) {
   const o = g.opp ? u.byId.get(g.opp) : undefined;
   return (
-    <div className={`ts-game ${g.win === true ? "w" : g.win === false ? "l" : "f"}`}>
+    <div className={`ts-game ${g.win === true ? "w" : g.win === false ? "l" : "f"}${g.gid ? " clickable" : ""}`}
+      onClick={g.gid ? () => openGame("cbb", g.gid!) : undefined} title={g.gid ? (g.done ? "Open the recap" : "Open the preview") : undefined}>
       <span className="ts-loc">{g.loc === "H" ? "vs" : g.loc === "A" ? "@" : "N"}</span>
-      {o ? <span className="ts-opp" onClick={() => onTeam?.(o.id)}><Logo t={o} size={14} />{o.name} <span className="muted">{o.net}</span></span>
+      {o ? <span className="ts-opp" onClick={g.gid ? undefined : () => onTeam?.(o.id)}><Logo t={o} size={14} />{o.name} <span className="muted">{o.net}</span></span>
         : <span className="ts-opp muted">{g.oppName}</span>}
       {g.q1a && <span className="q1a" title="Quadrant 1-A">A</span>}
       <span className="ts-res">
@@ -43,7 +45,7 @@ export function NextUp({ g, after, u, onTeam }: { g: LogGame; after: LogGame[]; 
     <div className="nextup">
       <div className="nu-main">
         <div className="nu-label">Next up</div>
-        <div className="nu-game" onClick={() => o && onTeam?.(o.id)}>
+        <div className="nu-game" onClick={() => (g.gid ? openGame("cbb", g.gid) : o && onTeam?.(o.id))}>
           <span className="nu-date">{new Date(g.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span>
           <span className="nu-vs">{g.loc === "A" ? "at" : "vs"}</span>
           <Logo t={o} size={40} />
@@ -61,7 +63,7 @@ export function NextUp({ g, after, u, onTeam }: { g: LogGame; after: LogGame[]; 
           {after.map((x, i) => {
             const oo = x.opp ? u.byId.get(x.opp) : undefined;
             return (
-              <div key={i} className="nu-row" onClick={() => oo && onTeam?.(oo.id)}>
+              <div key={i} className="nu-row" onClick={() => (x.gid ? openGame("cbb", x.gid) : oo && onTeam?.(oo.id))}>
                 <span className="muted">{new Date(x.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
                 <span>{x.loc === "A" ? "@" : x.loc === "N" ? "N" : "vs"}</span>
                 <Logo t={oo} size={16} /><span className="nu-row-name">{oo?.name ?? x.oppName}</span>

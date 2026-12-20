@@ -115,3 +115,6 @@
 .mix-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--light); }
 .edges th { font-size: 0.78em; }
 .edges td.edge-cell { text-align: center; }
+
+.gc-tag.conf { border-color: var(--light); color: var(--light); }
+.gc-tag.gc-corner { margin-left: auto; }
