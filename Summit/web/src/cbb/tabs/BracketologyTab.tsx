@@ -68,7 +68,7 @@ export function BracketologyTab({ ctx }: { ctx: Ctx }) {
       </div>
       <p className="hint">
         {mode === "projected"
-          ? <>The rest of the season and all 32 conference tournaments played {ctx.live.sims.toLocaleString()} times. Each simulated Selection Sunday, the committee model picks and seeds a 76-team field. This bracket uses the average résumé across those simulations; the projected conference champions get the auto bids.</>
+          ? <>The rest of the season and all 32 conference tournaments played {ctx.live.sims.toLocaleString()} times. Each simulated Selection Sunday, the committee model picks and seeds a 76-team field, with a little noise for how the real committee might differ, so the bid odds add up to 7,600%. This bracket uses the average résumé across those simulations; the projected conference champions get the auto bids.</>
           : <>Today's résumés, with each conference's current leader taking the auto bid. Early in the season this is a snapshot, not a forecast.</>}
         {" "}Click any team to open its team sheet.
       </p>

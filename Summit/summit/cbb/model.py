@@ -33,6 +33,12 @@ FEATURES = {
     "conf": ("Conference strength", "average efficiency of the conference"),
 }
 NAMES = list(FEATURES)
+
+# How unsure we are that the real committee matches the model. The selection score is fit as a
+# pairwise logistic model, so Gumbel noise at scale 1 reproduces its own pairwise odds
+# (P(i picked over j) = sigmoid(sel_i - sel_j)). Checked leave-one-season-out on 2022-2026: scale 1
+# gave the best log loss and Brier score of the scales tried (0 = "the model is always right").
+COMMITTEE_NOISE = 1.0
 # The committee should never reward a worse résumé: weights are constrained to these signs.
 SIGNS = {"net": 1, "em": 1, "wab": 1, "sor": 1, "q1w": 1, "q1a": 1, "q12w": 1, "badl": -1,
          "losses": -1, "sos": 1, "ncsos": 1, "rnw": 1, "conf": 1}

@@ -277,6 +277,8 @@ def simulate(g: pd.DataFrame, t: pd.DataFrame, model: M.CommitteeModel, hca: flo
         tt["em_rank"] = pd.Series(em[s], index=teams).rank(ascending=False, method="min").astype(int)
         tt["sor_rank"] = tt.sor_raw.rank(ascending=False, method="min").astype(int)
         sc = model.scores(tt)
+        # the committee may not see it the way the model does: noisy selection, calibrated on past brackets
+        sc["sel"] = sc.sel + M.COMMITTEE_NOISE * rng.gumbel(size=n)
         autos = {c: teams[champ_mat[s, j]] for j, c in enumerate(confs)}
         order = M.build_field(sc, autos, n_at_large)
         lines = M.seed_lines(order, set(autos.values()), n_play_auto, n_play_al)
