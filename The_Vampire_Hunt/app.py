@@ -1132,6 +1132,21 @@ active_vampire_name = st.selectbox(
 VAMPIRE_TEAM["name"] = active_vampire_name
 active_vampire_label = f"{active_vampire_name} the Vampire"
 snapshot = load_snapshot()
+# Bump to wipe data cached by older code on the next run in each server
+# process. A push alone doesn't: finished weeks stay cached for 12 hours, and
+# an unchanged function keeps its old entries. (2: rosters cached while
+# Fantrax refused calls without an API key had no player names.)
+CACHE_GENERATION = 2
+
+
+@st.cache_resource(show_spinner=False)
+def _cache_generation(generation: int) -> int:
+    st.cache_data.clear()
+    _player_directory_index.clear()
+    return generation
+
+
+_cache_generation(CACHE_GENERATION)
 prefetch_nfl_weeks(int(snapshot.get("current_week", 1)))
 active_week, nfl_season = automatic_active_week(snapshot)
 prefetch_weeks(range(1, active_week + 1))
