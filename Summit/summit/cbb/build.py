@@ -28,6 +28,7 @@ from summit.cbb import model as M
 from summit.cbb import project as P
 from summit.cbb import ratings as R
 from summit.ingest import espn_cbb
+from summit.stakes import carry_stakes, lines_of, recent_done, team_colors
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
@@ -179,6 +180,30 @@ def today_autos(t: pd.DataFrame, sc: pd.DataFrame) -> dict[str, str]:
     return out
 
 
+BOX_COLS = ["fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "orb", "drb", "ast", "stl", "blk", "tov", "pf"]
+
+
+def recent_box(games: pd.DataFrame, box: pd.DataFrame) -> dict:
+    """Team box scores for recently finished games: {"cols": BOX_COLS, "games": {game: {"h": [...], "a": [...]}}}."""
+    out: dict = {"cols": BOX_COLS, "games": {}}
+    if box.empty:
+        return out
+    rec = games[games.game_id.astype(str).isin(recent_done(games.game_id, games.date, games.completed))]
+    b = box.set_index(["game_id", "team_id"])
+    for r in rec.itertuples():
+        row = {}
+        for side, tid in (("h", r.home_id), ("a", r.away_id)):
+            if (r.game_id, tid) in b.index:
+                x = b.loc[(r.game_id, tid)]
+                row[side] = [None if pd.isna(x.get(c)) else int(x.get(c)) for c in BOX_COLS]
+        if len(row) == 2:
+            hl, al = lines_of(getattr(r, "home_lines", None)), lines_of(getattr(r, "away_lines", None))
+            if hl and al:
+                row["lines"] = {"h": hl, "a": al}
+            out["games"][str(r.game_id)] = row
+    return out
+
+
 def build_live(season: int, S, model, espn_map, n_sims: int) -> None:
     raw = DATA / "raw" / "espn_cbb"
     prev = DATA / f"box_cbb_{season}.parquet"
@@ -225,6 +250,7 @@ def build_live(season: int, S, model, espn_map, n_sims: int) -> None:
 
     Z, PZ = model.z(t), model.z(proj_t)
     team_rows = []
+    colors = team_colors(games)
     for r in teams.itertuples():
         tid = r.team_id
         tr = t.loc[tid]
@@ -233,6 +259,7 @@ def build_live(season: int, S, model, espn_map, n_sims: int) -> None:
             "id": tid, "name": r.short, "full": r.team, "abbr": r.abbr, "mascot": r.mascot,
             "logo": r.logo, "conf": r.conf, "confName": r.conf_name, "state": r.state, "city": r.city,
             "arena": arena.get(tid), "ow": int(rec.get(tid, (0, 0))[0]), "ol": int(rec.get(tid, (0, 0))[1]),
+            "color": colors.get(tid, (None, None))[0], "alt": colors.get(tid, (None, None))[1],
             **_sheet(tr), "sel": _r(sc.sel[tid]), "seed": _r(sc.seed[tid]),
             "z": [_r(v, 2) for v in Z.loc[tid]],
             "proj": {"bid": _r(p.p_bid), "auto": _r(p.p_auto), "playin": _r(p.p_playin),
@@ -256,6 +283,9 @@ def build_live(season: int, S, model, espn_map, n_sims: int) -> None:
         "format": FORMAT_76, "hca": hca, "sd": sd, "sims": n_sims,
         "gamesPlayed": int(done), "gamesLeft": int((~g.done).sum()),
         "teams": team_rows, "games": game_rows,
+        "stakes": carry_stakes(SITE / f"cbb_{season}.json", sim["stakes"],
+                               recent_done(games.game_id, games.date, games.completed)),
+        "box": recent_box(games, box),
         "conferences": {c: {**{k: v for k, v in f.items()}, "rounds": [{"enter": r_["enter"], "games": r_["games"], **({"reseed": True} if r_.get("reseed") else {})} for r_ in C.rounds_of(f)]}
                         for c, f in sim["formats"].items()},
         "today": {"order": order_today, "autos": autos},

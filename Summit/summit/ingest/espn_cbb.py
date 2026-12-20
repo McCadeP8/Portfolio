@@ -84,6 +84,11 @@ def _parse_event(e: dict, d1: set[str]) -> dict | None:
         "venue": venue.get("fullName"), "venue_city": addr.get("city"), "venue_state": addr.get("state"),
         "note": notes[0].get("headline") if notes else None,
         "ot": max(0, int((e["status"].get("period") or 2)) - 2) if st.get("completed") else 0,
+        **{f"{side}_{k}": comp[side]["team"].get(src) for side in ("home", "away")
+           for k, src in (("color", "color"), ("alt_color", "alternateColor"))},
+        # points by period ("43,45"), for halftime scores in recaps
+        **{f"{side}_lines": ",".join(str(int(x.get("value") or 0)) for x in comp[side].get("linescores") or []) or None
+           for side in ("home", "away")},
     }
 
 

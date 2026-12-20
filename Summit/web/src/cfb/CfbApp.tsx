@@ -7,6 +7,8 @@ import { SheetsTab } from "./tabs/SheetsTab";
 import { CompareTab } from "./tabs/CompareTab";
 import { LabTab } from "./tabs/LabTab";
 import { ModelTab } from "./tabs/ModelTab";
+import { ConferencesTab } from "./tabs/ConferencesTab";
+import { ScheduleTab } from "./tabs/ScheduleTab";
 import "../cbb/cbb.css";
 import "./cfb.css";
 
@@ -16,6 +18,8 @@ export const LIVE_FMT = formatFor(LIVE_SEASON).teams;
 const TABS = [
   { id: "playoff", label: "Playoff Projection" },
   { id: "sheets", label: "Team Résumés" },
+  { id: "conferences", label: "Conferences" },
+  { id: "schedule", label: "Schedule" },
   { id: "compare", label: "Compare Résumés" },
   { id: "lab", label: "Committee Lab" },
   { id: "model", label: "The Model" },
@@ -122,6 +126,8 @@ export default function CfbApp() {
         <main>
           {tab === "playoff" && <PlayoffTab ctx={ctx} />}
           {tab === "sheets" && <SheetsTab ctx={ctx} />}
+          {tab === "conferences" && <ConferencesTab ctx={ctx} />}
+          {tab === "schedule" && <ScheduleTab ctx={ctx} />}
           {tab === "compare" && <CompareTab ctx={ctx} />}
           {tab === "lab" && <LabTab ctx={ctx} />}
           {tab === "model" && <ModelTab ctx={ctx} />}

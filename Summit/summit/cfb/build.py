@@ -23,6 +23,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from summit.stakes import STAKE_DAYS, carry_stakes, game_stakes, lines_of, recent_done, team_colors
 from summit.cfb import history as H
 from summit.cfb import model as M
 from summit.cfb import ratings as R
@@ -260,12 +261,23 @@ def simulate(g: pd.DataFrame, t: pd.DataFrame, log: pd.DataFrame, model: M.Commi
         cnt["sor"][si, j] += won - R.win_prob(top25_pw - pw.get(opp, fcs_pw) + e, sd)
 
     drift_sd = 4.0 * (1 - progress)
+    # games in the next week between two FBS teams: record each result for the win/lose splits
+    left = left.reset_index(drop=True)
+    day = (pd.to_datetime(left.date, utc=True) - pd.to_datetime(left.date, utc=True).min()).dt.days
+    watch = left[(day <= STAKE_DAYS) & left.home.isin(pos) & left.away.isin(pos)].assign(day=day)
+    watch_k = {k: j for j, k in enumerate(watch.index)}
+    home_won = np.zeros((n_sims, len(watch)), dtype=bool)
+    in_field = np.zeros((n_sims, len(teams)))
+    has_bye = np.zeros((n_sims, len(teams)))
+    seed_of = np.zeros((n_sims, len(teams)), dtype=int)
     for si in range(n_sims):
         p_now = pw + rng.normal(0, drift_sd, len(pw))
-        for r in left.itertuples():
+        for k, r in enumerate(left.itertuples()):
             loc = 0 if r.neutral else 1
             m = p_now.get(r.home, fcs_pw) - p_now.get(r.away, fcs_pw) + hca * loc
             hw = rng.random() < 0.5 * (1 + math.erf(m / (sd * math.sqrt(2))))
+            if k in watch_k:
+                home_won[si, watch_k[k]] = hw
             credit(si, r.home, r.away, loc, hw, r.conf)
             credit(si, r.away, r.home, -loc, not hw, r.conf)
         sim_champs = dict(champs)
@@ -304,11 +316,14 @@ def simulate(g: pd.DataFrame, t: pd.DataFrame, log: pd.DataFrame, model: M.Commi
             j = pos[x]
             field_n[j] += 1
             seed_n[j, k] += 1
+            in_field[si, j] = 1
+            seed_of[si, j] = k + 1
             if k < fmt["byes"]:
                 bye_n[j] += 1
+                has_bye[si, j] = 1
 
     proj = t.copy()
-    for k in ("w", "l", "rnw", "wab"):
+    for k in ("w", "l", "rnw", "wab", "cw", "cl"):
         proj[k] = t[k] + cnt[k].mean(0)
     proj["q1w"] = t.q1w + cnt["q1w"].mean(0)
     proj["q2w"] = t.q2w + cnt["q2w"].mean(0)
@@ -318,13 +333,43 @@ def simulate(g: pd.DataFrame, t: pd.DataFrame, log: pd.DataFrame, model: M.Commi
     odds = {c: dict(sorted(((k, v / n_sims) for k, v in d.items()), key=lambda kv: -kv[1])) for c, d in champ_wins.items()}
     proj_champs = dict(champs) | {c: next(iter(d)) for c, d in odds.items()}
     proj["champ"] = proj.index.isin(set(proj_champs.values())).astype(float)
+    stakes = game_stakes(watch, home_won, pos, np.array([None] * len(teams)),
+                         {"field": in_field, "bye": has_bye, "champ": cnt["champ"]}, {"seed": seed_of}, {})
     return {"field": field_n / n_sims, "bye": bye_n / n_sims, "seeds": seed_n / n_sims, "proj": proj,
-            "champOdds": odds, "projChamps": proj_champs, "w": proj.w, "l": proj.l}
+            "champOdds": odds, "projChamps": proj_champs, "w": proj.w, "l": proj.l, "cw": proj.cw, "cl": proj.cl,
+            "stakes": stakes}
 
 
 def last_season_prior(S: dict[int, dict]) -> pd.Series:
     t = S[max(S)]["teams"]
     return 0.4 * t.power
+
+
+BOX_COLS = {"yds": "total_yards", "pass": "net_passing_yards", "rush": "rushing_yards", "fd": "first_downs",
+            "c3": "third_down_conv", "a3": "third_down_att", "to": "turnovers", "pen": "penalties",
+            "peny": "penalty_yards", "top": "possession_sec", "patt": "pass_att", "ratt": "rushing_attempts"}
+
+
+def recent_box(sched: pd.DataFrame, team_games: pd.DataFrame) -> dict:
+    """Team box scores for recently finished games: {"cols": [...], "games": {game: {"h": [...], "a": [...]}}}."""
+    out: dict = {"cols": list(BOX_COLS), "games": {}}
+    if team_games.empty:
+        return out
+    ids = set(recent_done(sched.game_id, sched.start_utc, sched.completed))
+    b = team_games[team_games.game_id.astype(str).isin(ids)].drop_duplicates(["game_id", "home_away"])
+    for gid, grp in b.groupby("game_id"):
+        row = {}
+        for r in grp.to_dict("records"):
+            vals = [pd.to_numeric(r.get(c), errors="coerce") for c in BOX_COLS.values()]
+            row["h" if r["home_away"] == "home" else "a"] = [None if pd.isna(v) else round(float(v), 1) for v in vals]
+        if len(row) == 2:
+            g = sched[sched.game_id.astype(str) == str(gid)]
+            if not g.empty and "home_q_scores" in g:
+                hl, al = lines_of(g.home_q_scores.iat[0]), lines_of(g.away_q_scores.iat[0])
+                if hl and al:
+                    row["lines"] = {"h": hl, "a": al}
+            out["games"][str(gid)] = row
+    return out
 
 
 def build_live(season: int, S, model, sims: int) -> None:
@@ -394,6 +439,7 @@ def build_live(season: int, S, model, sims: int) -> None:
     pos = {x: i for i, x in enumerate(t.index)}
     wins = H.playoff_wins(sched)
     team_rows = []
+    colors = team_colors(sched)
     for r in fbs_t.itertuples():
         tid = r.team_id
         tr = t.loc[tid]
@@ -402,13 +448,18 @@ def build_live(season: int, S, model, sims: int) -> None:
         nt = fmt["teams"]
         proj = {"field": 1.0 if tid in field_proj else 0.0, "bye": 1.0 if tid in field_proj[: fmt["byes"]] else 0.0,
                 "seeds": [1.0 if field_proj.index(tid) == k else 0.0 for k in range(nt)] if tid in field_proj else [0.0] * nt,
-                "w": _r(tr.w, 1), "l": _r(tr.l, 1)}
+                "w": _r(tr.w, 1), "l": _r(tr.l, 1), "cw": _r(tr.cw, 1), "cl": _r(tr.cl, 1),
+                "title": 1.0 if champs.get(conf_of[tid]) == tid else 0.0}
         if sim:
             proj = {"field": _r(sim["field"][j]), "bye": _r(sim["bye"][j]), "seeds": [_r(x) for x in sim["seeds"][j]],
-                    "w": _r(sim["w"][tid], 1), "l": _r(sim["l"][tid], 1)}
+                    "w": _r(sim["w"][tid], 1), "l": _r(sim["l"][tid], 1),
+                    "cw": _r(sim["cw"][tid], 1), "cl": _r(sim["cl"][tid], 1),
+                    "title": 1.0 if champs.get(conf_of[tid]) == tid
+                    else _r(sim["champOdds"].get(conf_of[tid], {}).get(tid, 0.0))}
         team_rows.append({
             "id": tid, "name": r.short_name, "full": r.team, "abbr": r.abbr, "mascot": r.mascot, "logo": r.logo,
             "conf": conf_of[tid], "confName": r.conference,
+            "color": colors.get(tid, (None, None))[0], "alt": colors.get(tid, (None, None))[1],
             "state": None if v is None else v.state, "venue": None if v is None else v.venue, "city": None if v is None else v.city,
             "ow": rec.get(tid, [0, 0])[0], "ol": rec.get(tid, [0, 0])[1],
             **_sheet(tr), "score": _r(sc[tid]), "z": [_r(x, 2) for x in Z.loc[tid]],
@@ -428,6 +479,9 @@ def build_live(season: int, S, model, sims: int) -> None:
         "selected": selected, "selection": cut, "hasResults": sum(wins.values()) >= fmt["teams"] - 1,
         "weeks": [rk["week"] for rk in rankings], "champs": champs,
         "teams": team_rows, "games": game_rows, "sites": playoff_sites(sched),
+        "stakes": carry_stakes(SITE / f"cfb_{season}.json", sim["stakes"] if sim else {},
+                               recent_done(sched.game_id, sched.start_utc, sched.completed)),
+        "box": recent_box(sched, team_games),
         "today": {"order": order_today[:40], "field": field_today, "champs": today_champs},
         "projected": {"order": order_proj[:40], "field": field_proj, "champs": proj_champs,
                       "champOdds": {c: {k: _r(v) for k, v in list(o.items())[:4]} for c, o in (sim["champOdds"] if sim else {}).items()}},

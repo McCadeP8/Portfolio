@@ -16,6 +16,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from summit.stakes import game_stakes
 from summit.cbb import conferences as C
 from summit.cbb import model as M
 from summit.cbb import ratings as R
@@ -323,6 +324,9 @@ def simulate(g: pd.DataFrame, t: pd.DataFrame, model: M.CommitteeModel, hca: flo
             entry = np.array([ent_round.get(int(v), nr) for v in tseed[:, i]])
             last_round = np.where(qual, entry + tourney_wins[:, i], -1)      # index of the last round played (nr = champion)
             reach[x] = [float(((last_round >= r_) & qual).mean()) for r_ in range(nr + 1)]
+    stakes = game_stakes(f, home_win, ti, t.conf.to_numpy(), {"bid": bids, "first": first},
+                         {"seed": seeds}, {c: champ[c] for c in champ})
     return {"teams": out, "champ_odds": {c: pd.Series(champ[c]).map(lambda i: teams[i]).value_counts(normalize=True)
                                          for c in champ},
-            "formats": conf_out, "seed_dist": seed_dist, "reach": reach}
+            "formats": conf_out, "seed_dist": seed_dist, "reach": reach, "stakes": stakes}
+

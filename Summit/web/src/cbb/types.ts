@@ -22,6 +22,8 @@ export interface Sheet {
 
 export interface LiveTeam extends Sheet {
   full: string; abbr: string; mascot: string | null; confName: string;
+  /** ESPN colors, hex without # */
+  color?: string | null; alt?: string | null;
   state: string | null; city: string | null; arena: string | null;
   ow: number; ol: number;
   proj: {
@@ -57,7 +59,16 @@ export interface LiveData {
   today: FieldPick;
   projected: FieldPick & { champOdds: Record<string, Record<string, number>> };
   conferences: Record<string, ConfFormat>;
+  /** each upcoming (and recently finished) game: the team's odds in sims where it wins / loses */
+  stakes?: Record<string, { h: StakeSplit; a: StakeSplit }>;
+  /** team box scores for recently finished games, columns in box.cols order */
+  box?: BoxScores;
 }
+
+export interface StakeVals { bid: number; first: number; seed: number | null; champ?: number }
+/** null side: that result came up too rarely in the sims to measure */
+export interface StakeSplit { w: StakeVals | null; l: StakeVals | null }
+export interface BoxScores { cols: string[]; games: Record<string, { h: (number | null)[]; a: (number | null)[]; lines?: { h: number[]; a: number[] } }> }
 
 export interface HistTeam extends Sheet {
   espn: string | null;
