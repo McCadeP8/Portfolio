@@ -10,6 +10,10 @@ from typing import Any
 
 import requests
 
+# Bump when this module changes in a way app.py depends on: Streamlit Cloud
+# can keep an old copy imported after a push, and app.py reloads on mismatch.
+MODULE_VERSION = 2
+
 _thread_sessions = threading.local()
 
 

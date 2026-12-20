@@ -15,6 +15,18 @@ import time
 import streamlit as st
 from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ctx
 
+# Streamlit Cloud reruns app.py after a push but can keep the previously
+# imported helper modules in memory. Reload them when they're older than this
+# script expects, so a fix in fantrax_data.py actually takes effect.
+FANTRAX_DATA_VERSION = 2
+import importlib
+import fantrax_data as _fantrax_data_module
+import nfl_games as _nfl_games_module
+
+if getattr(_fantrax_data_module, "MODULE_VERSION", 0) < FANTRAX_DATA_VERSION:
+    importlib.reload(_fantrax_data_module)
+    importlib.reload(_nfl_games_module)
+
 from fantrax_data import (
     DEFENSE_TEAMS,
     display_player_name,
@@ -510,7 +522,12 @@ def load_vampire_sheet() -> tuple[list[str], list[dict[str, str]]]:
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def fantrax_player_directory() -> dict:
-    return fetch_player_directory()
+    players = fetch_player_directory()
+    # A refusal or an outage can come back as a tiny dict (an "error" object)
+    # instead of thousands of players; raising keeps it out of the cache.
+    if not isinstance(players, dict) or "error" in players or len(players) < 500:
+        raise RuntimeError("Fantrax returned no player directory.")
+    return players
 
 
 # ---------------------------------------------------------------------------
