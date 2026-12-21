@@ -272,7 +272,11 @@ CREATURES = [
 # (see tier_two_start_week); Week 7 is only a display default before that.
 TIER_TWO_START_WEEK = 7
 TIER_TWO_WEEKS = list(range(TIER_TWO_START_WEEK, 19))
-TIER_TWO_SCORE_MULTIPLIER = 11 / 3
+# Season points: each fallen life banks this share of the Vampire's score for
+# that week (for the Hydra and Cerberus, every week of the streak it took).
+# Once Dracula falls, every week's score counts in full.
+SCORE_RATES = {1: 0.04, 2: 0.20, 3: 0.67}
+FREE_HUNT_RATE = 1.0
 TIER_TWO_CREATURES = [
     {
         "name": "The Siren",
@@ -310,7 +314,6 @@ TIER_TWO_CREATURES = [
 # Week 11 is only a display default before that.
 TIER_THREE_START_WEEK = 11
 TIER_THREE_WEEKS = list(range(TIER_THREE_START_WEEK, 19))
-DRACULA_SCORE_MULTIPLIER = 11
 TIER_THREE_CREATURES = [
     {
         "name": "Dracula",
@@ -1136,7 +1139,7 @@ snapshot = load_snapshot()
 # process. A push alone doesn't: finished weeks stay cached for 12 hours, and
 # an unchanged function keeps its old entries. (2: rosters cached while
 # Fantrax refused calls without an API key had no player names.)
-CACHE_GENERATION = 2
+CACHE_GENERATION = 3
 
 
 @st.cache_resource(show_spinner=False)
@@ -1425,35 +1428,6 @@ def life_diamonds(starting_lives: int, remaining_lives: int) -> str:
     return "◆" * remaining + "◇" * (starting - remaining)
 
 
-def victory_margin_points(
-    vampire_score: float | None,
-    opponent_scores: dict[str, float],
-    lives_before: dict[str, int],
-    free_hunt: bool = False,
-) -> float:
-    """Award only positive margins against living opponents, or the full score after Dracula falls."""
-    if not isinstance(vampire_score, (int, float)):
-        return 0.0
-    if free_hunt:
-        return max(0.0, float(vampire_score))
-    return sum(
-        max(0.0, float(vampire_score) - float(opponent_score))
-        for name, opponent_score in opponent_scores.items()
-        if int(lives_before.get(name, 0)) > 0 and isinstance(opponent_score, (int, float))
-    )
-
-
-def settle_streak_margin(current_margin: float, outcome: str, pending_margin: float) -> tuple[float, float]:
-    """Bank multi-week margins until Hydra/Cerberus completes a life-loss streak."""
-    current = max(0.0, float(current_margin))
-    pending = max(0.0, float(pending_margin))
-    if outcome == "hit":
-        return 0.0, pending + current
-    if outcome == "lost":
-        return pending + current, 0.0
-    return 0.0, 0.0
-
-
 def mccade_week_one_preview() -> dict | None:
     """Treat current Week 1 Fantrax FPts as McCade's provisional final result."""
     if active_vampire_name != "McCade":
@@ -1653,7 +1627,10 @@ def calculate_tier_two_battle(
         return None
     lineups = {"The Vampire": best_ball_lineup(vampire_roster)}
     lineups.update({name: best_ball_lineup(rows) for name, rows in tier_two_rosters.items()})
-    if len(lineups["The Vampire"]) != 9 or any(len(lineups.get(team["name"], [])) != 9 for team in TIER_TWO_CREATURES):
+    # The Vampire needs a full nine. A creature whose only follower at a
+    # position was stolen as tribute plays that slot empty (it scores 0), so
+    # the battle still resolves instead of stalling the whole realm.
+    if len(lineups["The Vampire"]) != 9 or any(not lineups.get(team["name"]) for team in TIER_TWO_CREATURES):
         return None
 
     base_scores = {
@@ -3033,17 +3010,71 @@ st.markdown(
     .realm-cross td.life-diamonds small.hit { color:#e7bb70; }
     .realm-cross td.life-diamonds small.live { color:#b5a8a0; }
     .realm-cross td.realm-score small { display:block; margin-top:.18rem; color:#998e8b; font:.55rem 'Inter',sans-serif; }
-    .total-scoreboard { margin-top:1.15rem; padding:.8rem; border:1px solid #50343d; border-radius:6px; background:linear-gradient(150deg,#241117,#100e11 72%); }
-    .total-scoreboard-title { color:#f0e2d9; font:700 1.65rem 'Cormorant Garamond',serif; margin:0 .15rem .65rem; }
-    .total-score-row { display:grid; grid-template-columns:34px minmax(170px,1fr) 90px 110px; gap:.6rem; align-items:center; min-height:48px; padding:.35rem .55rem; border-top:1px solid #30272c; }
-    .total-score-row:first-of-type { border-top:0; }
-    .total-score-row.active { background:linear-gradient(90deg,rgba(122,24,43,.42),transparent); box-shadow:inset 3px 0 #cf4058; }
-    .total-score-row.champion { background:linear-gradient(90deg,rgba(129,101,45,.38),transparent); box-shadow:inset 3px 0 #d5b466; }
-    .total-score-rank { color:#807779; font:700 .75rem 'Inter',sans-serif; }
-    .total-score-team strong { display:block; color:#eee3dc; font:700 .82rem 'Inter',sans-serif; }
-    .total-score-team small { color:#887f80; font:600 .56rem 'Inter',sans-serif; letter-spacing:.07em; text-transform:uppercase; }
-    .total-score-week { color:#9b9090; font:600 .64rem 'Inter',sans-serif; text-align:right; }
-    .total-score-points { color:#e4b96f; font:800 1.05rem 'Inter',sans-serif; text-align:right; }
+    .summary-hero { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:1rem; align-items:end; margin:.35rem 0 1rem; padding:1.2rem 1.35rem; background:linear-gradient(115deg,#2a1219,#111012 70%); border:1px solid #64303b; border-radius:8px; }
+    .summary-kicker { color:#cf4058; font:700 .58rem 'Inter',sans-serif; letter-spacing:.14em; text-transform:uppercase; }
+    .summary-hero-title { margin:.1rem 0 0; color:#f0e3db; font:700 2.2rem/1.15 'Cormorant Garamond',serif; }
+    .summary-hero p { margin:.3rem 0 0; color:#a2978f; font:500 .76rem/1.55 'Inter',sans-serif; max-width:46ch; }
+    .summary-hero-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
+    .summary-hero-stats div { padding:.55rem .7rem; background:rgba(14,11,13,.72); border:1px solid #3d2b31; border-radius:6px; }
+    .summary-hero-stats span { display:block; color:#8f8384; font:700 .54rem 'Inter',sans-serif; letter-spacing:.1em; text-transform:uppercase; }
+    .summary-hero-stats strong { color:#f2e6dd; font:800 1.25rem 'Inter',sans-serif; }
+    .summary-hero-stats strong small { color:#8f8384; font-size:.7rem; font-weight:600; }
+    .summary-hero-stats strong.stage-text { color:#e4b96f; font-size:1rem; }
+    .overall-board { margin:0 0 1.1rem; padding:.85rem .9rem .5rem; border:1px solid #50343d; border-radius:8px; background:linear-gradient(150deg,#211015,#100e11 72%); }
+    .board-head, .section-head { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; }
+    .summary-title { margin:0; color:#f0e2d9; font:700 1.55rem/1.2 'Cormorant Garamond',serif; letter-spacing:0; text-transform:none; }
+    .board-head span, .section-head span { color:#8f8384; font:600 .62rem 'Inter',sans-serif; letter-spacing:.06em; text-transform:uppercase; }
+    .section-head { margin:1.3rem 0 .55rem; }
+    .board-legend { display:flex; flex-wrap:wrap; gap:.9rem; margin:.35rem 0 .45rem; color:#9b9090; font:600 .6rem 'Inter',sans-serif; }
+    .board-legend span { display:inline-flex; align-items:center; gap:.3rem; }
+    .board-legend i { display:inline-block; width:12px; height:8px; border-radius:2px; }
+    .board-row { display:grid; grid-template-columns:46px minmax(180px,1fr) 150px 100px 120px; gap:.75rem; align-items:center; min-height:66px; padding:.5rem .6rem; border-top:1px solid #30272c; border-radius:4px; }
+    .board-row.active { background:linear-gradient(90deg,rgba(122,24,43,.42),transparent); box-shadow:inset 3px 0 #cf4058; }
+    .board-row.champion { background:linear-gradient(90deg,rgba(129,101,45,.38),transparent); box-shadow:inset 3px 0 #d5b466; }
+    .board-rank { color:#f0e2d9; font:800 1.15rem 'Inter',sans-serif; text-align:center; }
+    .board-rank .move { display:block; font:700 .56rem 'Inter',sans-serif; }
+    .board-rank .move.up { color:#7fc79a; } .board-rank .move.down { color:#e27c86; } .board-rank .move.same { color:#6f6668; }
+    .board-team strong { display:block; color:#eee3dc; font:700 .9rem 'Inter',sans-serif; }
+    .board-team small { display:block; margin:.12rem 0 .35rem; color:#938889; font:600 .6rem 'Inter',sans-serif; }
+    .board-bar { display:flex; gap:2px; height:8px; background:#1d171a; border-radius:4px; overflow:hidden; }
+    .seg { display:block; height:100%; border-radius:2px; }
+    .seg-1 { background:#338ced; } .seg-2 { background:#e76624; } .seg-3 { background:#00a888; } .seg-4 { background:#d28e05; }
+    .seg-sealed { background:repeating-linear-gradient(45deg,#4a3b40 0 4px,#2a2125 4px 8px); }
+    .stage-chip { display:inline-block; padding:.22rem .55rem; border-radius:999px; font:700 .6rem 'Inter',sans-serif; letter-spacing:.05em; border:1px solid #4a3b40; color:#d9ccc4; background:#1b1518; }
+    .stage-chip.stage-3 { border-color:#8b2c3d; color:#f2b8bf; } .stage-chip.stage-4 { border-color:#a8873e; color:#f0d59a; }
+    .stage-chip.sealed { color:#9b8f8f; border-style:dashed; }
+    .board-week { color:#cbbfba; font:700 .8rem 'Inter',sans-serif; text-align:right; }
+    .board-week span { display:block; color:#7d7375; font:600 .56rem 'Inter',sans-serif; letter-spacing:.07em; text-transform:uppercase; }
+    .board-total { color:#e4b96f; font:800 1.3rem 'Inter',sans-serif; text-align:right; }
+    .board-total small { display:block; color:#8a7f80; font:600 .58rem 'Inter',sans-serif; }
+    .rates-wrap { margin:0 0 .4rem; }
+    .rates-head p { margin:.2rem 0 .65rem; color:#9b9090; font:500 .72rem/1.5 'Inter',sans-serif; }
+    .rate-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem; }
+    .rate-card { padding:.7rem .8rem; background:#141113; border:1px solid #3d2b31; border-top:3px solid #4a3b40; border-radius:6px; }
+    .rate-card.rate-1 { border-top-color:#338ced; } .rate-card.rate-2 { border-top-color:#e76624; } .rate-card.rate-3 { border-top-color:#00a888; } .rate-card.rate-4 { border-top-color:#d28e05; }
+    .rate-card.sealed { border-style:dashed; }
+    .rate-card span { display:block; color:#a89c98; font:700 .58rem 'Inter',sans-serif; letter-spacing:.09em; text-transform:uppercase; }
+    .rate-card strong { display:block; color:#f2e6dd; font:800 1.6rem 'Inter',sans-serif; }
+    .rate-card small { display:block; color:#8f8384; font:500 .64rem 'Inter',sans-serif; }
+    .rate-card em { display:block; margin-top:.3rem; color:#e4b96f; font:600 .62rem 'Inter',sans-serif; font-style:normal; }
+    .week-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:.65rem; }
+    .week-card { padding:.75rem .85rem; background:#131012; border:1px solid #3d2b31; border-radius:6px; }
+    .week-card.active { border-color:#8b2c3d; box-shadow:inset 0 3px #cf4058; }
+    .week-card-head { display:flex; justify-content:space-between; align-items:center; }
+    .week-card-head strong { color:#eee3dc; font:700 .86rem 'Inter',sans-serif; }
+    .week-card-head span { color:#9b9090; font:700 .58rem 'Inter',sans-serif; letter-spacing:.06em; text-transform:uppercase; }
+    .week-card-score { display:grid; grid-template-columns:1fr 1fr; gap:.4rem; margin:.5rem 0; color:#f0e5dc; font:800 1.05rem 'Inter',sans-serif; }
+    .week-card-score div:last-child { color:#e4b96f; text-align:right; }
+    .week-card-score small { display:block; color:#7d7375; font:600 .54rem 'Inter',sans-serif; letter-spacing:.07em; text-transform:uppercase; }
+    .week-card ul { list-style:none; margin:0; padding:0; }
+    .week-card li { display:flex; justify-content:space-between; gap:.5rem; padding:.28rem 0; border-top:1px solid #241d21; color:#cbbfba; font:500 .68rem 'Inter',sans-serif; }
+    .week-card li span { color:#e4b96f; font-weight:700; }
+    .week-card li.none, .week-card li.sealed { color:#7d7375; }
+    .week-card-foot { margin-top:.4rem; color:#8f8384; font:500 .62rem 'Inter',sans-serif; }
+    .week-card-foot b { color:#e6b86a; }
+    .tier-label { margin:.9rem 0 .35rem; color:#cf4058; font:700 .62rem 'Inter',sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+    .realm-cross.compact { min-width:520px; }
+    .tier-cleared { padding:.6rem .8rem; color:#9fcf9a; background:rgba(70,119,83,.14); border:1px solid rgba(143,196,127,.35); border-radius:6px; font:600 .72rem 'Inter',sans-serif; }
 
     @media (max-width: 760px) {
         .block-container { padding-top: 2rem; }
@@ -3065,7 +3096,10 @@ st.markdown(
         .rank-tiles { height:auto; grid-template-rows:none; }
         .roster-row { grid-template-columns:52px 1fr 70px; }
         .roster-row > div:nth-child(4), .roster-row > div:nth-child(5) { display:none; }
-        .total-score-row { grid-template-columns:28px minmax(130px,1fr) 72px 82px; gap:.35rem; }
+        .summary-hero { grid-template-columns:1fr; }
+        .board-row { grid-template-columns:34px minmax(0,1fr) 92px; gap:.45rem; }
+        .board-stage, .board-week { display:none; }
+        .rate-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
         .available-intro { align-items:start; flex-direction:column; }
         .pool-row { grid-template-columns:32px 1fr 62px; }
     }
@@ -4014,7 +4048,7 @@ with scoreboard_tab:
             and isinstance(adjusted_scores.get(creature["name"]), (int, float))
             and vampire_total > adjusted_scores[creature["name"]]
             and not scoreboard_team_is_eliminated(creature)
-            and len(lineups.get(creature["name"], [])) == 9
+            and (len(lineups.get(creature["name"], [])) == 9 or creature in TIER_TWO_CREATURES and lineups.get(creature["name"]))
             and rosters_by_team.get(creature["name"])
             and (creature["name"] != "The Hydra" or hydra_claimable)
         ]
@@ -4077,31 +4111,53 @@ with scoreboard_tab:
 
 with realm_summary_tab:
     realm_week = st.selectbox("Summary week", list(range(1, 19)), index=active_week - 1, format_func=lambda week: f"Week {week}", key="realm_summary_week")
-    st.markdown(f"<div class='realm-intro'><h2>Cross-Realm Summary · Week {realm_week}</h2><p>Each Vampire faces all eleven creatures every week. Scores update live; an individual result settles as soon as neither side has an unresolved player.</p></div>", unsafe_allow_html=True)
-    st.caption("Life diamonds update when that Vampire and creature are both out of players, even if other NFL games remain. Juggernaut waits until all twelve scores and bonuses are locked.")
-    realm_states = {
-        name: {
+
+    def new_realm_state() -> dict:
+        return {
             "remaining": {creature["name"]: creature["lives"] for creature in CREATURES},
             "hydra_hit": False,
-            "hydra_margin_pending": 0.0,
             "hunter_bonus": 0.0,
             "weeks": {},
             "settled": {},
-            "total_score": 0.0,
-            "weekly_margin": {},
             "tier_two_remaining": {creature["name"]: creature["lives"] for creature in TIER_TWO_CREATURES},
             "cerberus_streak": 0,
-            "cerberus_margin_pending": 0.0,
             "tier_two_weeks": {},
             "dracula_remaining": 3,
             "tier_three_weeks": {},
+            # Season points: each fallen life banks a share of the Vampire's score.
+            "streak_scores": {"The Hydra": [], "The Cerberus": []},
+            "ledger": [],
+            "weekly_points": {},
+            "weekly_score": {},
+            "stage_by_week": {},
         }
-        for name in vampire_sheet_teams
-    }
+
+    def bank_life(state: dict, week: int, tier: int, creature_name: str, weeks_scores: list[tuple[int, float]]) -> None:
+        """Bank one fallen life: its tier's share of every week it took to take it."""
+        rate = SCORE_RATES[tier]
+        basis = sum(float(score or 0.0) for _, score in weeks_scores)
+        points = rate * basis
+        state["ledger"].append({
+            "week": week, "tier": tier, "creature": creature_name,
+            "weeks": [w for w, _ in weeks_scores], "basis": basis, "rate": rate, "points": points,
+        })
+        state["weekly_points"][week] = state["weekly_points"].get(week, 0.0) + points
+
+    def streak_life(state: dict, creature_name: str, outcome: str, week: int, score: float) -> list | None:
+        """Hydra and Cerberus fall only to a streak; when they do, every streak week counts."""
+        streak = state["streak_scores"][creature_name]
+        if outcome == "hit":
+            streak.append((week, score))
+            return None
+        state["streak_scores"][creature_name] = []
+        return streak + [(week, score)] if outcome == "lost" else None
+
+    realm_states = {name: new_realm_state() for name in vampire_sheet_teams}
+    realm_snapshot = None
     selected_world_rosters = None
     week_final_by_week = {}
     prior_weeks_verified = True
-    for battle_week in range(1, min(realm_week, active_week) + 1):
+    for battle_week in range(1, active_week + 1):
         if battle_week == scoreboard_week:
             weekly_games = week_games
         else:
@@ -4126,31 +4182,36 @@ with realm_summary_tab:
 
             if in_tier_three:
                 if state["dracula_remaining"] <= 0:
+                    # Dracula has fallen: any followers at all, and every point counts.
+                    state["stage_by_week"][battle_week] = 4
                     vampire_lineup = best_ball_lineup(world_roster)
-                    if week_is_final and len(vampire_lineup) == 9:
+                    if len(vampire_lineup) == 9:
                         vampire_score = sum(float(row.get("score") or 0.0) for row in vampire_lineup)
-                        margin_points = victory_margin_points(vampire_score, {}, {}, free_hunt=True)
-                        state["weekly_margin"][battle_week] = margin_points
-                        state["total_score"] += margin_points
+                        state["weekly_score"][battle_week] = vampire_score
+                        if week_is_final:
+                            points = FREE_HUNT_RATE * vampire_score
+                            state["ledger"].append({
+                                "week": battle_week, "tier": 4, "creature": "Free hunt", "weeks": [battle_week],
+                                "basis": vampire_score, "rate": FREE_HUNT_RATE, "points": points,
+                            })
+                            state["weekly_points"][battle_week] = points
                     continue
+                state["stage_by_week"][battle_week] = 3
                 dracula_roster = [row for row in creature_roster if row.get("team") == "Dracula"]
                 battle = calculate_tier_three_battle(
                     battle_week, world_roster, dracula_roster, state["dracula_remaining"]
                 )
                 if battle is not None:
                     state["tier_three_weeks"][battle_week] = battle
+                    state["weekly_score"][battle_week] = battle["scores"].get("The Vampire")
                     if week_is_final:
-                        margin_points = victory_margin_points(
-                            battle["scores"].get("The Vampire"),
-                            {"Dracula": battle["scores"].get("Dracula")},
-                            {"Dracula": state["dracula_remaining"]},
-                        ) * DRACULA_SCORE_MULTIPLIER
-                        state["weekly_margin"][battle_week] = margin_points
-                        state["total_score"] += margin_points
+                        if battle["outcome"] == "lost":
+                            bank_life(state, battle_week, 3, "Dracula", [(battle_week, battle["scores"].get("The Vampire"))])
                         state["dracula_remaining"] = battle["remaining"]
                 continue
 
             if in_tier_two:
+                state["stage_by_week"][battle_week] = 2
                 projected_world_roster = add_weekly_projections(world_roster, battle_week)
                 tier_two_rosters = {
                     creature["name"]: [row for row in creature_roster if row.get("team") == creature["name"]]
@@ -4167,46 +4228,28 @@ with realm_summary_tab:
                 )
                 if battle is not None:
                     state["tier_two_weeks"][battle_week] = battle
+                    vampire_score = battle["scores"].get("The Vampire")
+                    state["weekly_score"][battle_week] = vampire_score
                     if week_is_final:
-                        margin_points = victory_margin_points(
-                            battle["scores"].get("The Vampire"),
-                            {
-                                creature["name"]: battle["scores"].get(creature["name"])
-                                for creature in TIER_TWO_CREATURES
-                                if creature["name"] != "The Cerberus"
-                            },
-                            lives_before_battle,
-                        )
-                        vampire_score = battle["scores"].get("The Vampire")
-                        cerberus_score = battle["scores"].get("The Cerberus")
-                        cerberus_margin = (
-                            max(0.0, float(vampire_score) - float(cerberus_score))
-                            if lives_before_battle.get("The Cerberus", 0) > 0
-                            and isinstance(vampire_score, (int, float))
-                            and isinstance(cerberus_score, (int, float))
-                            else 0.0
-                        )
-                        cerberus_outcome = (
-                            battle["outcomes"].get("The Cerberus", "survived")
-                            if lives_before_battle.get("The Cerberus", 0) > 0
-                            else "survived"
-                        )
-                        cerberus_awarded, state["cerberus_margin_pending"] = settle_streak_margin(
-                            cerberus_margin,
-                            cerberus_outcome,
-                            state["cerberus_margin_pending"],
-                        )
-                        margin_points += cerberus_awarded
-                        margin_points *= TIER_TWO_SCORE_MULTIPLIER
-                        state["weekly_margin"][battle_week] = margin_points
-                        state["total_score"] += margin_points
+                        for creature in TIER_TWO_CREATURES:
+                            name = creature["name"]
+                            if lives_before_battle.get(name, 0) <= 0:
+                                continue
+                            outcome = battle["outcomes"].get(name, "survived")
+                            if name == "The Cerberus":
+                                streak = streak_life(state, name, outcome, battle_week, vampire_score)
+                                if streak:
+                                    bank_life(state, battle_week, 2, name, streak)
+                            elif outcome == "lost":
+                                bank_life(state, battle_week, 2, name, [(battle_week, vampire_score)])
                         state["tier_two_remaining"] = battle["remaining"]
                         state["cerberus_streak"] = battle["cerberus_streak"]
                 elif week_is_final:
                     state["cerberus_streak"] = 0
-                    state["cerberus_margin_pending"] = 0.0
+                    state["streak_scores"]["The Cerberus"] = []
                 continue
 
+            state["stage_by_week"][battle_week] = 1
             lives_before_battle = dict(state["remaining"])
             battle = calculate_realm_battle(
                 battle_week, world_name, world_roster, creature_roster,
@@ -4234,66 +4277,299 @@ with realm_summary_tab:
                     for creature in CREATURES
                     if week_is_final or settled_matchups.get(creature["name"], False)
                 }
-                if finalized_names:
-                    margin_points = victory_margin_points(
-                        battle["scores"].get(world_name),
-                        {
-                            name: battle["scores"].get(name)
-                            for name in finalized_names
-                            if name != "The Hydra"
-                        },
-                        lives_before_battle,
-                    )
-                    vampire_score = battle["scores"].get(world_name)
-                    hydra_score = battle["scores"].get("The Hydra")
-                    hydra_margin = (
-                        max(0.0, float(vampire_score) - float(hydra_score))
-                        if "The Hydra" in finalized_names
-                        and lives_before_battle.get("The Hydra", 0) > 0
-                        and isinstance(vampire_score, (int, float))
-                        and isinstance(hydra_score, (int, float))
-                        else 0.0
-                    )
-                    hydra_outcome = (
-                        battle["outcomes"].get("The Hydra", "survived")
-                        if "The Hydra" in finalized_names and lives_before_battle.get("The Hydra", 0) > 0
-                        else "survived"
-                    )
-                    if "The Hydra" in finalized_names:
-                        hydra_awarded, state["hydra_margin_pending"] = settle_streak_margin(
-                            hydra_margin,
-                            hydra_outcome,
-                            state["hydra_margin_pending"],
-                        )
-                        margin_points += hydra_awarded
-                    state["weekly_margin"][battle_week] = margin_points
-                    state["total_score"] += margin_points
-                    for creature_name in finalized_names:
-                        state["remaining"][creature_name] = battle["remaining"][creature_name]
-                    if "The Hydra" in finalized_names:
-                        state["hydra_hit"] = battle["hydra_hit"]
-                    if "The Hunter" in finalized_names:
-                        state["hunter_bonus"] = battle["hunter_bonus"]
+                vampire_score = battle["scores"].get(world_name)
+                state["weekly_score"][battle_week] = vampire_score
+                # A settled matchup means neither side can add points, so the
+                # Vampire's score is final for that creature and its life can bank.
+                for creature in CREATURES:
+                    name = creature["name"]
+                    if name not in finalized_names or lives_before_battle.get(name, 0) <= 0:
+                        continue
+                    outcome = battle["outcomes"].get(name, "survived")
+                    if name == "The Hydra":
+                        streak = streak_life(state, name, outcome, battle_week, vampire_score)
+                        if streak:
+                            bank_life(state, battle_week, 1, name, streak)
+                    elif outcome == "lost":
+                        bank_life(state, battle_week, 1, name, [(battle_week, vampire_score)])
+                for creature_name in finalized_names:
+                    state["remaining"][creature_name] = battle["remaining"][creature_name]
+                if "The Hydra" in finalized_names:
+                    state["hydra_hit"] = battle["hydra_hit"]
+                if "The Hunter" in finalized_names:
+                    state["hunter_bonus"] = battle["hunter_bonus"]
                 state["weeks"][battle_week] = battle
             elif week_is_final:
                 state["hydra_hit"] = False
-                state["hydra_margin_pending"] = 0.0
+                state["streak_scores"]["The Hydra"] = []
         prior_weeks_verified = week_is_final
+        if battle_week == realm_week:
+            realm_snapshot = copy.deepcopy(realm_states)
+    view_states = realm_snapshot or realm_states
     if selected_world_rosters is None:
         selected_world_rosters = vampire_world_rosters(realm_week)
     selected_week_final = week_final_by_week.get(realm_week, False)
+
+    # ---- Standings as of the selected week --------------------------------
+    # Nobody sees what waits beyond the tier their own realm has reached.
+    viewer_reach = 3 if tier_three_unlocked else 2 if tier_two_unlocked else 1
+    STAGE_LABELS = {1: "Tier I · The First Wave", 2: "Tier II · The Second Wave", 3: "Tier III · Dracula", 4: "Dracula slain"}
+    STAGE_SHORT = {1: "Tier I", 2: "Tier II", 3: "Dracula", 4: "Dracula slain"}
+
+    def points_through(state: dict, week: int) -> float:
+        return sum(points for w, points in state["weekly_points"].items() if w <= week)
+
+    def stage_at(state: dict, week: int) -> int:
+        return max([stage for w, stage in state["stage_by_week"].items() if w <= week] or [1])
+
+    def tier_points_through(state: dict, week: int) -> dict[int, float]:
+        parts = {1: 0.0, 2: 0.0, 3: 0.0, 4: 0.0}
+        for entry in state["ledger"]:
+            if entry["week"] <= week:
+                parts[entry["tier"]] += entry["points"]
+        return parts
+
+    def standings(week: int) -> list[str]:
+        return sorted(
+            vampire_sheet_teams,
+            key=lambda name: (points_through(realm_states[name], week), stage_at(realm_states[name], week)),
+            reverse=True,
+        )
+
+    order_now = standings(realm_week)
+    order_before = standings(realm_week - 1) if realm_week > 1 else order_now
+    leader_points = max((points_through(realm_states[name], realm_week) for name in order_now), default=0.0) or 1.0
+    viewer_rank = order_now.index(active_vampire_name) + 1 if active_vampire_name in order_now else None
+    viewer_points = points_through(realm_states.get(active_vampire_name, new_realm_state()), realm_week)
+    viewer_stage = stage_at(realm_states.get(active_vampire_name, new_realm_state()), realm_week)
+    week_points_viewer = realm_states.get(active_vampire_name, new_realm_state())["weekly_points"].get(realm_week, 0.0)
+
+    status_note = "Final" if selected_week_final else ("Live · lives bank as each matchup settles" if realm_week == active_week else "In progress")
+    st.markdown(
+        f"<div class='summary-hero'>"
+        f"<div><span class='summary-kicker'>The Hunt · Season standings · Week {realm_week}</span>"
+        f"<div class='summary-hero-title'>Realm Summary</div>"
+        f"<p>Every fallen life banks a share of that week's score. The deeper the tier, the bigger the share — and once Dracula falls, every point you score is yours.</p></div>"
+        f"<div class='summary-hero-stats'>"
+        f"<div><span>Your rank</span><strong>{'#' + str(viewer_rank) if viewer_rank else '—'}<small> of {len(order_now)}</small></strong></div>"
+        f"<div><span>Season points</span><strong>{viewer_points:,.1f}</strong></div>"
+        f"<div><span>Banked Week {realm_week}</span><strong>+{week_points_viewer:,.1f}</strong></div>"
+        f"<div><span>Your hunt</span><strong class='stage-text'>{STAGE_SHORT[viewer_stage]}</strong></div>"
+        f"</div></div>",
+        unsafe_allow_html=True,
+    )
+
+    # ---- Overall scoreboard -------------------------------------------------
+    def lives_progress(state: dict, reach: int) -> str:
+        tier_one_taken = sum(c["lives"] for c in CREATURES) - sum(state["remaining"].values())
+        parts = [f"Tier I {tier_one_taken}/{sum(c['lives'] for c in CREATURES)}"]
+        if reach >= 2 and stage_at(state, realm_week) >= 2:
+            taken = sum(c["lives"] for c in TIER_TWO_CREATURES) - sum(state["tier_two_remaining"].values())
+            parts.append(f"Tier II {taken}/{sum(c['lives'] for c in TIER_TWO_CREATURES)}")
+        if reach >= 3 and stage_at(state, realm_week) >= 3:
+            parts.append(f"Dracula {3 - int(state['dracula_remaining'])}/3")
+        return " · ".join(parts)
+
+    board_rows = []
+    for rank, world_name in enumerate(order_now, start=1):
+        full_state = realm_states[world_name]
+        state_then = view_states[world_name]
+        total = points_through(full_state, realm_week)
+        stage = stage_at(full_state, realm_week)
+        hidden = stage > viewer_reach and world_name != active_vampire_name
+        parts = tier_points_through(full_state, realm_week)
+        if hidden:
+            # Points from tiers the viewer hasn't reached show as one sealed block.
+            sealed = sum(value for tier, value in parts.items() if tier > viewer_reach)
+            parts = {tier: (value if tier <= viewer_reach else 0.0) for tier, value in parts.items()}
+            parts["sealed"] = sealed
+        segments = "".join(
+            f"<span class='seg seg-{tier}' style='width:{100 * value / leader_points:.2f}%' title='{label}: {value:,.1f}'></span>"
+            for tier, label in ((1, "Tier I"), (2, "Tier II"), (3, "Dracula"), (4, "Free hunt"), ("sealed", "Beyond your reach"))
+            for value in [parts.get(tier, 0.0)]
+            if value > 0
+        )
+        moved = order_before.index(world_name) - (rank - 1) if world_name in order_before else 0
+        move_html = (
+            f"<span class='move up'>▲{moved}</span>" if moved > 0
+            else f"<span class='move down'>▼{-moved}</span>" if moved < 0
+            else "<span class='move same'>–</span>"
+        )
+        stage_html = (
+            "<span class='stage-chip sealed'>🔒 Beyond your reach</span>" if hidden
+            else f"<span class='stage-chip stage-{stage}'>{STAGE_SHORT[stage]}</span>"
+        )
+        this_week = full_state["weekly_points"].get(realm_week, 0.0)
+        gap = "Leader" if rank == 1 else f"{points_through(realm_states[order_now[0]], realm_week) - total:,.1f} back"
+        row_classes = " ".join(filter(None, [
+            "active" if world_name == active_vampire_name else "",
+            "champion" if stage == 4 and not hidden else "",
+        ]))
+        board_rows.append(
+            f"<div class='board-row {row_classes}'>"
+            f"<div class='board-rank'>{rank}{move_html}</div>"
+            f"<div class='board-team'><strong>🧛 {escape(team_label(world_name))}</strong>"
+            f"<small>{'You · ' if world_name == active_vampire_name else ''}{escape(lives_progress(state_then, viewer_reach if hidden else 3))}</small>"
+            f"<div class='board-bar'>{segments}</div></div>"
+            f"<div class='board-stage'>{stage_html}</div>"
+            f"<div class='board-week'><span>Week {realm_week}</span>+{this_week:,.1f}</div>"
+            f"<div class='board-total'>{total:,.1f}<small>{gap}</small></div>"
+            "</div>"
+        )
+    legend_items = [("1", "Tier I"), ("2", "Tier II")]
+    if viewer_reach >= 3:
+        legend_items += [("3", "Dracula"), ("4", "Free hunt")]
+    else:
+        legend_items += [("sealed", "Beyond your reach")]
+    legend = "".join(f"<span><i class='seg seg-{key}'></i>{label}</span>" for key, label in legend_items)
+    st.markdown(
+        "<div class='overall-board'>"
+        f"<div class='board-head'><div class='summary-title'>Overall Scoreboard</div><span>{status_note}</span></div>"
+        f"<div class='board-legend'>{legend}</div>"
+        f"{''.join(board_rows)}"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+    # ---- How points are earned ----------------------------------------------
+    viewer_week_score = realm_states.get(active_vampire_name, new_realm_state())["weekly_score"].get(realm_week)
+    example = viewer_week_score if isinstance(viewer_week_score, (int, float)) and viewer_week_score > 0 else None
+    rate_cards = [
+        ("Tier I life", "4%", "of that week's score", 1),
+        ("Tier II life", "20%", "of that week's score", 2),
+        ("Dracula life", "67%", "of that week's score", 3),
+        ("After Dracula", "100%", "every week, any followers", 4),
+    ]
+    cards_html = ""
+    for title, rate, detail, tier in rate_cards:
+        if tier >= 3 and viewer_reach < 3:
+            cards_html += "<div class='rate-card sealed'><span>🔒 Deeper tiers</span><strong>?</strong><small>Reach them to find out</small></div>"
+            break
+        worth = f"<em>= {example * (SCORE_RATES.get(tier, FREE_HUNT_RATE)):,.1f} at your Week {realm_week} score</em>" if example else ""
+        cards_html += f"<div class='rate-card rate-{tier}'><span>{title}</span><strong>{rate}</strong><small>{detail}</small>{worth}</div>"
+    st.markdown(
+        "<div class='rates-wrap'><div class='rates-head'><div class='summary-title'>How points are earned</div>"
+        "<p>Only fallen lives score; a week with no kill banks nothing. The Hydra and Cerberus fall only to a streak, so their lives bank the share of <b>every</b> week of that streak.</p></div>"
+        f"<div class='rate-cards'>{cards_html}</div></div>",
+        unsafe_allow_html=True,
+    )
+
+    # ---- This week across the realms -----------------------------------------
+    week_cards = []
+    for world_name in order_now:
+        state = realm_states[world_name]
+        stage = stage_at(state, realm_week)
+        hidden = stage > viewer_reach and world_name != active_vampire_name
+        entries = [entry for entry in state["ledger"] if entry["week"] == realm_week]
+        lives_fallen = [entry for entry in entries if entry["tier"] in (1, 2, 3)]
+        score = state["weekly_score"].get(realm_week)
+        roster_count = len(selected_world_rosters.get(world_name, []))
+        score_text = f"{score:,.2f}" if isinstance(score, (int, float)) else ("No lineup" if roster_count == 0 else "Awaiting lineup")
+        stolen = next((str(row.get(world_name, "")).strip() for row in vampire_sheet_rows if str(row.get("Week", "")) == str(realm_week) and str(row.get("Slot", "")).strip().lower() == "stolen"), "") if selected_week_final else ""
+        if hidden:
+            kills_html = "<li class='sealed'>🔒 Hunting beyond your reach</li>"
+        elif lives_fallen:
+            kills_html = "".join(
+                f"<li><b>{escape(team_label(entry['creature']))}</b> · {entry['rate'] * 100:.0f}%"
+                f"{' × ' + str(len(entry['weeks'])) + ' weeks' if len(entry['weeks']) > 1 else ''}"
+                f"<span>+{entry['points']:,.1f}</span></li>"
+                for entry in lives_fallen
+            )
+        elif any(entry["tier"] == 4 for entry in entries):
+            kills_html = "<li><b>Free hunt</b> · 100%<span>+" + f"{entries[0]['points']:,.1f}" + "</span></li>"
+        else:
+            kills_html = "<li class='none'>No life has fallen yet this week</li>" if not selected_week_final else "<li class='none'>No kill · nothing banked</li>"
+        week_cards.append(
+            f"<div class='week-card {'active' if world_name == active_vampire_name else ''}'>"
+            f"<div class='week-card-head'><strong>🧛 {escape(team_label(world_name))}</strong>"
+            f"<span>{'🔒' if hidden else STAGE_SHORT[stage]}</span></div>"
+            f"<div class='week-card-score'><div><small>Week {realm_week} score</small>{score_text}</div>"
+            f"<div><small>Banked</small>+{state['weekly_points'].get(realm_week, 0.0):,.1f}</div></div>"
+            f"<ul>{kills_html}</ul>"
+            f"<div class='week-card-foot'>Player stolen · <b>{escape(stolen or '—')}</b></div>"
+            "</div>"
+        )
+    st.markdown(
+        f"<div class='section-head'><div class='summary-title'>Week {realm_week} across the realms</div><span>{status_note}</span></div>"
+        f"<div class='week-cards'>{''.join(week_cards)}</div>",
+        unsafe_allow_html=True,
+    )
+
+    # ---- Season race chart ------------------------------------------------------
+    import altair as alt
+    import pandas as pd
+
+    completed = [week for week in range(1, active_week + 1)]
+    race_rows = []
+    for world_name in vampire_sheet_teams:
+        running = 0.0
+        for week in completed:
+            running += realm_states[world_name]["weekly_points"].get(week, 0.0)
+            race_rows.append({"Week": week, "Vampire": team_label(world_name), "Season points": round(running, 1)})
+    if race_rows:
+        race = pd.DataFrame(race_rows)
+        series_colors = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
+        domain = [team_label(name) for name in vampire_sheet_teams]
+        color = alt.Color("Vampire:N", scale=alt.Scale(domain=domain, range=series_colors[: len(domain)]),
+                          legend=alt.Legend(orient="top", title=None, labelColor="#cbbfba"))
+        hover = alt.selection_point(fields=["Week"], nearest=True, on="pointerover", empty=False)
+        base = alt.Chart(race).encode(
+            x=alt.X("Week:Q", scale=alt.Scale(domain=[1, max(completed)]), axis=alt.Axis(tickMinStep=1, format="d", labelColor="#998e8b", titleColor="#998e8b", gridColor="#241d21")),
+            y=alt.Y("Season points:Q", axis=alt.Axis(labelColor="#998e8b", titleColor="#998e8b", gridColor="#241d21")),
+            color=color,
+        )
+        lines = base.mark_line(strokeWidth=2.2, interpolate="monotone")
+        points = base.mark_circle(size=70).encode(
+            opacity=alt.condition(hover, alt.value(1), alt.value(0)),
+            tooltip=["Vampire:N", "Week:Q", alt.Tooltip("Season points:Q", format=",.1f")],
+        ).add_params(hover)
+        rule = alt.Chart(pd.DataFrame({"Week": [realm_week]})).mark_rule(color="#cf4058", strokeDash=[4, 4]).encode(x="Week:Q")
+        chart = (lines + points + rule).properties(height=280, background="transparent").configure_view(strokeWidth=0)
+        st.markdown("<div class='section-head'><div class='summary-title'>The season race</div><span>Season points after each week</span></div>", unsafe_allow_html=True)
+        st.altair_chart(chart, use_container_width=True)
+
+    # ---- Your points ledger -----------------------------------------------------
+    viewer_ledger = [
+        entry for entry in realm_states.get(active_vampire_name, new_realm_state())["ledger"] if entry["week"] <= realm_week
+    ]
+    with st.expander(f"Your points ledger · {len(viewer_ledger)} entries through Week {realm_week}", expanded=False):
+        if viewer_ledger:
+            st.dataframe(
+                [
+                    {
+                        "Week": entry["week"],
+                        "Tier": STAGE_SHORT[entry["tier"]] if entry["tier"] < 4 else "Free hunt",
+                        "Life": team_label(entry["creature"]) if entry["tier"] < 4 else "—",
+                        "Weeks counted": ", ".join(str(week) for week in entry["weeks"]),
+                        "Score basis": round(entry["basis"], 2),
+                        "Share": f"{entry['rate'] * 100:.0f}%",
+                        "Points": round(entry["points"], 2),
+                    }
+                    for entry in sorted(viewer_ledger, key=lambda entry: (entry["week"], entry["tier"]), reverse=True)
+                ],
+                hide_index=True,
+                width="stretch",
+            )
+        else:
+            st.caption("No life has fallen yet.")
+
+    # ---- The battlefields --------------------------------------------------------
+    st.markdown(f"<div class='section-head'><div class='summary-title'>The battlefields · Week {realm_week}</div><span>Lives remaining after this week</span></div>", unsafe_allow_html=True)
+    st.caption("Life diamonds update when that Vampire and creature are both out of players, even if other NFL games remain. Juggernaut waits until all twelve scores and bonuses are locked.")
     header_cells = "".join(f"<th><img src='{creature['logo']}' alt='' /><span>{escape(team_label(creature['name']))}</span></th>" for creature in CREATURES)
     body_rows = []
-    for world_name in vampire_sheet_teams:
-        state = realm_states[world_name]
+    tier_one_realms = [
+        name for name in vampire_sheet_teams
+        if realm_states[name]["stage_by_week"].get(realm_week, 1) == 1
+    ]
+    for world_name in tier_one_realms:
+        state = view_states[world_name]
         tier_one_victorious = all(
             state["remaining"].get(creature["name"], creature["lives"]) == 0
             for creature in CREATURES
         )
         battle = state["weeks"].get(realm_week)
         score = battle["scores"].get(world_name) if battle else None
-        stolen = next((str(row.get(world_name, "")).strip() for row in vampire_sheet_rows if str(row.get("Week", "")) == str(realm_week) and str(row.get("Slot", "")).strip().lower() == "stolen"), "") if selected_week_final else ""
-        stolen = stolen or "—"
         cells = ""
         for creature in CREATURES:
             starting = creature["lives"]
@@ -4323,8 +4599,11 @@ with realm_summary_tab:
             "active" if world_name == active_vampire_name else "",
             "victorious" if tier_one_victorious else "",
         ]))
-        body_rows.append(f"<tr class='{row_classes}'><th>🧛 {escape(team_label(world_name))}<small>{'You' if world_name == active_vampire_name else 'Universe'}</small></th><td class='realm-score'>{score_text}</td>{cells}<td class='stolen'>{escape(stolen)}</td></tr>")
-    st.markdown(f"<div class='realm-cross-wrap'><table class='realm-cross'><thead><tr><th>Vampire</th><th>Week {realm_week}</th>{header_cells}<th>Player stolen</th></tr></thead><tbody>{''.join(body_rows)}</tbody></table></div>", unsafe_allow_html=True)
+        body_rows.append(f"<tr class='{row_classes}'><th>🧛 {escape(team_label(world_name))}<small>{'You' if world_name == active_vampire_name else 'Universe'}</small></th><td class='realm-score'>{score_text}</td>{cells}</tr>")
+    if not tier_one_realms:
+        st.markdown(f"<div class='tier-label'>{STAGE_LABELS[1]}</div><div class='tier-cleared'>Every realm has cleared the First Wave.</div>", unsafe_allow_html=True)
+    else:
+        st.markdown(f"<div class='tier-label'>{STAGE_LABELS[1]}</div><div class='realm-cross-wrap'><table class='realm-cross'><thead><tr><th>Vampire</th><th>Week {realm_week}</th>{header_cells}</tr></thead><tbody>{''.join(body_rows)}</tbody></table></div>", unsafe_allow_html=True)
 
     # A tier's table appears only once the viewer's own realm has reached that
     # tier, so nobody sees what waits beyond the stage they're still fighting.
@@ -4336,7 +4615,7 @@ with realm_summary_tab:
         )
         tier_two_rows = []
         for world_name in tier_two_realms:
-            state = realm_states[world_name]
+            state = view_states[world_name]
             tier_two_battle = state["tier_two_weeks"].get(realm_week)
             creature_cells = ""
             for creature in TIER_TWO_CREATURES:
@@ -4362,7 +4641,8 @@ with realm_summary_tab:
                 f"<td class='realm-score'>{score_text}</td>{creature_cells}</tr>"
             )
         st.markdown(
-            f"<div class='realm-cross-wrap'><table class='realm-cross'><thead><tr><th>Vampire</th>"
+            f"<div class='tier-label'>{STAGE_LABELS[2]}</div>"
+            f"<div class='realm-cross-wrap'><table class='realm-cross compact'><thead><tr><th>Vampire</th>"
             f"<th>Week {realm_week}</th>{tier_two_headers}</tr></thead><tbody>{''.join(tier_two_rows)}</tbody></table></div>",
             unsafe_allow_html=True,
         )
@@ -4375,7 +4655,7 @@ with realm_summary_tab:
         )
         tier_three_rows = []
         for world_name in tier_three_realms:
-            state = realm_states[world_name]
+            state = view_states[world_name]
             tier_three_battle = state["tier_three_weeks"].get(realm_week)
             remaining = int(state["dracula_remaining"])
             dracula = TIER_THREE_CREATURES[0]
@@ -4392,9 +4672,7 @@ with realm_summary_tab:
                 f"<td class='life-diamonds' title='{remaining} of {dracula['lives']} lives remaining'>"
                 f"{life_diamonds(dracula['lives'], remaining)}<small class='{result_class}'>{result_text}</small></td>"
             )
-            vampire_score = tier_three_battle["scores"].get("The Vampire") if tier_three_battle else None
-            if vampire_score is None and remaining == 0:
-                vampire_score = state["weekly_margin"].get(realm_week)  # free hunt: the full score counts
+            vampire_score = tier_three_battle["scores"].get("The Vampire") if tier_three_battle else state["weekly_score"].get(realm_week)
             score_text = f"{vampire_score:.2f}" if isinstance(vampire_score, (int, float)) else "Awaiting lineup"
             tier_three_rows.append(
                 f"<tr class='{'active' if world_name == active_vampire_name else ''}'><th>🧛 {escape(team_label(world_name))}"
@@ -4402,46 +4680,11 @@ with realm_summary_tab:
                 f"<td class='realm-score'>{score_text}</td>{creature_cells}</tr>"
             )
         st.markdown(
-            f"<div class='realm-cross-wrap'><table class='realm-cross'><thead><tr><th>Vampire</th>"
+            f"<div class='tier-label'>{STAGE_LABELS[3]}</div>"
+            f"<div class='realm-cross-wrap'><table class='realm-cross compact'><thead><tr><th>Vampire</th>"
             f"<th>Week {realm_week}</th>{tier_three_headers}</tr></thead><tbody>{''.join(tier_three_rows)}</tbody></table></div>",
             unsafe_allow_html=True,
         )
-
-    total_rankings = sorted(
-        vampire_sheet_teams,
-        key=lambda name: (
-            realm_states[name]["dracula_remaining"] <= 0,
-            float(realm_states[name]["total_score"]),
-            name == active_vampire_name,
-        ),
-        reverse=True,
-    )
-    total_rows = []
-    for rank, world_name in enumerate(total_rankings, start=1):
-        state = realm_states[world_name]
-        total = float(state["total_score"])
-        weekly = state["weekly_margin"].get(realm_week)
-        weekly_text = f"+{weekly:.2f}" if isinstance(weekly, (int, float)) else "—"
-        champion_eligible = tier_three_unlocked and state["dracula_remaining"] <= 0
-        row_classes = " ".join(filter(None, [
-            "active" if world_name == active_vampire_name else "",
-            "champion" if champion_eligible else "",
-        ]))
-        total_rows.append(
-            f'<div class="total-score-row {row_classes}">'
-            f'<div class="total-score-rank">{rank}</div>'
-            f'<div class="total-score-team"><strong>🧛 {escape(team_label(world_name))}</strong></div>'
-            f'<div class="total-score-week">Week {realm_week}<br>{weekly_text}</div>'
-            f'<div class="total-score-points">{total:.2f}</div>'
-            '</div>'
-        )
-    st.markdown(
-        '<div class="total-scoreboard">'
-        '<div class="total-scoreboard-title">Total Scoreboard</div>'
-        f'{"".join(total_rows)}'
-        '</div>',
-        unsafe_allow_html=True,
-    )
 
 with available_tab:
     available_snapshot = load_snapshot()
@@ -4727,8 +4970,9 @@ with about_tab:
         - When The Vampire outscores an opponent, that opponent loses one life.
         - After a successful hunt, The Vampire may steal one follower from that opponent's roster.
         - The Vampire may set a different starting lineup every week. Other teams use their standard roster and best-ball scoring.
-        - The Total Scoreboard awards the positive margin of every victory against a creature that entered the week with a life.
-        - Hydra's two-week margin is banked until the life-ending win. A broken streak forfeits those pending points.
+        - Season points come only from fallen lives. Each life banks a share of The Vampire's score for the week it fell: 4% in Tier I and 20% in Tier II, with a bigger share waiting deeper in the hunt.
+        - The Hydra and Cerberus fall only to a winning streak, so their lives bank that share of every week of the streak. A broken streak banks nothing.
+        - A week without a kill banks nothing. Finish the hunt early and the weeks that remain become your biggest-scoring weeks.
         """
     )
 
