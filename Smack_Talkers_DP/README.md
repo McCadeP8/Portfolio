@@ -20,6 +20,10 @@ Smack Talkers snake and auction draft preparation project.
   every supplied Yahoo league-season.
 - `scripts/build_yahoo_history.py`: owner matching and Yahoo normalization pipeline.
 - `app.py`: NCFL-inspired Streamlit league-history dashboard.
+- `playoff_brackets.py`: bracket round labelling and rendering for the Playoff brackets tab.
+- `scripts/build_playoff_brackets.py`: builds `data/processed/yahoo/playoff_brackets.parquet`
+  (Yahoo API for 2021 onward; 2017-2019 solved from weekly scores and final ranks; 2020 had no bracket).
+- `data/context/cross_league_games.csv`: hand-tracked snake-vs-auction games, one row per game.
 - `history_metrics.py`: tested lineup optimization, draft-retention, and all-play metrics.
 
 ## Important assumptions

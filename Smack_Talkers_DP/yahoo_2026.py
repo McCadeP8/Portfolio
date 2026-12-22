@@ -47,7 +47,7 @@ TEAM_MAP_COLUMNS = [
 STANDINGS_COLUMNS = [
     "season", "league_id", "team_id", "rank", "wins", "losses", "ties",
     "points_for", "points_against", "record", "team_name", "made_playoffs",
-    "owner", "draft_type", "record_games",
+    "owner", "draft_type", "record_games", "playoff_seed",
 ]
 SCORE_COLUMNS = [
     "season", "league_id", "team_id", "week", "team_score", "opponent_id",
@@ -338,6 +338,7 @@ def normalize_standings(
             "owner": identity.get("owner", team.get("name")),
             "draft_type": config["draft_type"],
             "record_games": wins + losses + ties,
+            "playoff_seed": _integer(standing.get("playoff_seed")),
         })
     return rows
 

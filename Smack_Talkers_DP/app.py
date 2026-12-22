@@ -10,6 +10,17 @@ import streamlit as st
 
 from yahoo_2026 import load_cached_yahoo_2026
 
+from playoff_brackets import (
+    BRACKET_CSS,
+    LAST_PLACE,
+    championship_html,
+    cross_league_html,
+    last_place_html,
+    load_brackets,
+    load_cross_league_games,
+    placement_html,
+)
+
 from history_metrics import (
     POSITION_ORDER,
     all_play_summary,
@@ -126,6 +137,8 @@ footer { visibility:hidden; }
 def get_data() -> dict[str, pd.DataFrame]:
     history = load_history_data(PROCESSED_DIR)
     live = load_cached_yahoo_2026(APP_DIR)
+    history["brackets"] = load_brackets(PROCESSED_DIR, live)
+    history["cross_league"] = load_cross_league_games(APP_DIR / "data")
     live_to_history = {
         "team_map": "team_map",
         "standings": "standings",
@@ -554,8 +567,8 @@ m2.metric("Matchups observed", len(matchups))
 m3.metric("Lineup decisions", f"{lineup_team_weeks:,}", f"{coverage_rate:.0%} coverage")
 m4.metric("Player-week rows", f"{len(lineups):,}")
 
-tab_pulse, tab_owner_history, tab_position, tab_draft_room, tab_decisions, tab_draft, tab_coverage = st.tabs(
-    ["League pulse", "Owner history", "Position build", "Draft room", "Lineup decisions", "Drafted vs acquired", "Data coverage"]
+tab_pulse, tab_brackets, tab_owner_history, tab_position, tab_draft_room, tab_decisions, tab_draft, tab_coverage = st.tabs(
+    ["League pulse", "Playoff brackets", "Owner history", "Position build", "Draft room", "Lineup decisions", "Drafted vs acquired", "Data coverage"]
 )
 
 if False:  # The 2026 cache now feeds every existing analysis tab directly.
@@ -1267,6 +1280,57 @@ with tab_pulse:
         )
         st.caption("Wins + median W% = (actual H2H result value + above-weekly-median result value) ÷ 2, calculated only where a recorded H2H matchup exists.")
 
+
+with tab_brackets:
+    st.markdown(BRACKET_CSS, unsafe_allow_html=True)
+    section_title("Postseason", "Playoff brackets")
+    # Season type filters the league brackets; the last-place bracket spans both leagues.
+    all_brackets = data["brackets"]
+    bracket_years = sorted(
+        (int(year) for year in all_brackets["season"].unique() if year_range[0] <= year <= year_range[1]),
+        reverse=True,
+    )
+    if not bracket_years:
+        st.info("No playoff bracket in the selected years. In 2020 Yahoo played a 17-week regular season and ranked teams by record.")
+    else:
+        bracket_year = st.segmented_control(
+            "Season", bracket_years, default=bracket_years[0], key="bracket_season"
+        ) or bracket_years[0]
+        if year_range[0] <= 2020 <= year_range[1]:
+            st.caption("2020 has no bracket: Yahoo played a 17-week regular season and ranked teams by record.")
+        year_brackets = all_brackets.loc[all_brackets["season"].eq(bracket_year)]
+        last_place = year_brackets.loc[year_brackets["bracket"].eq(LAST_PLACE)]
+        if not last_place.empty:
+            decider = last_place.sort_values("week").iloc[-1]
+            loser_side = "a" if decider["a_score"] < decider["b_score"] else "b"
+            st.markdown("### Last-place bracket")
+            st.markdown(
+                f"**{decider[f'{loser_side}_owner']}** ({decider[f'{loser_side}_team']}) finished as the "
+                f"{bracket_year} biggest loser. The loser moves on in every round, so the highlighted team is the one that lost."
+            )
+            st.markdown(last_place_html(last_place), unsafe_allow_html=True)
+        for draft_type in ("snake", "auction"):
+            league_games = selected(year_brackets.loc[year_brackets["draft_type"].eq(draft_type)])
+            league_games = league_games.loc[league_games["bracket"].ne(LAST_PLACE)]
+            if league_games.empty:
+                continue
+            st.markdown(f"### {draft_type.title()} league")
+            st.markdown(championship_html(league_games), unsafe_allow_html=True)
+            placement = placement_html(league_games)
+            if placement:
+                with st.expander("Placement and consolation games"):
+                    st.markdown(placement, unsafe_allow_html=True)
+        cross_league = data["cross_league"].loc[data["cross_league"]["season"].eq(bracket_year)]
+        if not cross_league.empty:
+            st.markdown("### Snake vs Auction")
+            st.markdown(cross_league_html(cross_league), unsafe_allow_html=True)
+            if cross_league[["snake_score", "auction_score"]].isna().any(axis=None):
+                st.caption("Yahoo has no record of this game, so its score has to be added by hand.")
+        if year_brackets["source"].eq("Reconstructed").any():
+            st.caption(
+                "Yahoo keeps this season private, so the matchups were worked out from weekly scores and final "
+                "standings. T marks a seed shared by teams with the same record."
+            )
 
 with tab_owner_history:
     section_title(
