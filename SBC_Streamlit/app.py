@@ -173,6 +173,19 @@ def render_data_updated_at():
 
 ARTICLE_DEFAULT_YEAR = 2026
 ARTICLE_PRESENTATIONS = {
+    "SBCFBL committee approves expansion, 31st franchise coming to Billings, Montana": {
+        "kicker": "League Expansion",
+        "league_brand": True,
+        "players": [],
+        "badges": ["31st franchise", "Billings, Montana", "Name and branding to come"],
+        "deck": "The Magic City gets the league’s first Montana team. The owner, name and branding will be announced at a later date.",
+        "sections": [
+            ("Professional basketball came to Billings", "The Volcanos Years"),
+            ("The pros returned in 1998", "The Game Never Left"),
+            ("The best argument for Billings", "A Town That Shows Up"),
+            ("The new franchise’s nearest league neighbor", "What Comes Next"),
+        ],
+    },
     "Vegas Blackjack to Retire Chris Paul’s No. 3 on January 21 When Boise Comes to Town": {
         "kicker": "Jersey Retirement",
         "display_headline": "Vegas to Retire Chris Paul’s No. 3",

@@ -53,6 +53,38 @@
    "cost_usd": 0.0488,
    "status": "published",
    "created_at": "2026-12-08T17:10:37"
+  },
+  {
+   "id": "2026-12-23-sbcfbl-expansion-billings-montana",
+   "date": "2026-12-23",
+   "type": "expansion",
+   "event_key": "expansion-billings",
+   "author": "SBC Staff",
+   "byline": "SBC Staff",
+   "persona": "staff",
+   "kicker": "League Expansion",
+   "headline": "SBCFBL committee approves expansion, 31st franchise coming to Billings, Montana",
+   "deck": "The Magic City gets the league’s first Montana team. The owner, name and branding will be announced at a later date.",
+   "paragraphs": [
+    "The SBCFBL is headed to the Magic City.",
+    "The league’s committee has approved expansion to Billings, Montana, which will become the home of the SBCFBL’s 31st franchise and its first in the state. The owner, team name and branding will be announced at a later date.",
+    "Billings is Montana’s largest city, home to about 120,000 people between the Yellowstone River and the sandstone cliffs locals call the Rims. It is also a basketball town, and has been for a long time.",
+    "Professional basketball came to Billings in 1980, when the Continental Basketball Association’s Hawaii Volcanos traded Honolulu for the Northern Plains. They kept the name, volcano or no volcano.",
+    "By their second season they were one of the best teams in the league. The 1981-82 Volcanos went 32-14, won their division and reached the CBA Finals before losing to the Lancaster Lightning. One of the club’s players, Clay Johnson, was called up to the Los Angeles Lakers in 1982 and finished that season as an NBA champion.",
+    "They also had a proper rival. The Montana Golden Nuggets played up the road in Great Falls under a young head coach named George Karl, and the two teams met 16 times in the 1981-82 regular season alone. Billings then knocked the Golden Nuggets out of the playoffs. Both clubs folded in 1983.",
+    "The pros returned in 1998 with the Billings RimRockers of the International Basketball Association. They made the playoffs in each of their three seasons, with Billings Senior product Matt Garrison on the roster, before the league shut down in 2001.",
+    "In 2008, when the Seattle SuperSonics became the Oklahoma City Thunder, the team’s first game under its new name was a preseason date in Billings.",
+    "A year later, the city had a national champion. Rocky Mountain College won the 2009 NAIA Division I men’s title, the first NAIA championship in school history.",
+    "The best argument for Billings may be what happens there every winter, when high school tournaments fill the arena at MetraPark. In 2026, the Southern B divisional drew 15,609 fans over four days. That was a divisional tournament, not even a state championship.",
+    "Billings has supported the game through two pro teams, two leagues that no longer exist and decades of March weekends. What it has lacked is a team that stays.",
+    "The new franchise’s nearest league neighbor will be Boise, which should give the Spuds a natural rival. Billings’ first season, its conference and division, and the rules for stocking its roster have not been announced.",
+    "For now, the league has a 31st city. The name on the jersey comes later."
+   ],
+   "teams": [],
+   "model": "",
+   "cost_usd": 0,
+   "status": "published",
+   "created_at": "2026-12-23T08:55:00"
   }
  ]
 }
