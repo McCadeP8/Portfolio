@@ -6,13 +6,15 @@ import os
 from pathlib import Path
 import re
 import threading
+import time
 from typing import Any
+import unicodedata
 
 import requests
 
 # Bump when this module changes in a way app.py depends on: Streamlit Cloud
 # can keep an old copy imported after a push, and app.py reloads on mismatch.
-MODULE_VERSION = 2
+MODULE_VERSION = 3
 
 _thread_sessions = threading.local()
 
@@ -29,6 +31,12 @@ LEAGUE_ID = "et040dehmtxkchmx"
 # Stage 2 (Siren, Cerberus, Werewolf) is drafted in its own Fantrax league.
 STAGE_TWO_LEAGUE_ID = "lklr1vl2mve7w1xg"
 BASE_URL = "https://www.fantrax.com/fxea/general"
+# Fantrax's season ends with Week 18. Weeks 19-22 are the NFL playoffs (Wild
+# Card, Divisional, Conference, Super Bowl): rosters stay as they were in Week
+# 18, and points come from postseason stats under this league's scoring rules.
+REGULAR_SEASON_WEEKS = 18
+SEASON_WEEKS = 22
+POSTSEASON_STATS_URL = "https://api.sleeper.com/stats/nfl"
 PRIVATE_API_URL = "https://www.fantrax.com/fxpa/req"
 SNAPSHOT_PATH = Path(__file__).parent / "data" / "fantrax_snapshot.json"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; VampireHunt/1.0)"}
@@ -177,7 +185,7 @@ def fetch_roster_week(
     league_id: str = LEAGUE_ID,
 ) -> list[dict[str, Any]]:
     players = player_directory if player_directory is not None else fetch_player_directory()
-    payload = _get_json("getTeamRosters", leagueId=league_id, period=int(week))
+    payload = _get_json("getTeamRosters", leagueId=league_id, period=min(int(week), REGULAR_SEASON_WEEKS))
     rows: list[dict[str, Any]] = []
     for team_id, roster in payload.get("rosters", {}).items():
         team_label = str(roster.get("teamName", ""))
@@ -285,6 +293,8 @@ def _stat_column(data: dict[str, Any], key: str, sort_key: str = "") -> int | No
 
 def fetch_player_scores(week: int, auth_cookie: str = "") -> dict[str, float]:
     """Fetch Fantrax's official weekly FPts for rostered and sheet-selected players."""
+    if int(week) > REGULAR_SEASON_WEEKS:
+        return fetch_postseason_player_scores(week)
     cookie_header = str(auth_cookie).strip()
     if cookie_header and "=" not in cookie_header:
         cookie_header = f"JSESSIONID={cookie_header}"
@@ -343,6 +353,165 @@ def fetch_player_scores(week: int, auth_cookie: str = "") -> dict[str, float]:
                 if scorer.get("team") and scorer.get("teamId") is not None:
                     scores.setdefault(str(scorer["teamId"]), score)
     return scores
+
+
+# Each Fantrax scoring category and the stat fields that add up to it.
+STAT_FIELDS = {
+    "INDIVIDUAL_FUMBLES_LOST": ("fum_lost",),
+    "INDIVIDUAL_FUMBLES_RECOVERED_TOUCHDOWNS_OFFENSE": ("fum_rec_td",),
+    "INDIVIDUAL_INTERCEPTIONS_THROWN": ("pass_int",),
+    "INDIVIDUAL_KICKOFF_RETURN_YARDS": ("kr_yd",),
+    "INDIVIDUAL_PASSING_TOUCHDOWNS": ("pass_td",),
+    "INDIVIDUAL_PASSING_YARDS": ("pass_yd",),
+    "INDIVIDUAL_PUNT_RETURN_YARDS": ("pr_yd",),
+    "INDIVIDUAL_RECEIVING_TOUCHDOWNS": ("rec_td",),
+    "INDIVIDUAL_RECEIVING_YARDS": ("rec_yd",),
+    "INDIVIDUAL_RECEPTIONS": ("rec",),
+    "INDIVIDUAL_RUSHING_TOUCHDOWNS": ("rush_td",),
+    "INDIVIDUAL_RUSHING_YARDS": ("rush_yd",),
+    "INDIVIDUAL_SACK_YARDS_OFFENSIVE": ("pass_sack_yds",),
+    "INDIVIDUAL_TWO_POINT_CONVERSIONS_PASSES": ("pass_2pt",),
+    "INDIVIDUAL_TWO_POINT_CONVERSIONS_RECEPTIONS": ("rec_2pt",),
+    "INDIVIDUAL_TWO_POINT_CONVERSIONS_RUSHES": ("rush_2pt",),
+    "INDIVIDUAL_RETURN_TOUCHDOWN_YARDS": ("kr_td", "pr_td"),
+    "INDIVIDUAL_EXTRA_POINTS_MADE": ("xpm",),
+    "INDIVIDUAL_FIELD_GOAL_YARDS": ("fgm_yds",),
+    "INDIVIDUAL_EXTRA_POINTS_MISSED": ("xpmiss",),
+    "INDIVIDUAL_FIELD_GOALS_MISSED": ("fgmiss",),
+    "TEAM_BLOCKED_KICKS": ("blk_kick",),
+    "TEAM_EXTRA_POINT_BLOCKS_RETURNED_FOR_2_POINT_SCORE": ("def_2pt",),
+    "TEAM_GAMES_PLAYED": ("gp",),
+    "TEAM_POINTS_AGAINST_DEFENSE": ("pts_allow",),
+    "TEAM_SACKS_DEFENSIVE": ("sack",),
+    "TEAM_SAFETIES_DEFENSIVE": ("safe",),
+    "TEAM_TAKEAWAYS": ("int", "fum_rec", "def_st_fum_rec"),
+    "TEAM_TOTAL_YARDS_ALLOWED": ("yds_allow",),
+    "TEAM_TOUCHDOWNS_DEFENSE_SPECIAL_TEAMS": ("def_td", "def_st_td"),
+}
+_postseason_inputs: dict[str, tuple[float, Any]] = {}
+
+
+def _hourly(name: str, fetch: Any) -> Any:
+    """Reuse the scoring rules and player directory between live score checks."""
+    saved = _postseason_inputs.get(name)
+    if saved is None or time.time() - saved[0] > 3600:
+        saved = _postseason_inputs[name] = (time.time(), fetch())
+    return saved[1]
+
+
+def league_scoring_rules() -> dict[bool, dict[str, float]]:
+    """Points per stat field: rules[True] for team defenses, rules[False] for players."""
+    rules: dict[bool, dict[str, float]] = {True: {}, False: {}}
+    for group in fetch_league_info()["scoringSystem"]["scoringCategorySettings"]:
+        for config in group["configs"]:
+            code = config["scoringCategory"]["code"]
+            if code not in STAT_FIELDS:
+                raise FantraxUnavailable(f"No postseason stat is mapped to the scoring rule {code}.")
+            for field in STAT_FIELDS[code]:
+                rules[code.startswith("TEAM_")][field] = float(config["points"])
+    return rules
+
+
+def _name_parts(name: str) -> tuple[str, str]:
+    """(first, rest of name) in plain lowercase letters, without Jr./III."""
+    plain = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode().lower()
+    words = [re.sub(r"[^a-z]", "", word) for word in plain.split()]
+    words = [word for word in words if word and word not in {"jr", "sr", "ii", "iii", "iv", "v"}]
+    return (words[0] if words else "", "".join(words[1:]))
+
+
+def _nfl_code(team: Any) -> str:
+    code = str(team or "").upper()
+    return {"JAC": "JAX", "LA": "LAR", "WSH": "WAS", "AZ": "ARI"}.get(code, code)
+
+
+def score_stat_lines(
+    stat_lines: list[dict[str, Any]], rules: dict[bool, dict[str, float]], players: dict[str, Any]
+) -> dict[str, float]:
+    """Score stat lines with the league's rules, keyed by Fantrax player ID."""
+    defense_ids = {code: team_id for team_id, (_, code) in DEFENSE_TEAMS.items()}
+    exact: dict[tuple, list[str]] = {}
+    nickname: dict[tuple, list[str]] = {}
+    traded: dict[tuple, list[str]] = {}
+    for player_id, player in players.items():
+        position = str(player.get("position") or "")
+        if position not in {"QB", "RB", "WR", "TE", "K"}:
+            continue
+        first, last = _name_parts(display_player_name(player.get("name", "")))
+        team = _nfl_code(player.get("team"))
+        exact.setdefault((first, last, team), []).append(str(player_id))
+        nickname.setdefault((first[:1], last, team, position), []).append(str(player_id))
+        traded.setdefault((first, last, position), []).append(str(player_id))
+
+    defense_stats = {
+        _nfl_code(line.get("team")): line.get("stats") or {}
+        for line in stat_lines if (line.get("player") or {}).get("position") == "DEF"
+    }
+    scores: dict[str, float] = {}
+    for line in stat_lines:
+        info = line.get("player") or {}
+        stats = line.get("stats") or {}
+        position = str(info.get("position") or "")
+        position = {"FB": "RB"}.get(position, position)
+        team = _nfl_code(line.get("team"))
+        if position == "DEF" and stats.get("pts_allow"):
+            # Fantrax doesn't charge a defense for what the other team's
+            # defense and return units scored. The feed already leaves out the
+            # six for a defensive touchdown, but not its extra point.
+            other = defense_stats.get(_nfl_code(line.get("opponent")), {})
+            not_charged = sum(
+                float(other.get(field) or 0.0) * value
+                for field, value in (("def_td", 1), ("def_st_td", 7), ("def_2pt", 2))
+            )
+            stats = {**stats, "pts_allow": max(0.0, float(stats["pts_allow"]) - not_charged)}
+        points = round(sum(
+            float(stats.get(field) or 0.0) * value for field, value in rules[position == "DEF"].items()
+        ), 2)
+        if position == "DEF":
+            if team in defense_ids and stats.get("gp"):
+                scores[defense_ids[team]] = points
+            continue
+        if not stats.get("gp") and not points:
+            continue
+        first, last = _name_parts(f"{info.get('first_name', '')} {info.get('last_name', '')}")
+        # A nickname (Cam/Cameron) or a stale team still counts, but only when
+        # exactly one Fantrax player fits.
+        for index, key in (
+            (exact, (first, last, team)),
+            (nickname, (first[:1], last, team, position)),
+            (traded, (first, last, position)),
+        ):
+            matches = index.get(key, [])
+            if len(matches) == 1:
+                scores[matches[0]] = points
+                break
+    return scores
+
+
+def fetch_stat_lines(season: int, week: int, season_type: str = "post") -> list[dict[str, Any]]:
+    response = http_session().get(
+        f"{POSTSEASON_STATS_URL}/{int(season)}/{int(week)}",
+        params={"season_type": season_type},
+        headers=HEADERS,
+        timeout=20,
+    )
+    response.raise_for_status()
+    payload = response.json()
+    if not isinstance(payload, list):
+        raise FantraxUnavailable("The postseason stats feed returned an unexpected response.")
+    return payload
+
+
+def fetch_postseason_player_scores(week: int) -> dict[str, float]:
+    """League points for a playoff week (19 = Wild Card ... 22 = Super Bowl)."""
+    if not REGULAR_SEASON_WEEKS < int(week) <= SEASON_WEEKS:
+        raise FantraxUnavailable(f"Week {week} is not a playoff week.")
+    season = int(load_snapshot().get("season") or 2026)
+    return score_stat_lines(
+        fetch_stat_lines(season, int(week) - REGULAR_SEASON_WEEKS),
+        _hourly("rules", league_scoring_rules),
+        _hourly("players", fetch_player_directory),
+    )
 
 
 def fetch_available_players(week: int) -> list[dict[str, Any]]:
@@ -478,7 +647,7 @@ def current_week(info: dict[str, Any] | None = None, now: datetime | None = None
 def build_snapshot() -> dict[str, Any]:
     info = fetch_league_info()
     players = fetch_player_directory()
-    rosters = {str(week): fetch_roster_week(week, players) for week in range(1, 19)}
+    rosters = {str(week): fetch_roster_week(week, players) for week in range(1, REGULAR_SEASON_WEEKS + 1)}
     return {
         "league_id": LEAGUE_ID,
         "league_name": info.get("leagueName", "The Vampire Hunt"),
