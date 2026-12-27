@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Joy Tree 2026</title>
+<meta name="claude:search" content="A Christmas tree made of data: all 243 wins by the Jazz, Mammoth, Red Sox, Packers, BYU, Utah and Ohio State in 2026, hung in order of joy measured from win probability. Sliders rehang the tree, with a top ten, a year calendar, a luck check, the worst losses and upcoming games. Dark night-blue sports analytics report, year in review.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0D1117;--panel:#1C1F26;--ink:#F0F3F5;--soft:#b3c0cf;--line:#3E92CC;--grid:#2D3748;--head:#C3DDFD;--sky:#6FB1FC;--gold:#F9C74F;--red:#F94144}
+*{box-sizing:border-box;min-width:0}html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Barlow Semi Condensed',sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(32px,5vw,64px) max(5vw,16px)}section>*,header>*,footer>*{max-width:1180px;margin-inline:auto}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.04;margin:0 0 16px;color:var(--head)}h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 auto 12px;color:var(--head)}h3{margin:0;font-size:20px;line-height:1.25;color:var(--ink)}
+p{margin:0 0 14px;max-width:66ch}section>p{margin-inline:auto;max-width:1180px}section>p>span{display:block;max-width:70ch}
+header{background:#101b30}.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 48px;align-items:center}
+.alt{background:#101b30}small,.s{font-size:14.5px;color:var(--soft)}
+#tree{display:block;width:100%;touch-action:pan-y}#tree g.o{transition:transform .7s cubic-bezier(.3,.7,.3,1),opacity .2s}
+fieldset{border:0;padding:0;margin:0 0 14px}legend,label{font-weight:600;padding:0;color:var(--head)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+button{font:600 15px 'Barlow Semi Condensed',sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button i{width:12px;height:12px;border-radius:50%}button[aria-pressed=true]{background:#326DA8}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--sky);margin:0;display:block}.ends{display:flex;justify-content:space-between;margin-top:-8px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:min(270px,88vw);font-size:15px;line-height:1.35;display:none}#tip b{display:block;font-size:17px}
+svg text{font-family:'Barlow Semi Condensed',sans-serif}
+.list{list-style:none;margin:20px auto 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:0 40px}
+.list li{display:grid;grid-template-columns:34px minmax(0,1fr) 128px;gap:12px;align-items:center;border-top:1px solid var(--grid);padding:12px 0}.list .n{font-size:26px;font-weight:700;color:var(--sky)}.list svg{width:128px;height:52px}.list span{display:block}
+#cal{display:grid;grid-template-columns:34px repeat(31,minmax(0,1fr));gap:2px;margin-top:20px;align-items:center}#cal b{font-size:14px;font-weight:600;color:var(--soft)}#cal i{display:block;aspect-ratio:1;border-radius:2px;background:#161c28}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:14.5px;color:var(--soft)}.key i{display:inline-block;width:13px;height:13px;border-radius:2px;margin-right:6px;vertical-align:-2px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:24px 36px;margin-top:28px}.facts strong{display:block;font-size:40px;line-height:1.1;color:var(--ink)}.facts p{margin:4px 0 0}
+.bar{display:grid;grid-template-columns:172px minmax(0,1fr) 148px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--grid)}.bar div{position:relative;height:20px}.bar div::before{content:'';position:absolute;left:62%;top:-7px;bottom:-7px;width:1px;background:var(--soft)}.bar i{position:absolute;top:2px;height:16px}
+.gifts{display:grid;gap:0;margin-top:20px}.gifts>div{display:grid;grid-template-columns:150px minmax(0,1fr) 170px;gap:8px 20px;border-top:1px solid var(--grid);padding:16px 0}.gifts b{color:var(--gold);font-size:18px}.gifts p{margin:2px 0 0;color:var(--soft)}.gifts .odds{font-weight:600;text-align:right}
+details{margin-top:20px}summary{cursor:pointer;min-height:44px;font-weight:600;color:var(--sky);padding:10px 0}.scroll{overflow:auto;max-height:480px}table{border-collapse:collapse;width:100%;font-size:15px}th{position:sticky;top:0;background:#326DA8;text-align:left}th,td{padding:7px 9px;border-bottom:1px solid var(--grid)}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}#tree{max-width:600px;margin:auto}}
+@media(max-width:560px){.bar{grid-template-columns:112px minmax(0,1fr) 92px;font-size:15px;gap:8px}.gifts>div{grid-template-columns:minmax(0,1fr)}.gifts .odds{text-align:left}.list li{grid-template-columns:26px minmax(0,1fr) 84px}.list svg{width:84px}#cal{gap:1px;grid-template-columns:28px repeat(31,minmax(0,1fr))}.hide{display:none}table{font-size:13px}th,td{padding:6px 5px}}
+@media(prefers-reduced-motion:reduce){#tree g.o{transition:none}}
+</style></head><body>
+<header><div class="top"><div>
+<h1>Your seven teams gave you 243 wins this year. Here they are, hung by joy.</h1>
+<p>Merry Christmas, McCade. Every ornament is a win by the Jazz, Mammoth, Red Sox, Packers, BYU, Utah or Ohio State in 2026. The higher it hangs, the more it had to survive. The star is Utah's Big 12 title.</p>
+<p>Joy starts with the worst moment of each win. A win that was once at 50% took one lucky coin flip; at 1.6%, it took six in a row. The two controls below set how that counts, so argue with me.</p>
+<label for="rare">Extra credit for sports with fewer games</label><input id="rare" type="range" min="0" max="1" step="0.1" value="0.5"><div class="ends s"><span>A win is a win</span><span>One football game = seven NBA games</span></div>
+<fieldset style="margin-top:14px"><legend>Playoff and title games count</legend><div class="chips" id="boost"></div></fieldset>
+<fieldset><legend>Light up one team</legend><div class="chips" id="teams"></div></fieldset>
+</div><div><svg id="tree" viewBox="0 0 600 700" role="img" aria-label="Christmas tree of 243 wins, ranked by joy from the top down. The full list is in the table below."></svg><small>Hover or tap an ornament. Bigger means more joy.</small></div></div></header>
+
+<section><h2>The star: Utah 34, Texas Tech 33</h2>
+<p><span>Down 19 with 1:48 left in the third quarter of the Big 12 championship, Utah had a 1.8% chance. Three Devon Dampier scoring plays later, the last one a 5-yard pass to Wayshawn Parker with three seconds left, the Utes were 13–0.</span></p>
+<svg id="hero" style="width:100%;height:340px;display:block" role="img" aria-label="Utah win probability by play, falling to 1.8 percent in the third quarter and reaching 100 percent with three seconds left"></svg>
+<div class="facts"><div><strong>1 in 41</strong><p>The chance of Utah's 13–0, multiplying the betting odds before each game.</p></div><div><strong>1 second</strong><p>Time left when Logan Cooley tied Pittsburgh on October 29. The Penguins had gone ahead 24 seconds earlier. The Mammoth won in overtime.</p></div><div><strong>7 of 18</strong><p>Jazz wins that came back from a 10% chance or worse. When this team wins, it makes a scene.</p></div></div></section>
+
+<section class="alt"><h2>The top ten</h2><p><span>Each line is your team's chance of winning, from the first play to the last. The dot is the low point. This list follows the controls on the tree.</span></p><ol class="list" id="ten"></ol>
+<details><summary>All 243 wins as a table</summary><div class="scroll"><table><thead><tr><th class="r">#</th><th>Date</th><th>Win</th><th class="r">Low point</th><th class="r">Joy</th></tr></thead><tbody id="all"></tbody></table></div></details></section>
+
+<section><h2>You had a win on 191 of 357 days</h2><p><span>At least one of your teams played on 310 days, and on 62% of those, somebody won. The best week began Monday, November 30: the Jazz came back from 21 down at Golden State, Ohio State from 13 down at Nebraska, the Mammoth won 6–5, and Utah won the Big 12.</span></p>
+<div id="cal"></div><div class="key" id="ckey"></div>
+<div class="facts"><div><strong>October 17</strong><p>The perfect college Saturday. Ohio State by 4, BYU by 4 and Utah by 3. All three winning was a 1 in 9 shot.</p></div><div><strong>6 days</strong><p>Your longest wait for a win, ending May 26, when the Red Sox were the only team still playing.</p></div><div><strong>4 games</strong><p>Your teams played each other four times: BYU went 3–0 in basketball, and Utah won the football game 28–20.</p></div></div></section>
+
+<section class="alt"><h2>You didn't get lucky. If anything, you're owed some.</h2><p><span>Betting odds said your teams should win about 253 games. They won 243, which is about one standard deviation low, so call it ordinary bad luck. Utah and BYU football gave you five extra wins. The Jazz and college basketball took them back, and then some.</span></p>
+<div id="luck"></div>
+<div class="facts"><div><strong>16 comebacks</strong><p>Wins after falling to 10% or worse. The odds at those moments called for about 21.</p></div><div><strong>22 collapses</strong><p>Losses after reaching 90% or better. The odds called for about 20.</p></div><div><strong>87 wins</strong><p>The Red Sox, playoffs included. The odds said 86.9. Baseball finds its level.</p></div></div></section>
+
+<section><h2>The coal</h2><p><span>Same formula, upside down: the losses that were closest to being wins, weighted at the default settings.</span></p><ol class="list" id="coal"></ol></section>
+
+<section class="alt"><h2>Still under the tree</h2><p><span>The top lump of coal gets a rematch on Christmas Day. After that come three straight days of the biggest games of the year. Times are Mountain. Chances come from betting odds on December 24.</span></p>
+<div class="gifts">
+<div><b>Fri, Dec 25<br>11:00 am</b><div><h3>Packers at Bears</h3><p>Chicago is 11–3 and ended Green Bay's last season. The Packers won the October meeting 31–7.</p></div><div class="odds">Packers 39%</div></div>
+<div><b>Wed, Dec 30<br>5:30 pm</b><div><h3>Utah vs. Miami, Fiesta Bowl</h3><p>Playoff quarterfinal. The unbeaten team is the underdog.</p></div><div class="odds">Utah 48%</div></div>
+<div><b>Thu, Dec 31<br>4:00 pm</b><div><h3>Mammoth vs. Avalanche, Winter Classic</h3><p>Outdoor hockey at Rice-Eccles Stadium.</p></div><div class="odds">No line yet</div></div>
+<div><b>Fri, Jan 1<br>2:00 pm</b><div><h3>BYU vs. Georgia, Peach Bowl</h3><p>Playoff quarterfinal against the top seed.</p></div><div class="odds">BYU 14%</div></div>
+<div><b>Mon, Jan 25<br>5:30 pm</b><div><h3>Utah vs. BYU, for the national championship</h3><p>They're on opposite sides of the bracket, so this can happen. It takes both quarterfinals plus two semifinals, which I count as coin flips.</p></div><div class="odds">About 1 in 60</div></div>
+</div></section>
+
+<footer><h3>How it works</h3>
+<p style="margin-top:10px" class="s">Joy = coin flips × rarity × playoff bonus. Coin flips are −log₂ of the team's lowest win probability in the game. Rarity is 82 divided by the games in that sport's season, raised to the slider's power (0.5 is a square root). The weights are my opinion. Utah's title game is on top at nearly every setting; count every win equally with no playoff bonus and Cooley's goal in Pittsburgh takes the star.</p>
+<p class="s">Covers January 1 to December 23, 2026: 490 team results from 486 games, men's teams only for college basketball. Live win probability is ESPN's. ESPN has none for hockey, so I built a goal-by-goal model and checked it against 1,994 NHL games in your NHL State Lab data: teams down one with a minute left won 6.5% of the time, and the model says 5.5%. Expected wins use DraftKings moneylines with the bookmaker's cut removed; seven blowouts had no moneyline, so they use ESPN's starting probability.</p></footer>
+<div id="tip" role="status"></div>
+<script>
+{
+/*DATA*/
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T={Jazz:'#9b6fe0',Mammoth:'#6FB1FC','Red Sox':'#d5dfea',Packers:'#F9C74F',BYU:'#2f74e0',Utah:'#F94144','Ohio State':'#F3722C'};
+const N={NBA:82,NHL:82,MLB:162,NFL:17,CFB:12,CBB:31},SP={CFB:'football',CBB:'basketball'};
+const G=RAW.map((r,i)=>({i,d:r[0],t:r[1],l:r[2],o:r[3],h:r[4],us:r[5],th:r[6],w:r[7],p:r[8],e:r[9],big:r[10],at:r[11],q:r[12]}));
+const S={rare:.5,boost:2,team:''};
+const flips=g=>-Math.log2(Math.max(g.w?g.e:1-g.e,1e-4)),joy=(g,r=S.rare,b=S.boost)=>flips(g)*Math.pow(82/N[g.l],r)*(g.big?b:1);
+const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],day=d=>mon[+d.slice(5,7)-1]+' '+ +d.slice(8);
+const pc=x=>{x*=100;return (x<10?x.toFixed(1):Math.round(x))+'%'},name=g=>`${g.t} ${g.us}, ${g.o} ${g.th}`,sport=g=>SP[g.l]||g.l;
+const spark=(g,w,h,c)=>{const n=g.q.length-1,x=i=>4+i/n*(w-8),y=v=>5+(100-v)/100*(h-10),v=g.w?Math.min(...g.q):Math.max(...g.q),k=g.q.indexOf(v);
+return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><line x1="4" x2="${w-4}" y1="${y(50)}" y2="${y(50)}" stroke="#2D3748"/><polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" points="${g.q.map((a,i)=>x(i).toFixed(1)+','+y(a).toFixed(1)).join(' ')}"/><circle cx="${x(k)}" cy="${y(v)}" r="4" fill="${c}" stroke="#0D1117" stroke-width="1.5"/></svg>`};
+const tip=$('tip'),show=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const r=tip.getBoundingClientRect();tip.style.left=Math.max(6,Math.min(innerWidth-r.width-6,e.clientX+14))+'px';tip.style.top=(e.clientY+r.height+20>innerHeight?Math.max(6,e.clientY-r.height-14):e.clientY+14)+'px'},hide=()=>tip.style.display='none';
+addEventListener('scroll',hide,{passive:true});
+const wins=G.filter(g=>g.w);let rank=[];
+/* tree */
+const tree=$('tree'),cx=300,y0=52,dy=26,dx=23.5;
+const pos=k=>{let r=0;while((r+1)*(r+2)/2<=k)r++;const c=k-r*(r+1)/2;return[cx+(c-r/2)*dx,y0+r*dy]};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let bg='';for(let i=0;i<70;i++)bg+=`<circle cx="${(rnd()*600).toFixed(0)}" cy="${(rnd()*620).toFixed(0)}" r="${(rnd()*1.5+.6).toFixed(1)}" fill="#C3DDFD" opacity="${(rnd()*.5+.15).toFixed(2)}"/>`;
+bg+='<ellipse cx="300" cy="690" rx="420" ry="42" fill="#C3DDFD"/><ellipse cx="300" cy="672" rx="120" ry="12" fill="#8fb4de"/><path d="M276 630h48v44q-24 8-48 0z" fill="#5b3d2e"/><path d="M304 630h20v43q-10 4-20 5z" fill="#442c21"/>';
+for(const [a,b,w] of [[190,650,292],[110,500,232],[60,350,166],[30,205,98]]){const L=300-w,R=300+w;const m=(a+b)/2+14;bg+=`<path d="M300 ${a}Q${300-w*.46} ${m} ${L} ${b}Q300 ${b+34} ${R} ${b}Q${300+w*.46} ${m} 300 ${a}Z" fill="#17483c"/><path d="M300 ${a}Q${300+w*.46} ${m} ${R} ${b}Q${300+w*.5} ${b+15} 300 ${b+17}Z" fill="#103a31"/>`}
+tree.innerHTML=bg+'<g id="orn"></g><path id="star" pointer-events="none" fill="#F9C74F" stroke="#fff3cf" stroke-width="1.5"/>';
+{let p='';for(let i=0;i<10;i++){const r=i%2?10:24,a=Math.PI*i/5-Math.PI/2;p+=(i?'L':'M')+(300+r*Math.cos(a)).toFixed(1)+' '+(38+r*Math.sin(a)).toFixed(1)}$('star').setAttribute('d',p+'Z')}
+$('orn').innerHTML=wins.map(g=>`<g class="o" id="o${g.i}"><circle fill="${T[g.t]}"/><circle class="hl" fill="#fff" opacity=".55"/></g>`).join('');
+let P=[];
+function hang(){rank=[...wins].sort((a,b)=>joy(b)-joy(a));const mx=joy(rank[1]);P=rank.map((g,k)=>{const[x,y]=pos(k),r=Math.max(3.2,Math.min(11,11*Math.sqrt(joy(g)/mx))),e=$('o'+g.i);e.style.transform=`translate(${x}px,${y}px)`;const c=e.children;c[0].setAttribute('r',k?r:0);c[1].setAttribute('r',k?r*.25:0);c[1].setAttribute('cx',-r*.32);c[1].setAttribute('cy',-r*.36);e.style.opacity=!S.team||g.t===S.team?1:.13;return[x,y,g,k]});
+$('ten').innerHTML=rank.slice(0,10).map((g,k)=>row(g,k,T[g.t])).join('');
+$('all').innerHTML=rank.map((g,k)=>`<tr><td class="r">${k+1}</td><td style="white-space:nowrap">${day(g.d)}</td><td>${esc(name(g))}</td><td class="r">${pc(g.e)}</td><td class="r">${joy(g).toFixed(1)}</td></tr>`).join('')}
+const row=(g,k,c)=>`<li><span class="n">${k+1}</span><div><h3>${esc(name(g))}</h3><span class="s">${day(g.d)}, ${sport(g)}. ${g.w?'Low':'High'} point ${pc(g.e)}: ${esc(g.at).replace(/\S+–\S+/g,'<span style="display:inline;white-space:nowrap">$&</span>')}.</span></div>${spark(g,128,52,c)}</li>`;
+const near=e=>{const b=tree.getBoundingClientRect(),s=600/b.width,x=(e.clientX-b.left)*s,y=(e.clientY-b.top)*s;let m=22*22,f=null;for(const p of P){const q=(p[0]-x)**2+(p[1]-y)**2;if(q<m){m=q;f=p}}return f};
+for(const ev of ['pointermove','pointerdown'])tree.addEventListener(ev,e=>{const f=near(e);if(!f)return hide();const g=f[2];show(e,`<b>${esc(name(g))}</b>#${f[3]+1}, ${day(g.d)}, ${sport(g)}<br>Low point ${pc(g.e)}: ${esc(g.at)}<br>${flips(g).toFixed(1)} coin flips, ${joy(g).toFixed(1)} joy${spark(g,240,56,T[g.t])}`)});
+tree.addEventListener('pointerleave',hide);
+/* controls */
+const paint=()=>{$('boost').innerHTML=[1,2,3].map(b=>`<button id="b${b}" data-b="${b}" aria-pressed="${S.boost===b}">${['The same','Double','Triple'][b-1]}</button>`).join('');$('teams').innerHTML=Object.keys(T).map((t,i)=>`<button id="t${i}" data-t="${t}" aria-pressed="${S.team===t}"><i style="background:${T[t]}"></i>${t} ${wins.filter(g=>g.t===t).length}</button>`).join('')};
+$('boost').onclick=e=>{const b=e.target.closest('button');if(b){S.boost=+b.dataset.b;paint();$(b.id).focus();hang()}};
+$('teams').onclick=e=>{const b=e.target.closest('button');if(b){S.team=S.team===b.dataset.t?'':b.dataset.t;paint();$(b.id).focus();hang()}};
+$('rare').oninput=e=>{S.rare=+e.target.value;hang()};
+/* title game */
+const hero=$('hero'),drawHero=()=>{const W=hero.clientWidth,H=340,l=38,r=14,t=18,b=30,n=HERO.length-1,x=i=>l+i/n*(W-l-r),y=v=>t+(100-v)/100*(H-t-b),sm=W<620;hero.setAttribute('viewBox',`0 0 ${W} ${H}`);
+let s='';for(const v of[0,50,100])s+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="#2D3748"/><text x="${l-6}" y="${y(v)+5}" text-anchor="end" font-size="14" fill="#b3c0cf">${v}%</text>`;
+s+=`<polygon points="${x(0)},${y(0)} ${HERO.map((v,i)=>x(i)+','+y(v)).join(' ')} ${x(n)},${y(0)}" fill="#F94144" opacity=".16"/><polyline fill="none" stroke="#F94144" stroke-width="2.5" stroke-linejoin="round" points="${HERO.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`;
+const lo=HERO.indexOf(Math.min(...HERO)),dot=(i)=>`<circle cx="${x(i)}" cy="${y(HERO[i])}" r="5" fill="#F9C74F" stroke="#0D1117" stroke-width="2"/>`;
+const say=(i,ty,a,q)=>{const X=x(i)+(a==='end'?-10:0);return dot(i)+`<line x1="${x(i)}" x2="${x(i)}" y1="${y(HERO[i])}" y2="${ty+(ty<y(HERO[i])?6+(q.length-1)*17:-14)}" stroke="#F9C74F" stroke-dasharray="2 3"/>`+q.map((z,k)=>`<text x="${X}" y="${ty+k*17}" text-anchor="${a}" font-size="15" ${k?'fill="#b3c0cf"':'fill="#F0F3F5" font-weight="700"'}>${z}</text>`).join('')};
+s+=say(lo,y(70),sm?'end':'middle',['1.8%','Down 33–14'])+say(194,y(97),'end',['Touchdown, 0:03 left','34–33, Utah']);
+s+=`<text x="${l}" y="${H-6}" font-size="14" fill="#b3c0cf">First play</text><text x="${W-r}" y="${H-6}" text-anchor="end" font-size="14" fill="#b3c0cf">Last play</text><line id="hx" y1="${t}" y2="${H-b}" stroke="#C3DDFD" visibility="hidden"/>`;hero.innerHTML=s;
+hero.onpointermove=e=>{const B=hero.getBoundingClientRect(),i=Math.max(0,Math.min(n,Math.round((e.clientX-B.left-l)/(W-l-r)*n))),q=$('hx');q.setAttribute('x1',x(i));q.setAttribute('x2',x(i));q.setAttribute('visibility','visible');show(e,`<b>${HERO[i]}%</b>Utah's chance, play ${i+1} of ${n+1}`)};hero.onpointerleave=()=>{hide();$('hx').setAttribute('visibility','hidden')}};
+const ro=new ResizeObserver(drawHero);ro.observe(hero);
+/* calendar */
+const by={};G.forEach(g=>(by[g.d]??=[]).push(g));const C=['#1D3557','#326DA8','#6FB1FC','#C3DDFD'],LOSS='#5a2530';
+const level=j=>j<1?0:j<3?1:j<6?2:3;
+$('cal').innerHTML=mon.map((m,i)=>`<b>${m}</b>`+Array.from({length:31},(_,k)=>{const d=`2026-${String(i+1).padStart(2,'0')}-${String(k+1).padStart(2,'0')}`;if(k>=new Date(2026,i+1,0).getDate()||d>'2026-12-23')return'<span></span>';const x=by[d]||[],w=x.filter(g=>g.w),j=w.reduce((a,g)=>a+joy(g,.5,2),0);return`<i data-d="${d}" style="${!x.length?'':'background:'+(d==='2026-12-04'?'#F9C74F':w.length?C[level(j)]:LOSS)}"></i>`}).join('')).join('');
+$('ckey').innerHTML=[['#161c28','No game'],[LOSS,'Only losses'],[C[0],'A win, joy under 1'],[C[1],'1 to 3'],[C[2],'3 to 6'],[C[3],'6 or more'],['#F9C74F','Best day']].map(k=>`<span><i style="background:${k[0]}"></i>${k[1]}</span>`).join('');
+for(const ev of ['pointermove','pointerdown'])$('cal').addEventListener(ev,e=>{const d=e.target.dataset?.d;if(!d)return hide();show(e,`<b>${day(d)}</b>`+((by[d]||[]).map(g=>(g.w?'Won: ':'Lost: ')+esc(name(g))).join('<br>')||'No games'))});$('cal').addEventListener('pointerleave',hide);
+/* luck */
+const K={};G.forEach(g=>{const k=g.t+(SP[g.l]?' '+SP[g.l]:''),a=K[k]??={n:0,w:0,p:0};a.n++;a.w+=g.w;a.p+=g.p});
+$('luck').innerHTML=Object.entries(K).map(([k,a])=>[k,a,a.w-a.p]).sort((a,b)=>b[2]-a[2]).map(([k,a,z])=>{const w=Math.abs(z)*10.5;return`<div class="bar"><span>${k}</span><div><i style="${z>=0?`left:62%;border-radius:0 4px 4px 0;background:#6FB1FC`:`right:38%;border-radius:4px 0 0 4px;background:#F94144`};width:${Math.max(w,.4)}%"></i></div><span><b>${z>=0?'+':'−'}${Math.abs(z).toFixed(1)}</b> <span class="s">${a.w} vs ${a.p.toFixed(1)}</span></span></div>`}).join('')+'<p class="s" style="margin-top:10px">Wins above or below what the betting odds expected (actual vs. expected).</p>';
+$('coal').innerHTML=G.filter(g=>!g.w&&g.q).sort((a,b)=>joy(b,.5,2)-joy(a,.5,2)).slice(0,6).map((g,k)=>row(g,k,'#F94144')).join('');
+const hot=window.claude?.hot,start=d=>{if(d&&d.boost)Object.assign(S,d);$('rare').value=S.rare;paint();hang()};
+start();hot?.snapshot?.(()=>S);hot?.ready?.(start);
+}
+</script></body></html>

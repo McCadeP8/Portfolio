@@ -29,9 +29,11 @@ Don't let perfection be the enemy of good.
 | Viewer | 1–10 game slates or a real 2026 week played window by window, drive-chart fields, scorebugs, fantasy leaders |
 | Checks | `web/headless_check.mjs` (league averages), `web/headless_week.mjs` (full schedule), `web/endzones.html` (all 32 end zones) |
 
-League-level numbers match the NFL (124 scrimmage plays, 60% pass rate, 22.5 points per team).
-**Fantasy numbers are not validated yet**, and a first look says the top of the weekly distribution
-runs hot (Week 16 test: top score 42.0, 20th best 26.3). That is Phase 1.
+League-level numbers match the NFL (121 scrimmage plays, 22 points per team).
+
+**Update 2026-12-21:** Phase 1 is mostly done and injuries (Phase 4) are in the engine. Simulated
+2025 seasons now match real 2025 fantasy numbers. See `calibration/report_2025.md` and
+"Phase 1 results" below.
 
 ---
 
@@ -59,12 +61,39 @@ Your list, reordered by what depends on what:
 **Showable:** `calibration/report.html`, simulated vs actual 2025 charts for every check below, each
 with a pass/fail band.
 
+### Phase 1 results (2026-12-21, 100 simulated 2025 seasons vs real 2025)
+| Check | Result |
+|---|---|
+| League totals per team-game, replay mode (yards, targets, TDs, INTs, fantasy points) | within 2% (TDs −2%, INTs +2%) |
+| League totals per team-game, season mode (depth charts + simulated injuries) | within 5% (fantasy points −3%, INTs +5%) |
+| Weekly k-th best score by position (QB1…QB18, RB1…RB36, WR1…WR48, TE1…TE18) | all within ±7%, most within ±5% |
+| Season totals by positional rank | mostly within ±10%; TE1 −19% (2025's McBride was an outlier) |
+| Per-player points per game, sim vs real (200 regulars) | correlation 0.94 replay / 0.92 season (RB 0.95, WR 0.92–0.94, QB 0.84–0.91, TE 0.77–0.85) |
+| QB starts (8+ starts) | correlation 0.88; backups 12.9 ppg vs 11.1 real (was 14.5) |
+| Weekly spread (CV) | QB 0.50–0.53 vs 0.55; RB/WR/TE within 0.04 |
+| Boom/bust (≥20 / <5 points) | within 4 points by position; QB <5 is 8% vs 12% |
+| Stacks | QB–WR1 0.38 vs 0.38, QB–WR2 0.34 vs 0.39, QB–RB1 0.14 vs 0.10, QB–opp QB 0.16 vs 0.15, RB1–opp QB 0.00 vs 0.11 (0.00–0.07 in 2022–24) |
+| TDs by position (replay) | RB 0.89 vs 0.88, WR 0.89 vs 0.89, TE 0.41 vs 0.43, QB rush 0.18 vs 0.20 per team-game |
+| Goal-line play mix | snaps, pass share and TDs at the 1, 2–3, 4–5 and 6–10 match real 2025 |
+| Games played by top players | QB 13.3 vs 13.0, RB 14.7 vs 14.7, WR/TE 14.5 vs 14.1–14.2 |
+| Team scoring spread | narrower (3.1 vs 4.15); about 3.3 is expected from one real season's luck |
+
+What fixed it: a scramble-rate bug (QBs scrambled 1.4% instead of 5.5%; the rest became extra targets),
+usage weights fit across every game (a player's share when he plays, not normalized over the top 7),
+throwaways, team defense and offense strength, per-game form, red-zone compression, real play counts,
+and a depth chart that varies how many players touch the ball each game.
+
+Still open: QB weekly variance and busts (5% of weeks under 5 points vs 12%), backup QBs score ~5 ppg
+too much, INTs +10%, and the RB1–opposing-QB shootout correlation (0.01 vs 0.11).
+
 ### 1a. Calibration harness
-- [ ] `sim/run_season.mjs`: simulate a full season N times headless (Node worker threads), seeded, export
-      per-player weekly fantasy lines to parquet/CSV
-- [ ] Backtest setup: player ratings from 2021–2024 → simulate the 2025 schedule → compare to actual 2025
-- [ ] `calibration/compare.py`: actual weekly fantasy points from nflverse player stats vs simulated, writes the HTML report
-- [ ] Tolerance table in `calibration/targets.yaml`, so the report shows green/red and can gate changes
+- [x] `sim/run_season.mjs`: simulate a full season N times headless, seeded, export per-player weekly lines
+      (27,200 games in ~45 s, no worker threads needed)
+- [x] Two modes: `--avail` replays who really played each 2025 game (tests the engine alone); default
+      simulates injuries and depth charts (tests the season)
+- [ ] True backtest: ratings from 2021–2024 → simulate 2025 (today ratings and test are both 2025)
+- [x] `calibration/compare.py`: real weekly fantasy points from nflverse vs simulated → `calibration/report_<season>.md`
+- [ ] Tolerance table so the report shows green/red and can gate changes
 
 ### 1b. What to check
 | Level | Check | Target |
@@ -79,18 +108,23 @@ with a pass/fail band.
 | TDs | TDs per team-game; red-zone TD share by position | within ~5% |
 
 ### 1c. Engine gaps that move fantasy points
-- [ ] **Team offense & defense strength.** Not modeled today, which squeezes the gap between good and
-      bad offenses. Add per-team offensive efficiency and pass/run defense modifiers (EPA per play,
-      shrunk), applied to yards, completion rate and sack rate.
-- [ ] **Red zone & goal-line usage.** Separate red-zone target and carry shares (goal-line backs,
-      big-body TEs). TDs are the biggest fantasy swing.
+- [x] **Team offense & defense strength.** Defense: yards allowed per throw / run and sack rate (shrunk).
+      Offense: `calibration/fit_team_offense.py` fits each team's yards per target / carry beyond its players.
+- [x] **Red zone & goal-line usage.** Red-zone carry and target multipliers per player, QB goal-line runs,
+      and a red-zone yardage squeeze calibrated to real TD rates.
 - [ ] **Player-level yardage distributions.** Today a league histogram gets scaled per player; move to
       per-player (shrunk) distributions so a big-play back gets fat tails, not just a higher mean.
-- [ ] **Home-field edge, penalties, dome/weather.** Small, but cheap. Penalties matter for drive length.
-- [ ] **Hot top end** (see "Where it stands"): diagnose after the harness exists. Likely causes are
-      flat target/carry shares (no game-to-game variance in usage) and no defensive strength.
-- [ ] **Usage variance:** sample each game's shares around the season shares (Dirichlet) so a WR2 has
-      a 12-target game now and then.
+- [ ] **Home-field edge, penalties, dome/weather.** Small, but cheap. Penalties matter for drive length
+      (the clock is tuned so play counts match instead).
+- [x] **Hot top end:** fixed (scramble bug + shares normalized over only the top 7 receivers).
+- [x] **Usage variance:** per-game offense form plus a depth chart that varies by game; weekly spread now matches for RB/WR/TE.
+- [x] **QB variance:** per-QB yards-per-attempt and red-zone TD factors (backups start below starters),
+      blowout pulls, and a per-game passing form. QB CV 0.50–0.53 vs 0.55.
+- [x] **Goal-line model:** real red-zone pass rates by distance/position and goal-line run TD rates;
+      stopped red-zone catches no longer pile up at the 1. TE TDs fixed (0.41 vs 0.43).
+- [x] **Game environment:** per-game pace, shared scoring environment, pass/rush form and game plan,
+      tuned to plays-per-game SD and same-game stack correlations.
+- [ ] **RB1 vs opposing QB** correlation still 0.00 vs 0.11 (2025 looks high: 0.00–0.07 in 2022–24).
 - [ ] Engine unit tests (`node --test`): clock rules, kneel math, OT end conditions, safety, turnover spots.
 
 ---
@@ -137,15 +171,18 @@ with a pass/fail band.
 **Showable:** an injury happens mid-game, the next man up takes the snaps, and the injury report shows
 his status the following week.
 
-- [ ] **In-game hazard:** injury chance per touch / per snap by position, fit from nflverse injury
-      reports + snap counts (2021–25). Hits on runs, sacks and catches carry the risk.
-- [ ] **Severity:** out for the game only, then 1 week, 2–4 weeks, 5–8 weeks, season (IR), sampled from
-      the real distribution of games missed by position
+- [x] **In-game hazard:** per game by position (~5% for a regular), fit from 2021–25 missed-game spells
+      confirmed by injury reports (`fit/fit_injuries.py`). Per game, not per touch: in the data a
+      workhorse back misses no more often than a 12-touch back. About a quarter go down mid-game and leave.
+- [x] **Severity:** games missed sampled from the real distribution by position (median 2; 14–21% season-ending)
+- [x] **QB benchings:** a starter can lose his job, far more often after a bad game (12% after <10 pts vs 2%)
 - [ ] **Weekly report:** Questionable / Doubtful / Out, with play probabilities (Q ≈ 80%) and a small
       efficiency penalty when a Q player plays
-- [ ] **Next man up:** the depth chart promotes the backup; shares re-normalize mid-game and for later weeks
+- [x] **Next man up:** the depth chart promotes the backup; shares re-normalize inside the position group,
+      mid-game and for later weeks (`web/season.js` carries who's out from week to week)
 - [ ] **Fantasy side:** IR slots, the injury tag on rosters, inactive players score 0, news ticker line
-- [ ] **Validation:** games missed per player-season and in-game exits match 2021–25 within ~10%
+- [x] **Validation:** games played by top players match 2025 (see Phase 1 results)
+- [x] In-game injuries show in the viewer's play call
 - [ ] Setting: injuries on / off / "light" (half rate) for people who hate them
 
 ---
@@ -250,6 +287,9 @@ the matchup scoreboard update live at the bottom (the original vision).
 | 2026-12-15 | Win probability model dropped (no coaching decision used it) |
 | 2026-12-15 | Scorebugs show abbreviations; both end zones painted for the home team |
 | 2026-12-16 | Injuries are in scope (reverses the 2026-12-15 "no injuries" call) |
+| 2026-12-21 | Usage = share when active, fit across all games; depth varies by game; injuries per game, not per touch |
+| 2026-12-21 | Depth-chart QB1 = Week 1 starter (if still on the team); backup QBs get their own prior, below starters |
+| 2026-12-21 | Calibration targets that are one-season noise (e.g. 2025's RB1–opp QB 0.11) are checked against 2021–24 before chasing |
 
 ## Open questions
 

@@ -1,8 +1,8 @@
 """Hand-built features shared by every fit.
 
-Every model is a plain logistic regression on these features, so the TypeScript
+Every model is a plain logistic regression on these features, so the JavaScript
 engine can rebuild them with the same formulas and just multiply coefficients.
-Keep each formula here and in engine/features.ts in step.
+Keep each formula here and in web/engine.js in step.
 
 Game state fields (all from the offense's point of view):
   down, ydstogo, yardline_100 (yards to opponent goal), score_differential,

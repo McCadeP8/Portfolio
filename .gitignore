@@ -55,3 +55,4 @@ _private/
 NFL_Play_Sim/data/raw/
 NFL_Play_Sim/data/pbp_trim.parquet
 NFL_Play_Sim/web/logos/
+NFL_Play_Sim/data/sim/

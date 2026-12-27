@@ -60,7 +60,7 @@ class GameTile {
   }
 
   start(seed) {
-    this.game = createGame(P, G, this.home, this.away, seed);
+    this.game = createGame(P, G, this.home, this.away, seed, { injuries: G.injuries });
     this.L.ball.setAttribute("opacity", 1);
     this.placeBall(absX(this.game.state.kicker, 65), false);
     this.renderBug();
@@ -73,7 +73,7 @@ class GameTile {
     if (!ev) return null;
     this.drawPlay(ev, animate);
     this.renderBug();
-    const extra = [ev.timeout ? `Timeout, ${T[ev.timeout].nick}` : "", ev.note ? ev.note[0].toUpperCase() + ev.note.slice(1) : ""].filter(Boolean).join(" · ");
+    const extra = [ev.injury ?? "", ev.timeout ? `Timeout, ${T[ev.timeout].nick}` : "", ev.note ? ev.note[0].toUpperCase() + ev.note.slice(1) : ""].filter(Boolean).join(" · ");
     this.setCall(ev.text.replace(/ — /g, " · ") + (extra ? `  ·  ${extra}` : ""), tagOf(ev), classOf(ev));
     if (ev.td) this.flash("TOUCHDOWN", "flash-td");
     else if (isGoodFg(ev)) this.flash("FIELD GOAL", "flash-fg");
@@ -333,7 +333,7 @@ function simWeek() {
   for (const w of week.windows) {                          // every unplayed game, including windows skipped past
     for (const g of w.games) {
       if (week.results[g.id]) continue;
-      const game = createGame(P, G, g.home, g.away, (Date.now() & 0x7fffffff) + Math.floor(Math.random() * 1e9));
+      const game = createGame(P, G, g.home, g.away, (Date.now() & 0x7fffffff) + Math.floor(Math.random() * 1e9), { injuries: G.injuries });
       while (game.next());
       bank(g, game);
     }
