@@ -18,7 +18,7 @@ from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ct
 # Streamlit Cloud reruns app.py after a push but can keep the previously
 # imported helper modules in memory. Reload them when they're older than this
 # script expects, so a fix in fantrax_data.py actually takes effect.
-FANTRAX_DATA_VERSION = 3
+FANTRAX_DATA_VERSION = 4
 import importlib
 import fantrax_data as _fantrax_data_module
 import nfl_games as _nfl_games_module
@@ -1159,7 +1159,7 @@ snapshot = load_snapshot()
 # process. A push alone doesn't: finished weeks stay cached for 12 hours, and
 # an unchanged function keeps its old entries. (2: rosters cached while
 # Fantrax refused calls without an API key had no player names.)
-CACHE_GENERATION = 4
+CACHE_GENERATION = 5
 
 
 @st.cache_resource(show_spinner=False)

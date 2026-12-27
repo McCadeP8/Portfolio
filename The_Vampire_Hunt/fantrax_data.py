@@ -14,7 +14,7 @@ import requests
 
 # Bump when this module changes in a way app.py depends on: Streamlit Cloud
 # can keep an old copy imported after a push, and app.py reloads on mismatch.
-MODULE_VERSION = 3
+MODULE_VERSION = 4
 
 _thread_sessions = threading.local()
 
@@ -373,7 +373,8 @@ STAT_FIELDS = {
     "INDIVIDUAL_TWO_POINT_CONVERSIONS_PASSES": ("pass_2pt",),
     "INDIVIDUAL_TWO_POINT_CONVERSIONS_RECEPTIONS": ("rec_2pt",),
     "INDIVIDUAL_TWO_POINT_CONVERSIONS_RUSHES": ("rush_2pt",),
-    "INDIVIDUAL_RETURN_TOUCHDOWN_YARDS": ("kr_td", "pr_td"),
+    "INDIVIDUAL_RETURN_TOUCHDOWNS": ("st_td",),
+    "INDIVIDUAL_RETURN_TOUCHDOWN_YARDS": ("st_td",),
     "INDIVIDUAL_EXTRA_POINTS_MADE": ("xpm",),
     "INDIVIDUAL_FIELD_GOAL_YARDS": ("fgm_yds",),
     "INDIVIDUAL_EXTRA_POINTS_MISSED": ("xpmiss",),
