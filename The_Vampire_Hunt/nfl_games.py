@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import requests
 
-from fantrax_data import http_session
+from fantrax_data import REGULAR_SEASON_WEEKS, http_session
 
 
 NFL_TEAM_CODES = {"AZ": "ARI", "JAC": "JAX", "LA": "LAR", "WSH": "WAS"}
@@ -76,7 +76,9 @@ class _ScoreboardParser(HTMLParser):
 
 
 def fetch_week_games(season: int, week: int) -> list[dict]:
-    """Return all regular-season games for a week, failing closed on incomplete markup."""
+    """Return all games for a week, failing closed on incomplete markup."""
+    if int(week) > REGULAR_SEASON_WEEKS:
+        return fetch_playoff_games(season, week)
     response = http_session().get(
         f"https://www.nfl.com/scores/{int(season)}/week-{int(week)}",
         headers={"User-Agent": "Mozilla/5.0 (compatible; VampireHunt/1.0)"},
@@ -95,6 +97,53 @@ def fetch_week_games(season: int, week: int) -> list[dict]:
 
 
 ESPN_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
+
+
+# Playoff week -> (ESPN postseason week, games in the round). ESPN's fourth
+# postseason week is the Pro Bowl, so the Super Bowl is its fifth.
+PLAYOFF_ROUNDS = {19: (1, 6), 20: (2, 4), 21: (3, 2), 22: (5, 1)}
+
+
+def fetch_playoff_games(season: int, week: int) -> list[dict]:
+    """Return one playoff round, failing closed until every matchup is set."""
+    espn_week, game_count = PLAYOFF_ROUNDS[int(week)]
+    response = http_session().get(
+        ESPN_SCOREBOARD_URL,
+        params={"dates": int(season), "seasontype": 3, "week": espn_week},
+        headers={"User-Agent": "Mozilla/5.0 (compatible; VampireHunt/1.0)"},
+        timeout=15,
+    )
+    response.raise_for_status()
+    games = []
+    for event in response.json().get("events", []):
+        competition = (event.get("competitions") or [{}])[0]
+        teams = [team_code(c.get("team", {}).get("abbreviation", "")) for c in competition.get("competitors", [])]
+        status = competition.get("status") or {}
+        status_type = status.get("type") or {}
+        name = str(status_type.get("name") or "").upper()
+        text_parts = []
+        if status_type.get("completed"):
+            state = "FINAL"
+        elif status_type.get("state") == "pre":
+            state = "SCHEDULED"
+        elif "HALFTIME" in name:
+            state = "HALFTIME"
+        else:
+            state = "INGAME"
+            period = int(status.get("period") or 0)
+            text_parts = [f"Q{period}" if 1 <= period <= 4 else "OT", str(status.get("displayClock") or "")]
+        games.append({
+            "id": str(event.get("id") or ""),
+            "teams": teams,
+            "state": state,
+            "kickoff": event.get("date"),
+            "text_parts": text_parts,
+            "url": next((link.get("href") for link in event.get("links", []) if link.get("href")), ""),
+        })
+    teams = [team for game in games for team in game["teams"] if team and team != "TBD"]
+    if len(games) != game_count or len(set(teams)) != 2 * game_count:
+        raise NFLGamesUnavailable("The playoff matchups for this round are not set yet.")
+    return games
 
 
 def espn_completed_matchups(season: int, week: int) -> set[frozenset[str]]:

@@ -18,7 +18,7 @@ from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ct
 # Streamlit Cloud reruns app.py after a push but can keep the previously
 # imported helper modules in memory. Reload them when they're older than this
 # script expects, so a fix in fantrax_data.py actually takes effect.
-FANTRAX_DATA_VERSION = 2
+FANTRAX_DATA_VERSION = 3
 import importlib
 import fantrax_data as _fantrax_data_module
 import nfl_games as _nfl_games_module
@@ -29,6 +29,8 @@ if getattr(_fantrax_data_module, "MODULE_VERSION", 0) < FANTRAX_DATA_VERSION:
 
 from fantrax_data import (
     DEFENSE_TEAMS,
+    REGULAR_SEASON_WEEKS,
+    SEASON_WEEKS,
     display_player_name,
     fetch_player_directory,
     fetch_roster_week,
@@ -268,10 +270,22 @@ CREATURES = [
     },
 ]
 
+PLAYOFF_ROUND_NAMES = {19: "Wild Card", 20: "Divisional", 21: "Conference", 22: "Super Bowl"}
+
+
+def week_label(week: int) -> str:
+    round_name = PLAYOFF_ROUND_NAMES.get(int(week))
+    return f"Week {int(week)} · {round_name}" if round_name else f"Week {int(week)}"
+
+
+def is_playoff_week(week: int) -> bool:
+    return int(week) > REGULAR_SEASON_WEEKS
+
+
 # Stage 2 opens per realm the week after its last Stage 1 creature falls
 # (see tier_two_start_week); Week 7 is only a display default before that.
 TIER_TWO_START_WEEK = 7
-TIER_TWO_WEEKS = list(range(TIER_TWO_START_WEEK, 19))
+TIER_TWO_WEEKS = list(range(TIER_TWO_START_WEEK, SEASON_WEEKS + 1))
 # Season points: each fallen life banks this share of the Vampire's score for
 # that week (for the Hydra and Cerberus, every week of the streak it took).
 # Once Dracula falls, every week's score counts in full.
@@ -313,7 +327,7 @@ TIER_TWO_CREATURES = [
 # Dracula opens per realm from the sheet's Tier3 switch (see tier_three_start_week);
 # Week 11 is only a display default before that.
 TIER_THREE_START_WEEK = 11
-TIER_THREE_WEEKS = list(range(TIER_THREE_START_WEEK, 19))
+TIER_THREE_WEEKS = list(range(TIER_THREE_START_WEEK, SEASON_WEEKS + 1))
 TIER_THREE_CREATURES = [
     {
         "name": "Dracula",
@@ -418,7 +432,7 @@ TEAM_LORE = {
     "The Vampire": (
         "For generations, the league has whispered of a twelfth invitation written in blood and delivered without a sender. "
         "This season, it found you. The Vampire does not defend a finite store of lives—it hunts. Every weekly victory opens a vein in another creature's roster, allowing one player to be claimed as tribute. "
-        "It begins with the same twenty-player roster as every rival, but unlike the hunted, its roster can change from week to week as stolen players join an eighteen-week campaign to extinguish every bloodline before the final dawn."
+        "It begins with the same twenty-player roster as every rival, but unlike the hunted, its roster can change from week to week as stolen players join an twenty-two-week campaign to extinguish every bloodline before the final dawn."
     ),
     "The King": (
         "The King ruled the old leagues before schedules were kept and champions were crowned beneath electric light. He enters with five lives, a court of scouts, and the ancient privilege of first choice. "
@@ -607,7 +621,7 @@ def nfl_week_games(season: int, week: int) -> list[dict]:
 
 
 def nfl_week_is_final(week: int) -> bool:
-    if not 1 <= int(week) <= 18:
+    if not 1 <= int(week) <= SEASON_WEEKS:
         return False
     try:
         return games_are_final(nfl_week_games(NFL_SEASON, int(week)))
@@ -618,7 +632,7 @@ def nfl_week_is_final(week: int) -> bool:
 def week_cache_tier(week: int) -> str:
     if not nfl_week_is_final(week):
         return "live"
-    if int(week) < 18 and nfl_week_is_final(int(week) + 1):
+    if int(week) < SEASON_WEEKS and nfl_week_is_final(int(week) + 1):
         return "settled"
     return "recent"
 
@@ -674,7 +688,7 @@ def sheet_vampire_rows(week: int, base_rows: list[dict], team_name: str | None =
     for row in week_rows:
         slot = str(row.get("Slot", "")).strip()
         player_name = str(row.get(team_name, "")).strip()
-        if not slot or slot.lower() == "stolen" or not player_name:
+        if not slot or slot.lower().startswith(("stolen", "tier")) or not player_name:
             continue
         if slot == "K1" and any(existing_slot == "K1" for existing_slot, _ in slots):
             slot = "K2"
@@ -755,7 +769,7 @@ def stage_one_roster(week: int) -> tuple[list[dict], str]:
         )
         return rows, "live"
     except Exception:
-        return load_snapshot().get("rosters", {}).get(str(int(week)), []), "snapshot"
+        return load_snapshot().get("rosters", {}).get(str(min(int(week), REGULAR_SEASON_WEEKS)), []), "snapshot"
 
 
 def stage_two_roster_rows(week: int) -> list[dict]:
@@ -866,7 +880,7 @@ def _run_in_parallel(work, items) -> None:
 def prefetch_nfl_weeks(first_week: int) -> None:
     """On a cold start, load the NFL weeks in parallel instead of one by one."""
     if not _shared_fetch_state()["final_games"]:
-        _run_in_parallel(nfl_week_is_final, range(max(1, int(first_week)), 19))
+        _run_in_parallel(nfl_week_is_final, range(max(1, int(first_week)), SEASON_WEEKS + 1))
 
 
 def prefetch_weeks(weeks) -> None:
@@ -890,8 +904,8 @@ def prefetch_weeks(weeks) -> None:
 def automatic_active_week(snapshot: dict) -> tuple[int, int]:
     """Advance after the last NFL game of a week reaches final."""
     season = int(snapshot.get("season") or 2026)
-    week = max(1, min(18, int(snapshot.get("current_week", 1))))
-    while week < 18:
+    week = max(1, min(SEASON_WEEKS, int(snapshot.get("current_week", 1))))
+    while week < SEASON_WEEKS:
         try:
             games = nfl_week_games(season, week)
         except Exception:
@@ -900,6 +914,12 @@ def automatic_active_week(snapshot: dict) -> tuple[int, int]:
             break
         week += 1
     return week, season
+
+
+def lineup_is_playable(lineup: list[dict], week: int) -> bool:
+    """Nine starters, except in the playoffs, when too few NFL teams are left to
+    promise a follower at every position: an empty slot there scores 0."""
+    return len(lineup) == 9 or (is_playoff_week(week) and bool(lineup))
 
 
 def add_fantrax_player_scores(rows: list[dict], week: int) -> tuple[list[dict], str]:
@@ -987,13 +1007,13 @@ def send_stage_two_answer_to_discord(owner: str, week: int, accepted: bool) -> N
         message = (
             f"🦇 **{owner} the Vampire has accepted the call of the Second Wave!**\n"
             f"The Siren, the Cerberus, and the Werewolf are waiting. Stage II begins in Week {week}.\n"
-            f"Sheet entry: `{owner}` · Week `19` · `Tier2` → `TRUE`"
+            f"Sheet entry: `{owner}` · `Tier2` row → `TRUE`"
         )
     else:
         message = (
             f"🐺 **{owner} the Vampire tried to decline the Second Wave... and was told no.**\n"
             f"There is no retirement plan for the undead. Stage II begins in Week {week} anyway.\n"
-            f"Sheet entry: `{owner}` · Week `19` · `Tier2` → `TRUE`"
+            f"Sheet entry: `{owner}` · `Tier2` row → `TRUE`"
         )
     response = requests.post(webhook_url, json={"username": "The Vampire Hunt", "content": message}, timeout=15)
     response.raise_for_status()
@@ -1139,7 +1159,7 @@ snapshot = load_snapshot()
 # process. A push alone doesn't: finished weeks stay cached for 12 hours, and
 # an unchanged function keeps its old entries. (2: rosters cached while
 # Fantrax refused calls without an API key had no player names.)
-CACHE_GENERATION = 3
+CACHE_GENERATION = 4
 
 
 @st.cache_resource(show_spinner=False)
@@ -1169,7 +1189,7 @@ except Exception as exc:
 # already in Stage 2; any other number pins his start week (e.g. 12).
 PREVIEW_WEEK = os.environ.get("VH_PREVIEW_WEEK", "").strip()
 if PREVIEW_WEEK.isdigit():
-    active_week = max(1, min(18, int(PREVIEW_WEEK)))
+    active_week = max(1, min(SEASON_WEEKS, int(PREVIEW_WEEK)))
 PREVIEW_STAGE_TWO = os.environ.get("VH_PREVIEW_STAGE_TWO", "").strip() == "1"
 _preview_stage_three = os.environ.get("VH_PREVIEW_STAGE_THREE", "").strip()
 PREVIEW_STAGE_THREE_WEEK = (
@@ -1183,7 +1203,10 @@ SHEET_TRUE_VALUES = {"true", "t", "yes", "y", "x", "on", "✓", "✔"}
 
 
 def tier_sheet_value(tier: int, realm_name: str | None = None) -> str:
-    """Read one realm's Week 19 control cell: "true", "false", or a start week.
+    """Read one realm's tier switch: "true", "false", or a start week.
+
+    Switches are found by their slot label alone, so the sheet can keep them
+    in any Week row (currently 23, after the playoffs).
 
     Hand-typed switches (T, Yes, Y, X, a checkmark) all read as "true", and
     the slot label may be written "Tier3" or "Tier 3".
@@ -1194,8 +1217,7 @@ def tier_sheet_value(tier: int, realm_name: str | None = None) -> str:
         (
             str(row.get(owner, "")).strip().casefold()
             for row in vampire_sheet_rows
-            if str(row.get("Week", "")).strip() == "19"
-            and re.sub(r"\s+", "", str(row.get("Slot", ""))).casefold() == slot_name
+            if re.sub(r"\s+", "", str(row.get("Slot", ""))).casefold() == slot_name
         ),
         "",
     )
@@ -1373,7 +1395,7 @@ def add_weekly_projections(rows: list[dict], week: int) -> list[dict]:
 
 def mark_siren_target(rows: list[dict], week: int, realm_name: str) -> tuple[list[dict], dict | None]:
     """Flag the highest-projected member of the Vampire's projected starting nine."""
-    if not 1 <= int(week) <= 18:
+    if not 1 <= int(week) <= SEASON_WEEKS:
         return rows, None
     projected_rows = add_weekly_projections(rows, int(week))
     vampire_roster = [row for row in projected_rows if row.get("team") == realm_name]
@@ -1504,16 +1526,16 @@ def calculate_realm_battle(
     hunter_bonus_before: float,
 ) -> dict | None:
     """Score one universe from its own followers and resolve all eleven battles."""
-    if len(vampire_roster) != 20:
+    if len(vampire_roster) != 20 and not is_playoff_week(week):
         return None
     rosters = {realm_name: vampire_roster}
     rosters.update({creature["name"]: [row for row in creature_roster if row.get("team") == creature["name"]] for creature in CREATURES})
     lineups = {name: best_ball_lineup(roster) for name, roster in rosters.items()}
-    if len(lineups[realm_name]) != 9 or not any(isinstance(row.get("score"), (int, float)) for row in vampire_roster):
+    if not lineup_is_playable(lineups[realm_name], week) or not any(isinstance(row.get("score"), (int, float)) for row in vampire_roster):
         return None
     base = {
         name: sum(float(row["score"]) for row in lineup if isinstance(row.get("score"), (int, float)))
-        for name, lineup in lineups.items() if len(lineup) == 9
+        for name, lineup in lineups.items() if len(lineup) == 9 or name == realm_name
     }
     seed = hashlib.sha256(f"vampire-hunt-season-2026:{realm_name}".encode()).hexdigest()
     bonus = {name: 0.0 for name in rosters}
@@ -1623,14 +1645,14 @@ def calculate_tier_two_battle(
     stolen_keys: dict[str, int] | set[str] = frozenset(),
 ) -> dict | None:
     """Resolve the second wave once its master rosters and projections are attached."""
-    if not 1 <= int(week) <= 18 or len(vampire_roster) < 9:
+    if not 1 <= int(week) <= SEASON_WEEKS:
         return None
     lineups = {"The Vampire": best_ball_lineup(vampire_roster)}
     lineups.update({name: best_ball_lineup(rows) for name, rows in tier_two_rosters.items()})
     # The Vampire needs a full nine. A creature whose only follower at a
     # position was stolen as tribute plays that slot empty (it scores 0), so
     # the battle still resolves instead of stalling the whole realm.
-    if len(lineups["The Vampire"]) != 9 or any(not lineups.get(team["name"]) for team in TIER_TWO_CREATURES):
+    if not lineup_is_playable(lineups["The Vampire"], week) or any(not lineups.get(team["name"]) for team in TIER_TWO_CREATURES):
         return None
 
     base_scores = {
@@ -1712,11 +1734,11 @@ def calculate_tier_three_battle(
     lives_before: int,
 ) -> dict | None:
     """Resolve Dracula's final-tier battle once his 50-player roster is attached."""
-    if not 1 <= int(week) <= 18:
+    if not 1 <= int(week) <= SEASON_WEEKS:
         return None
     vampire_lineup = best_ball_lineup(vampire_roster)
     dracula_lineup = best_ball_lineup(dracula_roster)
-    if len(vampire_lineup) != 9 or len(dracula_lineup) != 9:
+    if not lineup_is_playable(vampire_lineup, week) or len(dracula_lineup) != 9:
         return None
     vampire_score = sum(float(row.get("score") or 0.0) for row in vampire_lineup)
     dracula_base = sum(float(row.get("score") or 0.0) for row in dracula_lineup)
@@ -1763,7 +1785,7 @@ def hydra_life_due_this_week(week: int, realm_name: str) -> bool:
         hydra_roster = [row for row in rows if row.get("team") == "The Hydra"]
         vampire_lineup = best_ball_lineup(vampire_roster)
         hydra_lineup = best_ball_lineup(hydra_roster)
-        if len(vampire_roster) != 20 or len(vampire_lineup) != 9 or len(hydra_lineup) != 9:
+        if (len(vampire_roster) != 20 and not is_playoff_week(prior_week)) or not lineup_is_playable(vampire_lineup, prior_week) or len(hydra_lineup) != 9:
             return False
         vampire_score = sum(float(row["score"]) for row in vampire_lineup if isinstance(row.get("score"), (int, float)))
         hydra_score = sum(float(row["score"]) for row in hydra_lineup if isinstance(row.get("score"), (int, float)))
@@ -1958,7 +1980,7 @@ def tier_two_state_entering_week(week: int, realm_name: str) -> dict:
         "cleared_week": None,
     }
     tier_two_start = tier_two_start_week(realm_name)
-    for prior_week in range(tier_two_start, 19) if tier_two_start else []:
+    for prior_week in range(tier_two_start, SEASON_WEEKS + 1) if tier_two_start else []:
         if state["cleared_week"] is not None:
             break
         if prior_week >= int(week):
@@ -2116,7 +2138,7 @@ def stage_one_cleared_week(realm_name: str | None = None) -> int | None:
 def tier_two_start_week(realm_name: str | None = None) -> int | None:
     """Stage 2 opens the week after a realm clears Stage 1.
 
-    TRUE/FALSE in the realm's Week 19 Tier2 cell never moves that week, so a
+    TRUE/FALSE in the realm's Tier2 cell never moves that week, so a
     Stage 1 week can't be scored or claimed as Stage 2. Only a number pins a
     start week, and only when Stage 1 can't be verified (it never opens
     Stage 2 before the week after the clearing week).
@@ -2130,11 +2152,11 @@ def _tier_two_start_week(realm_name: str | None) -> int | None:
     start = cleared + 1 if cleared is not None else None
     if sheet_value.isdigit():
         start = max(int(sheet_value), start or 0)
-    return start if start is not None and 1 <= start <= 18 else None
+    return start if start is not None and 1 <= start <= SEASON_WEEKS else None
 
 
 def tier_three_start_week(realm_name: str | None = None) -> int | None:
-    """Dracula opens only when the realm's Week 19 Tier3 cell is switched on.
+    """Dracula opens only when the realm's Tier3 cell is switched on.
 
     TRUE starts him the week after that realm's Second Wave falls; a number
     pins the start week. Either way he never starts before Stage 2 does.
@@ -2155,18 +2177,18 @@ def _tier_three_start_week(realm_name: str | None) -> int | None:
         start = cleared + 1 if cleared is not None else None
     else:
         start = None
-    return start if start is not None and 1 <= start <= 18 else None
+    return start if start is not None and 1 <= start <= SEASON_WEEKS else None
 
 
 def tier_three_weeks_for(realm_name: str | None = None) -> list[int]:
     start = tier_three_start_week(realm_name)
-    return list(range(start, 19)) if start else []
+    return list(range(start, SEASON_WEEKS + 1)) if start else []
 
 
 def tier_two_weeks_for(realm_name: str | None = None) -> list[int]:
     """Stage 2 runs from its start until Dracula's first week."""
     start = tier_two_start_week(realm_name)
-    end = tier_three_start_week(realm_name) or 19
+    end = tier_three_start_week(realm_name) or SEASON_WEEKS + 1
     return list(range(start, end)) if start else []
 
 
@@ -2228,7 +2250,7 @@ def stage_two_welcome() -> None:
 
 # Monday night or Tuesday morning: once the final Stage 1 week is official,
 # the first Stage 2 week becomes active and each owner is welcomed once.
-# TRUE in the realm's Week 19 Tier2 cell records that the owner already answered.
+# TRUE in the realm's Tier2 cell records that the owner already answered.
 stage_two_welcome_key = f"stage_two_welcomed:{active_vampire_name}:{active_week}"
 if (
     tier_two_unlocked
@@ -3153,7 +3175,7 @@ with overview_tab:
             <p>Your prey is not found in crypts or moonlit forests, but in eleven rival realms bound to the same cursed season. Every week, you face all eleven creatures at once, while the league's best performances quietly determine who grows weaker and who survives another night.</p>
             <p>The rule of blood is simple: if your weekly score is higher, your opponent loses one life. Ties go against you—the Vampire must outscore the creature to claim the kill. Every creature begins with a different number of lives and a different supernatural advantage, so every matchup carries its own danger.</p>
             <p>Whenever you defeat an opponent and take a life, you may steal one player from one creature you beat that week. That victory unlocks your next weekly choice: once each week, you may select a fresh 20-player following from your roster, your stolen players, and any other eligible choices. The eleven creatures cannot change their rosters this way; only the Vampire hunts and adapts from week to week.</p>
-            <p>You have eighteen weeks to extinguish all eleven bloodlines. Study each creature's curse, decide which battle to pick, and build the strongest possible following before the next kickoff. By the final whistle, either every realm has fallen to your hunger—or dawn finds the Vampire with no lives left to claim.</p>
+            <p>You have twenty-two weeks, all the way to the Super Bowl, to extinguish all eleven bloodlines. Study each creature's curse, decide which battle to pick, and build the strongest possible following before the next kickoff. By the final whistle, either every realm has fallen to your hunger—or dawn finds the Vampire with no lives left to claim.</p>
             <p><strong>Hunt wisely, feed completely, and leave no realm alive.</strong></p>
         </div>""",
         unsafe_allow_html=True,
@@ -3161,7 +3183,7 @@ with overview_tab:
     st.markdown(
         """<div class="rules-strip">
             <div class="rule-stat"><b>12</b><span>Creatures enter</span></div>
-            <div class="rule-stat"><b>18</b><span>Weeks to hunt</span></div>
+            <div class="rule-stat"><b>22</b><span>Weeks to hunt</span></div>
             <div class="rule-stat"><b>1 life</b><span>Lost when outscored</span></div>
             <div class="rule-stat"><b>1 follower</b><span>Stolen after a group of kills</span></div>
         </div>""",
@@ -3284,14 +3306,14 @@ with teams_tab:
     is_vampire = selected_name == active_vampire_name
     is_tier_two = selected_name in {team["name"] for team in TIER_TWO_CREATURES}
     is_tier_three = selected_name in {team["name"] for team in TIER_THREE_CREATURES}
-    roster_weeks = (active_tier_three_weeks or TIER_THREE_WEEKS) if is_tier_three else (active_tier_two_weeks or TIER_TWO_WEEKS) if is_tier_two else list(range(1, 19))
+    roster_weeks = (active_tier_three_weeks or TIER_THREE_WEEKS) if is_tier_three else (active_tier_two_weeks or TIER_TWO_WEEKS) if is_tier_two else list(range(1, SEASON_WEEKS + 1))
     tier_start_week = active_tier_three_start if is_tier_three else active_tier_two_start
     default_roster_week = max(tier_start_week, active_week) if (is_tier_two or is_tier_three) else active_week
     selected_week = st.select_slider(
         "Roster week",
         options=roster_weeks,
-        value=min(18, default_roster_week),
-        format_func=lambda week: f"Week {week}",
+        value=min(SEASON_WEEKS, default_roster_week),
+        format_func=week_label,
         help="Review the roster and life timeline for any week. Vampire rosters can change after each hunt.",
         key="tier_three_roster_week" if is_tier_three else "tier_two_roster_week" if is_tier_two else "creature_roster_week",
     )
@@ -3395,7 +3417,7 @@ with teams_tab:
         sorted(range(5, 16), key=lambda week: hashlib.sha256(f"oracle:{world_seed}:{week}".encode()).digest())[:3]
     )
     stolen_through_active_week = stolen_followers_before(active_week)
-    timeline_weeks = (active_tier_three_weeks or TIER_THREE_WEEKS) if is_tier_three else (active_tier_two_weeks or TIER_TWO_WEEKS) if is_tier_two else list(range(1, 19))
+    timeline_weeks = (active_tier_three_weeks or TIER_THREE_WEEKS) if is_tier_three else (active_tier_two_weeks or TIER_TWO_WEEKS) if is_tier_two else list(range(1, SEASON_WEEKS + 1))
     # A creature's followers are everyone on its roster in any week shown, so
     # Second Wave creatures (a separate Fantrax league) are matched too, not
     # only the Week 1 First Wave snapshot.
@@ -3518,9 +3540,9 @@ with scoreboard_tab:
     with week_filter_col:
         scoreboard_week = st.selectbox(
             "Scoring week",
-            list(range(1, 19)),
+            list(range(1, SEASON_WEEKS + 1)),
             index=active_week - 1,
-            format_func=lambda week: f"Week {week}",
+            format_func=week_label,
             key="scoreboard_week",
         )
     with live_score_col:
@@ -3563,6 +3585,11 @@ with scoreboard_tab:
                 f"Week {latest_completed_week} tribute sent: {st.session_state[latest_tribute_key]}. Waiting for the realm sheet to update.",
                 icon="🩸",
             )
+        elif (
+            latest_completed_week in active_tier_three_weeks
+            and creature_lives_entering_week("Dracula", latest_completed_week, active_vampire_name) <= 0
+        ):
+            pass  # Dracula was already dead that week, so there was no one to steal from.
         elif scoreboard_week != latest_completed_week:
             def open_latest_tribute() -> None:
                 st.session_state["scoreboard_week"] = latest_completed_week
@@ -3921,7 +3948,7 @@ with scoreboard_tab:
     main_board_class = "league-board compact" if (scoreboard_is_tier_two or scoreboard_is_tier_three) else "league-board"
     league_board = (
         f'<div class="{main_board_class}">'
-        f'<div class="league-board-title">Week {scoreboard_week} Scoreboard</div>'
+        f'<div class="league-board-title">{week_label(scoreboard_week)} Scoreboard</div>'
         f'<div class="rank-tiles">{"".join(rank_rows)}</div>'
         '</div>'
     )
@@ -4029,9 +4056,9 @@ with scoreboard_tab:
         claim_lock = "sent"
     elif scoreboard_week > active_week:
         claim_lock = "This week has not begun."
-    elif len(rosters_by_team.get(active_vampire_name, [])) != 20:
+    elif len(rosters_by_team.get(active_vampire_name, [])) != 20 and not is_playoff_week(scoreboard_week):
         claim_lock = "A complete 20-follower Vampire lineup is needed before claiming tribute."
-    elif score_player_source != "live" or len(lineups.get(active_vampire_name, [])) != 9:
+    elif score_player_source != "live" or not lineup_is_playable(lineups.get(active_vampire_name, []), scoreboard_week):
         claim_lock = "Fantrax follower scores are unavailable. The claim stays locked until scores can be verified."
 
     if claim_lock and claim_lock not in {"recorded", "sent", "pending"}:
@@ -4110,7 +4137,7 @@ with scoreboard_tab:
                     st.error(f"Could not send this tribute to Discord, so nothing was recorded: {exc}")
 
 with realm_summary_tab:
-    realm_week = st.selectbox("Summary week", list(range(1, 19)), index=active_week - 1, format_func=lambda week: f"Week {week}", key="realm_summary_week")
+    realm_week = st.selectbox("Summary week", list(range(1, SEASON_WEEKS + 1)), index=active_week - 1, format_func=week_label, key="realm_summary_week")
 
     def new_realm_state() -> dict:
         return {
@@ -4185,7 +4212,7 @@ with realm_summary_tab:
                     # Dracula has fallen: any followers at all, and every point counts.
                     state["stage_by_week"][battle_week] = 4
                     vampire_lineup = best_ball_lineup(world_roster)
-                    if len(vampire_lineup) == 9:
+                    if lineup_is_playable(vampire_lineup, battle_week):
                         vampire_score = sum(float(row.get("score") or 0.0) for row in vampire_lineup)
                         state["weekly_score"][battle_week] = vampire_score
                         if week_is_final:
@@ -4312,7 +4339,8 @@ with realm_summary_tab:
 
     # ---- Standings as of the selected week --------------------------------
     # Nobody sees what waits beyond the tier their own realm has reached.
-    viewer_reach = 3 if tier_three_unlocked else 2 if tier_two_unlocked else 1
+    # (Reaching Dracula reveals the free hunt beyond him too.)
+    viewer_reach = 4 if tier_three_unlocked else 2 if tier_two_unlocked else 1
     STAGE_LABELS = {1: "Tier I · The First Wave", 2: "Tier II · The Second Wave", 3: "Tier III · Dracula", 4: "Dracula slain"}
     STAGE_SHORT = {1: "Tier I", 2: "Tier II", 3: "Dracula", 4: "Dracula slain"}
 
@@ -4347,7 +4375,7 @@ with realm_summary_tab:
     status_note = "Final" if selected_week_final else ("Live · lives bank as each matchup settles" if realm_week == active_week else "In progress")
     st.markdown(
         f"<div class='summary-hero'>"
-        f"<div><span class='summary-kicker'>The Hunt · Season standings · Week {realm_week}</span>"
+        f"<div><span class='summary-kicker'>The Hunt · Season standings · {week_label(realm_week)}</span>"
         f"<div class='summary-hero-title'>Realm Summary</div>"
         f"<p>Every fallen life banks a share of that week's score. The deeper the tier, the bigger the share — and once Dracula falls, every point you score is yours.</p></div>"
         f"<div class='summary-hero-stats'>"
@@ -4687,7 +4715,6 @@ with realm_summary_tab:
         )
 
 with available_tab:
-    available_snapshot = load_snapshot()
     available_week = active_week
     # The pool excludes only the followers of the creatures in this realm's
     # current tier; tribute stolen in earlier tiers carries over (🩸).
@@ -4698,20 +4725,31 @@ with available_tab:
         else TIER_TWO_CREATURES if available_stage_two
         else CREATURES
     )
+    # Dracula is dead: every follower in the NFL is fair game until the season ends.
+    available_free_hunt = (
+        available_stage_three
+        and creature_lives_entering_week("Dracula", available_week, active_vampire_name) <= 0
+    )
+    if available_free_hunt:
+        available_creatures = []
     available_roster_size = next(
         (creature["roster_size"] for creature in available_creatures if creature.get("roster_size")),
         20,
     )
-    available_carries_tribute = available_stage_two or available_stage_three
-    if available_stage_three:
+    if available_free_hunt:
+        available_blurb = (
+            f"Dracula has fallen to {escape(active_vampire_label)}, so there are no restrictions left: choose any follower in the NFL. "
+            "Every point you score counts in full."
+        )
+    elif available_stage_three:
         available_blurb = (
             f"Tier III pool for {escape(active_vampire_label)}: any follower who is not sworn to Dracula's 50-player court. "
-            "Stage I and Stage II rosters no longer matter, and every follower you have stolen carries over and is marked 🩸."
+            "Stage I and Stage II rosters no longer matter, and every follower you have stolen stays available, listed by this week's ranking and marked 🩸."
         )
     elif available_stage_two:
         available_blurb = (
             f"Stage II pool for {escape(active_vampire_label)}: followers who are not on the Siren, Cerberus, or Werewolf rosters. "
-            "Stage I rosters no longer matter, and every follower you stole in Stage I carries over and is marked 🩸."
+            "Stage I rosters no longer matter, and every follower you have stolen stays available, listed by this week's ranking and marked 🩸."
         )
     else:
         available_blurb = (
@@ -4722,7 +4760,7 @@ with available_tab:
         f'''<div class="available-intro">
             <div><h2>Choose Your Followers</h2>
             <p>{available_blurb}</p></div>
-            <div class="available-week">Week {available_week} · Recommendations</div>
+            <div class="available-week">{week_label(available_week)} · Recommendations</div>
         </div>''',
         unsafe_allow_html=True,
     )
@@ -4756,9 +4794,13 @@ with available_tab:
             icon="⚠️",
         )
     creature_names_in_stage = set(creature_roster_members)
+    # Tribute claimed in any earlier week is the owner's to use, even if a
+    # creature in this tier also rosters that follower.
+    stolen_claims = {player_match_key(name): week for name, week in claimed_followers_for_owner(active_vampire_name)}
     still_owned_opponents = [
         row for row in opponent_rows
         if row.get("team") in creature_names_in_stage and not row.get("stolen")
+        and player_match_key(row.get("player", "")) not in stolen_claims
     ]
     opponent_ids = {str(row.get("player_id", "")) for row in still_owned_opponents}
     opponent_names = {player_match_key(row.get("player", "")) for row in still_owned_opponents}
@@ -4769,11 +4811,13 @@ with available_tab:
     # FantasyPros posts a new week's rankings position by position (QB/K/DST
     # often days before RB/WR/TE), so each position uses the latest week that
     # has rankings for it. The lineup page is never left with an empty position.
+    # In the playoffs keep looking back to Week 16, in case a round is never ranked.
+    oldest_rankings_week = min(max(1, available_week - 2), 16)
     player_pool = []
     fallback_weeks: dict[str, int] = {}
     rankings_by_week: dict[int, list[dict]] = {}
     for position in ("QB", "RB", "WR", "TE", "K", "DST"):
-        for rankings_week in range(available_week, max(0, available_week - 3), -1):
+        for rankings_week in range(available_week, oldest_rankings_week - 1, -1):
             if rankings_week not in rankings_by_week:
                 try:
                     rankings_by_week[rankings_week] = fantasypros_weekly_rankings(rankings_week)
@@ -4788,8 +4832,6 @@ with available_tab:
     if player_pool and fallback_weeks:
         fallback_text = ", ".join(f"{position} (Week {week})" for position, week in fallback_weeks.items())
         st.caption(f"Week {available_week} rankings are not fully posted yet; ordering uses the latest published week for {fallback_text}.")
-    full_rankings = list(player_pool)
-
     player_pool = [
         row for row in player_pool
         if str(row.get("player_id", "")) not in opponent_ids
@@ -4797,31 +4839,25 @@ with available_tab:
         and not (row.get("position") == "DST" and nfl_team_match_key(row.get("nfl_team", "")) in opponent_dst_teams)
     ]
     player_pool = complete_defense_recommendations(player_pool, opponent_dst_teams)
-    # Stage I tribute carries over: the owner's stolen followers stay
-    # selectable in Stage II even if a Stage II creature also rosters them.
-    carried_over = []
-    if available_carries_tribute:
-        ranked_by_name = {player_match_key(row.get("player", "")): row for row in full_rankings}
-        # Unranked tribute (injured, bye) still carries over; the Week 1
-        # Fantrax roster knows its position and NFL team.
-        original_by_name = {
-            player_match_key(row.get("player", "")): row
-            for row in enrich_roster_rows(available_snapshot.get("rosters", {}).get("1", []))
-        }
-        for stolen_name, claimed_week in claimed_followers_for_owner(active_vampire_name):
-            key = player_match_key(stolen_name)
-            source = ranked_by_name.get(key) or original_by_name.get(key)
-            if source:
-                carried_over.append({
-                    "player": source.get("player") or stolen_name,
-                    "position": source.get("position"),
-                    "nfl_team": source.get("nfl_team", "FA"),
-                    "rank": source.get("rank", 0),
-                    "carried_over": True,
-                    "stolen_week": claimed_week,
-                })
-        carried_keys = {player_match_key(row.get("player", "")) for row in carried_over}
-        player_pool = [row for row in player_pool if player_match_key(row.get("player", "")) not in carried_keys]
+    stolen_defenses = {defense_match_key(name) for name, _ in claimed_followers_for_owner(active_vampire_name)}
+    # Stolen followers sit at their normal ranking, marked 🩸. One who is hurt
+    # or on bye has no ranking this week, so isn't recommended.
+    player_pool = [
+        {**row, "carried_over": True}
+        if player_match_key(row.get("player", "")) in stolen_claims
+        or (row.get("position") == "DST" and defense_match_key(row.get("player", "")) in stolen_defenses)
+        else row
+        for row in player_pool
+    ]
+    if is_playoff_week(available_week):
+        try:
+            playing = {team_code(team) for game in nfl_week_games(nfl_season, available_week) for team in game["teams"]}
+        except Exception:
+            playing = set()
+        if playing:
+            player_pool = [row for row in player_pool if team_code(row.get("nfl_team", "")) in playing]
+        else:
+            st.caption("This round's matchups aren't set yet, so the list may include followers whose teams won't play.")
     pool_settings = {
         "QB": (8, 2, "#b94a5e"),
         "TE": (8, 2, "#349b8d"),
@@ -4837,7 +4873,7 @@ with available_tab:
         position_options = {}
         position_lookup = {}
         for position, (player_count, _, _) in pool_settings.items():
-            rows = [row for row in carried_over if row.get("position") == position] + sorted(
+            rows = sorted(
                 [row for row in player_pool if row.get("position") == position],
                 key=lambda row: int(row.get("rank", 9999)),
             )[:player_count]
@@ -4919,8 +4955,13 @@ with available_tab:
                     if name.strip()
                 ]
                 lineup[position] = [*selected_players, *other_players]
-                if len(lineup[position]) != required:
+                chosen_count = len(lineup[position])
+                # Late in the playoffs a position can run out of followers, so a
+                # short lineup is allowed there; an empty slot scores 0.
+                if chosen_count > required or (chosen_count < required and not is_playoff_week(available_week)):
                     errors.append(f"{position}: select {required} total")
+            if not any(lineup.values()):
+                errors.append("choose at least one follower")
             if errors:
                 st.error("Lineup incomplete — " + " · ".join(errors))
             else:
@@ -4935,14 +4976,14 @@ with available_tab:
                 except Exception as exc:
                     st.error(f"The lineup is complete, but Discord could not receive it: {exc}")
                 else:
-                    st.success(f"{team_name.strip()} is ready for the hunt. The 20-follower roster was sent to Discord.")
+                    st.success(f"{team_name.strip()} is ready for the hunt. The {sum(map(len, lineup.values()))}-follower roster was sent to Discord.")
 
         saved_submission = st.session_state.get("submitted_vampire_lineup")
         if saved_submission and saved_submission.get("week") == available_week:
             st.markdown(
                 f'''<div class="roster-header"><div><div class="section-kicker">Submitted roster</div>
                 <h3>{escape(str(saved_submission.get("team_name") or "Your Vampire"))}</h3></div>
-                <div class="data-status live">Week {available_week} · 20 followers</div></div>''',
+                <div class="data-status live">{week_label(available_week)} · {sum(map(len, saved_submission['lineup'].values()))} followers</div></div>''',
                 unsafe_allow_html=True,
             )
             submitted_rows = []
@@ -4965,7 +5006,8 @@ with about_tab:
     st.markdown(
         """
         - The hunt pits The Vampire against 11 creatures.
-        - The season runs for 18 scoring weeks.
+        - The season runs for 22 scoring weeks: 18 in the regular season, then the Wild Card, Divisional, Conference and Super Bowl rounds.
+        - Creature rosters lock after Week 18. In the playoffs only followers whose NFL teams are still playing can score, and an empty slot in The Vampire's lineup scores 0.
         - Each week, teams are compared by their fantasy football score.
         - When The Vampire outscores an opponent, that opponent loses one life.
         - After a successful hunt, The Vampire may steal one follower from that opponent's roster.
