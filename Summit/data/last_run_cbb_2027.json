@@ -1,10 +1,10 @@
 {
-  "run_at": "2026-12-29T16:32:54",
+  "run_at": "2026-12-30T16:06:21",
   "season": 2027,
   "teams": 365,
   "games": 6073,
-  "final": 2796,
-  "box_scores": 2244,
+  "final": 2873,
+  "box_scores": 2299,
   "top5_net": [
     "Illinois",
     "Houston",
