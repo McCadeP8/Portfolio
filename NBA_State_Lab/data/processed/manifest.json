@@ -1,14 +1,14 @@
 {
-  "updated_utc": "2026-12-31T17:15:05+00:00",
+  "updated_utc": "2027-01-01T17:28:00+00:00",
   "ingest": [
     {
       "season": 2027,
-      "final_games": 497,
+      "final_games": 506,
       "failures": []
     }
   ],
-  "games": 1805,
-  "latest_game": "2026-12-31",
+  "games": 1814,
+  "latest_game": "2027-01-01",
   "seasons": [
     2026,
     2027
@@ -18,15 +18,15 @@
     "share_over_3_minutes": 0.0017,
     "share_seconds_with_five": 0.9992
   },
-  "tau2": 81.35,
+  "tau2": 81.34,
   "context_coefficients": {
-    "missing_share": 1.414,
-    "new_players": -0.06,
+    "missing_share": 1.4009,
+    "new_players": -0.0595,
     "returners": -0.0823,
-    "unclear_dnp": -0.044,
-    "mean_leverage": 0.1976,
-    "missing_sq": -0.1854,
-    "b2b": 0.0366
+    "unclear_dnp": -0.0423,
+    "mean_leverage": 0.1997,
+    "missing_sq": -0.1762,
+    "b2b": 0.0357
   },
   "reliability": {
     "split_half_r": 0.802,
