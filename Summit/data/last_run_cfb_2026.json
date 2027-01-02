@@ -1,10 +1,10 @@
 {
-  "run_at": "2027-01-01T16:42:07",
+  "run_at": "2027-01-02T15:20:30",
   "season": 2026,
   "fbs_teams": 138,
-  "games": 939,
-  "final": 939,
-  "box_scores": 939,
+  "games": 941,
+  "final": 941,
+  "box_scores": 941,
   "selected": true,
   "model_field": [
     "Georgia",
