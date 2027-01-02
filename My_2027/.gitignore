@@ -1,0 +1,4 @@
+# Personal data and keys never go in the repo
+data/
+*.json
+.streamlit/secrets.toml

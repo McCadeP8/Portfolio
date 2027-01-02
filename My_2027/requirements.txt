@@ -1,0 +1,5 @@
+streamlit>=1.53,<2
+pandas>=2.2,<3
+plotly>=6,<7
+gspread>=6,<7
+tzdata
